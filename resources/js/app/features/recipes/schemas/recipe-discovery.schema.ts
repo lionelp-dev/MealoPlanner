@@ -27,8 +27,7 @@ export const discoveredRecipeSchema = z.object({
     z.object({ order: z.number().int(), description: z.string() }),
   ),
   tags: z.array(z.object({ name: z.string() })),
-  image_data_url: z.string().nullable(),
-  image_generation_failed: z.boolean(),
+  image_data_url: z.string().min(1),
 });
 
 export const recipeDiscoveryPoolSchema = z.object({

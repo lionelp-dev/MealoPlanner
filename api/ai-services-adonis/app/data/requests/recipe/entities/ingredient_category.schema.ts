@@ -1,29 +1,10 @@
 import z from 'zod'
+import { INGREDIENT_CATEGORIES } from '../../../recipe_catalog.ts'
 
-export const ingredientCategories = [
-  'fruits',
-  'legumes-herbes-fraiches',
-  'viandes',
-  'charcuterie',
-  'poissons-fruits-de-mer',
-  'oeufs',
-  'produits-laitiers',
-  'alternatives-vegetales',
-  'pains-produits-boulangerie',
-  'pates-riz-cereales',
-  'legumineuses',
-  'farines-aides-patisserie',
-  'noix-graines-fruits-secs',
-  'conserves-bocaux',
-  'huiles-vinaigres',
-  'sauces-condiments',
-  'herbes-sechees-epices',
-  'epicerie-salee',
-  'epicerie-sucree',
-  'produits-surgeles',
-  'boissons',
-  'produits-prepares',
-  'autres',
-] as const
+const categoryIds = new Set<number>(INGREDIENT_CATEGORIES.map(({ id }) => id))
 
-export const ingredientCategorySchema = z.enum(ingredientCategories)
+export const ingredientCategoryIdSchema = z
+  .number()
+  .int()
+  .positive()
+  .refine((id) => categoryIds.has(id), { message: "Catégorie d'ingrédient invalide" })

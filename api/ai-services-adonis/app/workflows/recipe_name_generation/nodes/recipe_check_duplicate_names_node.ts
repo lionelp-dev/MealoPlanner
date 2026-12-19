@@ -3,16 +3,12 @@ import type { GraphNode } from '@langchain/langgraph'
 import { inject } from '@adonisjs/core'
 import { type RecipeNameGenerationState } from '../recipe_name_generation_state.ts'
 import { RecipeRepository } from '../../../repositories/recipe_repository.ts'
-import type { RecipeNameGenerationContext } from '../recipe_name_generation_context.ts'
 
 @inject()
 export class RecipeCheckDuplicateNamesNode {
   constructor(private readonly repository: RecipeRepository) {}
 
-  execute: GraphNode<typeof RecipeNameGenerationState, RecipeNameGenerationContext> = async (
-    state,
-    config
-  ) => {
+  execute: GraphNode<typeof RecipeNameGenerationState> = async (state) => {
     if (state.workflow.generatedRecipeNames.length === 0) {
       throw new Error('Aucun nom de recette généré à vérifier.')
     }
@@ -20,10 +16,7 @@ export class RecipeCheckDuplicateNamesNode {
     const generatedNames = state.workflow.generatedRecipeNames.map(
       (recipeNameResult) => recipeNameResult.name
     )
-    const existingNames = await this.repository.findExistingRecipeNames(
-      generatedNames,
-      config.context?.userId
-    )
+    const existingNames = await this.repository.findExistingRecipeNames(generatedNames)
     const existingNameSet = new Set(existingNames.map(RecipeRepository.normalizeRecipeName))
     const acceptedNameSet = new Set(
       state.output.acceptedRecipeNames.map((recipeNameResult) =>

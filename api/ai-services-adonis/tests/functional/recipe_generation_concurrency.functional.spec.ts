@@ -5,13 +5,12 @@ import env from '#start/env'
 import { recipeGenerationConcurrency } from '#start/concurrency_limiter'
 import { OpenRouterBudgetService } from '#services/openrouter_budget_service'
 import { TraceExternalCall } from '#services/trace_external_call'
-import { RecipeGenerationBase } from '../../app/use_cases/recipe_generation_base_use_case.js'
+import { RecipeGenerationUseCase } from '../../app/use_cases/recipe_generation_use_case.js'
 import {
   createGenerationRequest,
   TEST_AI_SERVICE_TOKEN,
 } from '../helpers/create_generation_request.js'
 
-const ORIGINAL_MODE = env.get('RECIPE_GENERATION_MODE')
 const ORIGINAL_TOKEN = env.get('AI_SERVICE_TOKEN')
 
 class FakeBudgetService extends OpenRouterBudgetService {
@@ -20,7 +19,7 @@ class FakeBudgetService extends OpenRouterBudgetService {
   }
 }
 
-class FakeRecipeGenerationUseCase extends RecipeGenerationBase {
+class FakeRecipeGenerationUseCase {
   executionCount = 0
   shouldFail = false
   // Par défaut, la génération continue immédiatement ; le test peut remplacer cette fonction pour la mettre en attente.
@@ -42,7 +41,6 @@ class FakeRecipeGenerationUseCase extends RecipeGenerationBase {
           images: { model: null, cost: 0, total_tokens: 0 },
         },
       },
-      failedRecipeCount: 0,
     }
   }
 }
@@ -52,7 +50,6 @@ test.group('Concurrence de génération de recettes', (group) => {
   let releaseCallbacks: (() => void)[]
 
   group.each.setup(() => {
-    env.set('RECIPE_GENERATION_MODE', 'generate')
     env.set('AI_SERVICE_TOKEN', TEST_AI_SERVICE_TOKEN)
     fakeRecipeGenerationUseCase = new FakeRecipeGenerationUseCase()
     releaseCallbacks = []
@@ -60,7 +57,10 @@ test.group('Concurrence de génération de recettes', (group) => {
     app.container.swap(OpenRouterBudgetService, async (resolver) => {
       return new FakeBudgetService(await resolver.make(TraceExternalCall))
     })
-    app.container.swap(RecipeGenerationBase, () => fakeRecipeGenerationUseCase)
+    app.container.swap(
+      RecipeGenerationUseCase,
+      () => fakeRecipeGenerationUseCase as unknown as RecipeGenerationUseCase
+    )
 
     return async () => {
       for (const releaseCallback of releaseCallbacks) releaseCallback()
@@ -68,8 +68,7 @@ test.group('Concurrence de génération de recettes', (group) => {
         await limiter.clear(['memory'])
       } finally {
         app.container.restore(OpenRouterBudgetService)
-        app.container.restore(RecipeGenerationBase)
-        env.set('RECIPE_GENERATION_MODE', ORIGINAL_MODE)
+        app.container.restore(RecipeGenerationUseCase)
         env.set('AI_SERVICE_TOKEN', ORIGINAL_TOKEN)
       }
     }
@@ -129,17 +128,5 @@ test.group('Concurrence de génération de recettes', (group) => {
     fakeRecipeGenerationUseCase.shouldFail = false
     const nextResponse = await createGenerationRequest(client, 2)
     nextResponse.assertStatus(200)
-  })
-
-  test('accepte une requête en mode read lorsque toutes les places de génération sont occupées', async ({
-    client,
-    assert,
-  }) => {
-    occupyGenerationSlots(env.get('RECIPE_GENERATION_MAX_CONCURRENT', 10))
-    env.set('RECIPE_GENERATION_MODE', 'read')
-    const response = await createGenerationRequest(client, 1)
-
-    response.assertStatus(200)
-    assert.equal(fakeRecipeGenerationUseCase.executionCount, 1)
   })
 })

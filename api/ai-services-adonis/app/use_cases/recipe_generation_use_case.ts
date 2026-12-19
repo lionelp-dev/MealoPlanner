@@ -1,38 +1,28 @@
-import { RECIPE_GENERATION_BATCH_SIZE } from '../constants.ts'
-import { RecipeRepository } from '../repositories/recipe_repository.ts'
-import {
-  RecipeGenerationBase,
-  type RecipeGenerationRequest,
-  type RecipeGenerationResponse,
-} from './recipe_generation_base_use_case.ts'
+import type { RecipeGenerationInput } from '../data/requests/recipe/recipe_generation.request.schema.ts'
+import type { RecipeGenerationResponse } from '../data/resources/recipe/recipe.resource.schema.ts'
 import { RecipeGenerationGraph } from '../workflows/recipe_generation/recipe_generation_graph.ts'
 import { RecipeNameGenerationGraph } from '../workflows/recipe_name_generation/recipe_name_generation_graph.ts'
 import { RecipeGenerationResultBuilder } from '../services/recipe_generation_result_builder.ts'
 import { GenerationCostAggregator } from '../services/generation_cost_aggregator.ts'
 import { inject } from '@adonisjs/core'
 import { textUsage } from '../services/openrouter_text_response_schema.ts'
-import env from '#start/env'
+import openrouter from '#config/openrouter'
 
 @inject()
-export class RecipeGenerationUseCase extends RecipeGenerationBase {
+export class RecipeGenerationUseCase {
   constructor(
     private readonly recipeNameGenerationGraph: RecipeNameGenerationGraph,
     private readonly recipeGenerationGraph: RecipeGenerationGraph,
-    private readonly recipeRepository: RecipeRepository,
     private readonly resultBuilder: RecipeGenerationResultBuilder
-  ) {
-    super()
-  }
+  ) {}
 
-  async execute(input: RecipeGenerationRequest): Promise<RecipeGenerationResponse> {
+  async execute(input: RecipeGenerationInput): Promise<RecipeGenerationResponse> {
     const startedAt = performance.now()
-
-    this.recipeRepository.validateUserId?.(input.userId)
 
     const { acceptedRecipeNames, modelResponses } =
       await this.recipeNameGenerationGraph.execute(input)
 
-    if (acceptedRecipeNames.length !== RECIPE_GENERATION_BATCH_SIZE) {
+    if (acceptedRecipeNames.length !== input.count) {
       throw new Error('Le batch de noms de recettes est incomplet.')
     }
 
@@ -59,7 +49,7 @@ export class RecipeGenerationUseCase extends RecipeGenerationBase {
       }
       if (recipeResult.image) {
         generationCostAggregator.add('images', {
-          model: env.get('OPENROUTER_IMAGE_MODEL'),
+          model: openrouter.image.model,
           cost: recipeResult.image.usage.cost,
           total_tokens: recipeResult.image.usage.total_tokens,
         })
@@ -69,7 +59,7 @@ export class RecipeGenerationUseCase extends RecipeGenerationBase {
     const costs = generationCostAggregator.build()
 
     const result = {
-      ...this.resultBuilder.build(input.userId, recipeGenerationResults, costs),
+      ...this.resultBuilder.build(recipeGenerationResults, costs),
       durationMs: Math.round(performance.now() - startedAt),
     }
 

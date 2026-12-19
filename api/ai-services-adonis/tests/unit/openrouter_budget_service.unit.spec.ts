@@ -16,18 +16,12 @@ test.group('Budget OpenRouter', (group) => {
     }
   })
 
-  test('signale une clé API manquante', async ({ assert }) => {
+  test('refuse la génération sans clé API', async ({ assert }) => {
     const openrouterBudgetService = await app.container.make(OpenRouterBudgetService)
 
     env.set('OPENROUTER_API_KEY', '')
 
-    globalThis.fetch = async () => {
-      return new Response()
-    }
-    await assert.rejects(
-      () => openrouterBudgetService.hasEnoughBudget(),
-      'OPENROUTER_API_KEY est manquante'
-    )
+    assert.isFalse(await openrouterBudgetService.hasEnoughBudget())
   })
 
   const budgetCases = [

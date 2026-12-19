@@ -2,7 +2,7 @@ import { recipeNameResultSchema } from '../../data/resources/recipe/recipe_name_
 import { StateSchema } from '@langchain/langgraph'
 import { createOpenRouterTextResponseSchema } from '../../services/openrouter_text_response_schema.ts'
 import { recipeSchema } from '../../data/resources/recipe/recipe.resource.schema.ts'
-import { openRouterImageResponseSchema } from '../../services/openrouter_image_generator.ts'
+import { openRouterImageResponseSchema } from '../../services/openrouter_image_response_schema.ts'
 import z from 'zod'
 
 export const RecipeGenerationState = new StateSchema({

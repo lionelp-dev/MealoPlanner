@@ -10,19 +10,23 @@ use UnexpectedValueException;
 
 class StarterRecipesGenerationAction
 {
-    public function __construct(private readonly StarterRecipesClient $client) {}
+    public function __construct(private readonly StarterRecipesClient $starterRecipesClient) {}
 
     /**
      * @return list<RecipeAIGeneratedStoreRequestData>
      */
-    public function execute(StarterRecipesRequestData $starterRecipesRequestData, bool $generateImages = false): array
+    public function execute(StarterRecipesRequestData $starterRecipesRequestData): array
     {
-        $response = $this->client->generate($starterRecipesRequestData->aiPayload($generateImages));
+        $response = $this->starterRecipesClient->execute($starterRecipesRequestData);
+        $recipes = Arr::array($response, 'recipes');
+        if (! array_is_list($recipes) || count($recipes) !== $starterRecipesRequestData->count) {
+            throw new UnexpectedValueException('Incomplete starter recipe batch.');
+        }
 
         $starterRecipesGenerated = [];
 
-        foreach (Arr::array($response, 'recipes') as $recipe) {
-            if (! is_array($recipe)) {
+        foreach ($recipes as $recipe) {
+            if (! is_array($recipe) || empty($recipe['image_data_url'])) {
                 throw new UnexpectedValueException('Expected a recipe object.');
             }
 

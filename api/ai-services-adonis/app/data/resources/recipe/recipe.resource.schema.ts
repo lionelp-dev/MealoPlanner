@@ -1,3 +1,4 @@
+import type { BatchCosts } from '../../../services/generation_cost_aggregator.ts'
 import z from 'zod'
 
 const ingredientSchema = z.object({
@@ -21,3 +22,8 @@ export const recipeSchema = z.object({
 })
 
 export type Recipe = z.output<typeof recipeSchema>
+
+export type RecipeGenerationResponse = {
+  recipes: Recipe[]
+  costs: BatchCosts
+}

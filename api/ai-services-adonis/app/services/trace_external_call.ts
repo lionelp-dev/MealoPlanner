@@ -4,7 +4,7 @@ import { Logger } from '@adonisjs/core/logger'
 type ExternalCall<T> = {
   service: string
   operation: string
-  execute: () => Promise<T>
+  execute: (setStatus: (status: number) => void) => Promise<T>
 }
 
 @inject()
@@ -15,9 +15,13 @@ export class TraceExternalCall {
     const startedAt = performance.now()
     const details = { service, operation }
 
+    let status: number | undefined
+
     try {
-      const result = await execute()
-      const status = result instanceof Response ? result.status : undefined
+      const result = await execute((value) => {
+        status = value
+      })
+      if (result instanceof Response) status = result.status
       const context = { ...details, status, durationMs: Math.round(performance.now() - startedAt) }
 
       if (status !== undefined && status >= 400) {
@@ -30,6 +34,7 @@ export class TraceExternalCall {
       this.logger.warn(
         {
           ...details,
+          status,
           error: error instanceof Error ? error.name : 'Unknown error',
           durationMs: Math.round(performance.now() - startedAt),
         },

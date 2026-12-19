@@ -1,12 +1,12 @@
-# Mealo Planner
 
-Une application web développée avec Laravel, Inertia.js et React (TypeScript), dédiée à l’organisation des repas au quotidien.
-Elle repose sur quatre fonctionnalités principales :
+Une application web qui facilite l’organisation des repas au quotidien en permettant de découvrir des recettes grâce à de l’IA générative, de planifier ses repas, seul ou à plusieurs, et de générer les listes de courses correspondantes.
 
-- La gestion et la découverte de recettes, notamment grâce à de l’IA générative.
-- La planification manuelle ou algorythmique des repas.
-- La génération de listes de courses à partir des repas planifiés.
-- L’organisation de ces fonctionnalités au sein d’espaces personnels ou partagés.
+## Fonctionnalités principales
+
+- Gestion et découverte de recettes grâce à de l’IA générative.
+- Planification des repas manuellement ou à l’aide d’un algorithme.
+- Génération de listes de courses à partir des repas planifiés.
+- Organisation des plannings et des listes de courses au sein d’espaces personnels ou partagés.
 <br/>
 
 ![Interface de Mealo Planner](./docs/images/mealo-presentation.gif)
@@ -58,12 +58,6 @@ Générer le jeton qui authentifie les requêtes de Laravel auprès du service I
 php artisan ai-services-key:generate
 ```
 
-Créer la base de données SQLite :
-
-```bash
-touch database/database.sqlite
-```
-
 Renseigner les mots de passe utilisés par les utilisateurs créés par les seeders :
 
 ```dotenv
@@ -72,34 +66,30 @@ USERS_DEV_PASSWORD=...
 USERS_TEST_PASSWORD=...
 ```
 
-La clé OpenRouter est facultative pour installer et tester la découverte de recettes : le service IA est configuré par défaut en mode `read`, qui utilise une bibliothèque de recettes existantes. Pour générer du contenu avec l'IA, renseigner une vraie clé OpenRouter dans les deux fichiers :
+Créer la base de données SQLite :
 
-```dotenv
-# .env (à la racine du projet)
-OPENROUTER_API_KEY=...
+```bash
+touch database/database.sqlite
 ```
-
-```dotenv
-# api/ai-services-adonis/.env
-OPENROUTER_API_KEY=...
-```
-
-Choisir le mode de découverte des recettes dans le fichier du service IA :
-
-```dotenv
-# api/ai-services-adonis/.env
-RECIPE_GENERATION_MODE=read
-```
-
-- `read` lit des recettes dans une bibliothèque préalablement alimentée, sans génération IA.
-- `generate` génère des recettes avec l'IA et nécessite une clé OpenRouter.
-
-Pour changer de mode, remplacer `read` par `generate` (ou inversement), puis redémarrer le service IA. Voir son [README](api/ai-services-adonis/README.md) pour la configuration et la création de la bibliothèque de recettes.
 
 Appliquer les migrations :
 
 ```bash
 php artisan migrate --seed
+```
+
+Par défaut, la fonctionnalité de découverte de recettes utilise un catalogue local afin de permettre à chacun de tester l’application sans clé API OpenRouter.
+Si vous disposez d’une clé API [OpenRouter](https://openrouter.ai/), vous pouvez activer la génération de recettes par IA en modifiant les deux fichiers suivants.
+
+```dotenv
+# .env (à la racine du projet)
+RECIPE_DISCOVERY_SOURCE=generate
+OPENROUTER_API_KEY=...
+```
+
+```dotenv
+# api/ai-services-adonis/.env
+OPENROUTER_API_KEY=...
 ```
 
 ## Démarrage
@@ -109,7 +99,3 @@ Lancer l'application en développement :
 ```bash
 composer dev
 ```
-
-## Documentation
-
-La description de l'architecture backend et frontend, des tests et de l'intégration continue est disponible dans la [documentation technique](docs/documentation-technique.md).

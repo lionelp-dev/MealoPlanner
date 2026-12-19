@@ -1,4 +1,5 @@
-import { MEAL_TIME } from '../../../constants.ts'
+import { RECIPE_GENERATION_MAX_COUNT } from '../../../constants.ts'
+import { mealTimeSchema } from './entities/meal_time.schema.ts'
 import {
   normalizeLegacyDiet,
   recipeGenerationCriteriaSchema,
@@ -7,9 +8,15 @@ import z from 'zod'
 
 const requestSchema = recipeGenerationCriteriaSchema
   .extend({
+    count: z
+      .number()
+      .int()
+      .min(1)
+      .max(RECIPE_GENERATION_MAX_COUNT)
+      .default(RECIPE_GENERATION_MAX_COUNT),
     user_id: z.number().int().positive().optional(),
     selected_meal_times: z
-      .array(z.enum(MEAL_TIME))
+      .array(mealTimeSchema)
       .max(4)
       .default([])
       .transform((values) => [...new Set(values)]),
@@ -37,3 +44,4 @@ const requestSchema = recipeGenerationCriteriaSchema
 export const recipeGenerationRequestSchema = z.preprocess(normalizeLegacyDiet, requestSchema)
 
 export type RecipeGenerationRequest = z.output<typeof recipeGenerationRequestSchema>
+export type RecipeGenerationInput = Omit<RecipeGenerationRequest, 'userId'>

@@ -1,6 +1,7 @@
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 
+const RecipesBookController = () => import('#controllers/recipes_book_controller')
 const RecipesGenerationController = () => import('#controllers/recipes_generation_controller')
 
 router.get('/health', () => {
@@ -15,6 +16,7 @@ router
         message: 'Authenticated request',
       }
     })
+    router.post('/recipes/book', [RecipesBookController, 'index']).as('recipes.book')
     router
       .post('/recipes/generate', [RecipesGenerationController, 'generate'])
       .as('recipes.generate')

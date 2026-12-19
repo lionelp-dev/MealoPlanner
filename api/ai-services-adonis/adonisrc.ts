@@ -53,7 +53,6 @@ export default defineConfig({
     () => import('@adonisjs/cors/cors_provider'),
     () => import('@adonisjs/auth/auth_provider'),
     () => import('@adonisjs/limiter/limiter_provider'),
-    () => import('#providers/recipe_generation_provider'),
     () => import('#providers/api_provider'),
   ],
 
@@ -105,7 +104,7 @@ export default defineConfig({
   | the production build.
   |
   */
-  metaFiles: [],
+  metaFiles: [{ pattern: 'tmp/recipe_book.sqlite', reloadServer: false }],
 
   hooks: {
     init: [

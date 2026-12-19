@@ -1,5 +1,4 @@
 import type { GraphNode } from '@langchain/langgraph'
-import { RECIPE_METADATA } from '../../../constants.ts'
 import { RecipeOpenRouterGenerator } from '../../../services/recipe_openrouter_generator.ts'
 import { type RecipeGenerationState } from '../recipe_generation_state.ts'
 import { inject } from '@adonisjs/core'
@@ -9,22 +8,8 @@ export class RecipeGenerateNode {
   constructor(private readonly recipeGenerator: RecipeOpenRouterGenerator) {}
 
   execute: GraphNode<typeof RecipeGenerationState> = async (state) => {
-    const recipeMetadataForGeneration = {
-      ...RECIPE_METADATA,
-      mealTimes: RECIPE_METADATA.mealTimes.filter(
-        (mealTime) => mealTime.slug === state.input.requiredMealTimeSlug
-      ),
-    }
+    const recipe = await this.recipeGenerator.generate(state.input)
 
-    if (recipeMetadataForGeneration.mealTimes.length === 0) {
-      throw new Error('Le moment de repas imposé est absent du catalogue.')
-    }
-
-    const recipeResponse = await this.recipeGenerator.generate({
-      request: state.input,
-      recipeMetadata: recipeMetadataForGeneration,
-    })
-
-    return { output: { ...state.output, recipe: recipeResponse } }
+    return { output: { ...state.output, recipe } }
   }
 }

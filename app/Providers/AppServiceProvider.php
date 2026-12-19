@@ -2,12 +2,9 @@
 
 namespace App\Providers;
 
-use App\Listeners\DispatchStarterRecipesForNewUser;
 use App\Models\Recipe;
 use App\Models\User;
 use App\Policies\RecipePolicy;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,8 +30,5 @@ class AppServiceProvider extends ServiceProvider
         // team-scoped Spatie permission check.
         Gate::define('access-admin-panel', fn (User $user): bool => $user->isAdmin());
 
-        // Seed a brand-new (self-registered) account with a starter pack of
-        // AI-generated recipes so meal-plan generation works from day one.
-        Event::listen(Registered::class, DispatchStarterRecipesForNewUser::class);
     }
 }

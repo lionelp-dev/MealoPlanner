@@ -2,16 +2,17 @@
 
 namespace App\Clients\Ai;
 
+use App\Data\Requests\Recipe\StarterRecipesRequestData;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 final class StarterRecipesClient
 {
-    /** @param  array<string, mixed>  $payload */
-    public function generate(array $payload): Response
+    public function execute(StarterRecipesRequestData $starterRecipesRequestData): Response
     {
-        return Http::ai()
-            ->timeout(90)
-            ->post('/internal/recipes/generate', $payload);
+        /** @var array<string, mixed> $payload */
+        $payload = $starterRecipesRequestData->toArray();
+
+        return Http::aiService()->timeout(90)->post('/recipes/book', $payload);
     }
 }

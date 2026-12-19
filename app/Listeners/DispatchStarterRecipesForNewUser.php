@@ -20,10 +20,6 @@ class DispatchStarterRecipesForNewUser
             return;
         }
 
-        $this->starterRecipesDispatchAction->execute(
-            $user,
-            StarterRecipesDispatchAction::RECIPES_PER_MEAL_TIME,
-            imageGeneration: true,
-        );
+        $this->starterRecipesDispatchAction->execute($user);
     }
 }

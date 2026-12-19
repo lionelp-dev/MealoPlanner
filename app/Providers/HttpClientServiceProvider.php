@@ -15,7 +15,7 @@ final class HttpClientServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerMiddleware();
-        $this->registerAiClient();
+        $this->registerAiServiceClient();
         $this->registerOpenRouterClient();
     }
 
@@ -25,9 +25,9 @@ final class HttpClientServiceProvider extends ServiceProvider
         Http::globalMiddleware(app(TraceExternalCallMiddleware::class));
     }
 
-    private function registerAiClient(): void
+    private function registerAiServiceClient(): void
     {
-        Http::macro('ai', function (): PendingRequest {
+        Http::macro('aiService', function (): PendingRequest {
             $url = Config::string('services.ai.url');
             $token = Config::string('services.ai.token');
 

@@ -1,12 +1,10 @@
 import { END, START, StateGraph } from '@langchain/langgraph'
 import { inject } from '@adonisjs/core'
-import { RECIPE_GENERATION_BATCH_SIZE } from '../../constants.ts'
-import type { RecipeGenerationRequest } from '../../data/requests/recipe/recipe_generation.request.schema.ts'
+import type { RecipeGenerationInput } from '../../data/requests/recipe/recipe_generation.request.schema.ts'
 import { RecipeNameRequestFactory } from '../../services/recipe_name_request_factory.ts'
 import { RecipeCheckDuplicateNamesNode } from './nodes/recipe_check_duplicate_names_node.ts'
 import { RecipeGenerateNamesNode } from './nodes/recipe_generate_names_node.ts'
 import { RecipeNameGenerationState } from './recipe_name_generation_state.ts'
-import { recipeNameGenerationContextSchema } from './recipe_name_generation_context.ts'
 
 @inject()
 export class RecipeNameGenerationGraph {
@@ -16,10 +14,9 @@ export class RecipeNameGenerationGraph {
     private readonly recipeCheckDuplicateNamesNode: RecipeCheckDuplicateNamesNode
   ) {}
 
-  async execute(input: RecipeGenerationRequest) {
+  async execute(input: RecipeGenerationInput) {
     const state = await new StateGraph({
       state: RecipeNameGenerationState,
-      context: recipeNameGenerationContextSchema,
     })
       .addNode('recipe_generate_names', this.recipeGenerateNamesNode.execute)
       .addNode('recipe_check_duplicate_names', this.recipeCheckDuplicateNamesNode.execute)
@@ -28,20 +25,17 @@ export class RecipeNameGenerationGraph {
       .addConditionalEdges(
         'recipe_check_duplicate_names',
         (currentState) =>
-          currentState.output.acceptedRecipeNames.length === RECIPE_GENERATION_BATCH_SIZE
+          currentState.output.acceptedRecipeNames.length === input.count
             ? END
             : 'recipe_generate_names',
         ['recipe_generate_names', END]
       )
       .compile()
-      .invoke(
-        {
-          input: {
-            pendingRequests: this.recipeNameRequestFactory.create(input),
-          },
+      .invoke({
+        input: {
+          pendingRequests: this.recipeNameRequestFactory.create(input),
         },
-        { context: { userId: input.userId } }
-      )
+      })
     return state.output
   }
 }

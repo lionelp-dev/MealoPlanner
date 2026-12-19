@@ -88,11 +88,7 @@ export function requestRecipeDiscoveryJob(
   );
 }
 
-function createRecipePayload({
-  image_generation_failed,
-  ...recipe
-}: DiscoveredRecipe) {
-  void image_generation_failed;
+function createRecipePayload(recipe: DiscoveredRecipe) {
   return { ...recipe, image: null };
 }
 

@@ -21,7 +21,7 @@ export default class extends BaseSchema {
       table.integer('serving_size').notNullable()
       table.integer('preparation_time').notNullable()
       table.integer('cooking_time').notNullable()
-      table.text('image_path').notNullable()
+      table.text('image_data_url').notNullable()
     })
 
     this.schema.createTable('ingredients', (table) => {
@@ -79,6 +79,7 @@ export default class extends BaseSchema {
         .references('id')
         .inTable('recipes')
         .onDelete('CASCADE')
+      table.unique(['recipe_id'])
       table.integer('meal_time_id').notNullable().references('id').inTable('meal_times')
     })
   }

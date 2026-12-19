@@ -2,28 +2,18 @@ import z from 'zod'
 import { recipeIngredientRequestSchema } from './entities/recipe_ingredient.request.schema.ts'
 import { stepRequestSchema } from './entities/step.request.schema.ts'
 import { tagRequestSchema } from './entities/tag.request.schema.ts'
-
-export type IngredientCategoryCatalogItem = {
-  id: number
-  slug: string
-  name: string
-}
-
-export type MealTimeCatalogItem = {
-  id: number
-  slug: string
-}
+import type { IngredientCategory, MealTimeCatalogItem } from '../../recipe_catalog.ts'
 
 export const createRecipeStoreRequestSchema = ({
   ingredient_categories,
   meal_times,
   expected_name,
 }: {
-  ingredient_categories: ReadonlyArray<IngredientCategoryCatalogItem>
+  ingredient_categories: ReadonlyArray<IngredientCategory>
   meal_times: ReadonlyArray<MealTimeCatalogItem>
   expected_name?: string
 }) => {
-  const allowedCategoryIds = ingredient_categories.map((category) => category.id)
+  const allowedCategoryIds: number[] = ingredient_categories.map((category) => category.id)
   const allowedMealTimes = meal_times.map((mealTime) =>
     z.object({ id: z.literal(mealTime.id), slug: z.literal(mealTime.slug) })
   )
@@ -65,12 +55,12 @@ export const createRecipeStoreRequestSchema = ({
     ingredients: z
       .array(
         recipeIngredientRequestSchema.extend({
-          category_id: z
-            .number()
-            .int()
-            .refine((value) => allowedCategoryIds.includes(value), {
+          category_id: recipeIngredientRequestSchema.shape.category_id.refine(
+            (value) => allowedCategoryIds.includes(value),
+            {
               message: "Catégorie d'ingrédient invalide",
-            }),
+            }
+          ),
         })
       )
       .min(1, 'Au moins un ingrédient est requis')

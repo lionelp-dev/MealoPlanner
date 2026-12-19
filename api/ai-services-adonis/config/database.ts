@@ -1,3 +1,4 @@
+import { resolveRecipeBookPath } from '../app/utils/recipe_book_path.ts'
 import app from '@adonisjs/core/services/app'
 import env from '#start/env'
 import { defineConfig } from '@adonisjs/lucid'
@@ -5,22 +6,20 @@ import type { ConnectionConfig } from '@adonisjs/lucid/types/database'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 
-const recipeBookPath = env.get('RECIPE_BOOK_SQLITE_DB')
-const recipeBookDatabasePath = recipeBookPath ? app.makePath(recipeBookPath) : undefined
-if (recipeBookDatabasePath) mkdirSync(dirname(recipeBookDatabasePath), { recursive: true })
+const recipeBookDatabasePath = resolveRecipeBookPath(app)
+mkdirSync(dirname(recipeBookDatabasePath), { recursive: true })
 
-const applicationDatabase = createApplicationConnection()
+function sqliteConnection(filename: string) {
+  // Knex forwards this option to better-sqlite3. Only CLI commands populate the catalog.
+  return { filename, options: { readonly: app.getEnvironment() === 'web' } }
+}
 
-function createApplicationConnection(): ConnectionConfig | undefined {
-  if (env.get('RECIPE_GENERATION_MODE') !== 'generate') return undefined
-
-  // The HTTP provider validates required values; seed commands do not need this connection.
+function createApplicationConnection(): ConnectionConfig {
   if (env.get('NODE_ENV') === 'development') {
     const path = env.get('SQLITE_DB')
-    if (!path) return undefined
     return {
       client: 'better-sqlite3',
-      connection: { filename: app.makePath(path) },
+      connection: sqliteConnection(path ? app.makePath(path) : ''),
       useNullAsDefault: true,
     }
   }
@@ -44,26 +43,20 @@ function createApplicationConnection(): ConnectionConfig | undefined {
 }
 
 const dbConfig = defineConfig({
-  connection: env.get('RECIPE_GENERATION_MODE') === 'generate' ? 'application' : 'recipe_book',
-
+  connection: 'recipe_book',
   connections: {
-    ...(applicationDatabase ? { application: applicationDatabase } : {}),
-
-    ...(recipeBookDatabasePath
-      ? {
-          recipe_book: {
-            client: 'better-sqlite3' as const,
-            connection: { filename: recipeBookDatabasePath },
-            useNullAsDefault: true,
-            migrations: {
-              naturalSort: true,
-              paths: ['database/catalog_migrations'],
-            },
-            // The recipe book must not overwrite application model schemas.
-            schemaGeneration: { enabled: false },
-          },
-        }
-      : {}),
+    application: createApplicationConnection(),
+    recipe_book: {
+      client: 'better-sqlite3' as const,
+      connection: sqliteConnection(recipeBookDatabasePath),
+      useNullAsDefault: true,
+      migrations: {
+        naturalSort: true,
+        paths: ['database/catalog_migrations'],
+      },
+      // The recipe book must not overwrite application model schemas.
+      schemaGeneration: { enabled: false },
+    },
   },
 })
 

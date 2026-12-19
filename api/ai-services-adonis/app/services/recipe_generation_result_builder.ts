@@ -1,24 +1,18 @@
 import type { BatchCosts } from './generation_cost_aggregator.ts'
 import type {
-  GeneratedRecipe,
+  Recipe,
   RecipeGenerationResponse,
-} from '../use_cases/recipe_generation_base_use_case.ts'
+} from '../data/resources/recipe/recipe.resource.schema.ts'
 import type { RecipeGenerationGraph } from '../workflows/recipe_generation/recipe_generation_graph.ts'
-import { inject } from '@adonisjs/core'
-import { Logger } from '@adonisjs/core/logger'
 
 type RecipeGenerationResults = Awaited<ReturnType<RecipeGenerationGraph['execute']>>
 
-@inject()
 export class RecipeGenerationResultBuilder {
-  constructor(private readonly logger: Logger) {}
-
   build(
-    userId: number | undefined,
     recipeGenerationResults: RecipeGenerationResults,
     costs: BatchCosts
   ): RecipeGenerationResponse {
-    const recipes = this.collectRecipes(userId, recipeGenerationResults)
+    const recipes = this.collectRecipes(recipeGenerationResults)
 
     return {
       recipes,
@@ -26,45 +20,27 @@ export class RecipeGenerationResultBuilder {
     }
   }
 
-  private collectRecipes(
-    userId: number | undefined,
-    recipeGenerationResults: RecipeGenerationResults
-  ): GeneratedRecipe[] {
-    const recipes: GeneratedRecipe[] = []
+  private collectRecipes(recipeGenerationResults: RecipeGenerationResults): Recipe[] {
+    const recipes: Recipe[] = []
 
     for (const [index, result] of recipeGenerationResults.entries()) {
       const request = index + 1
 
       if (result instanceof Error) {
-        this.logger.error(
-          { error: result.name, userId, request },
-          'Recipe generation request failed'
-        )
-        continue
+        throw result
       }
 
       const recipe = result.recipe?.parsed
       if (!recipe) {
-        this.logger.error(
-          { userId, request },
-          'Recipe generation request completed without a recipe'
-        )
-        continue
+        throw new Error(`Recipe generation request ${request} completed without a recipe`)
       }
 
-      const image = result.image?.data[0]
-      if (!image) {
-        this.logger.warn(
-          { userId, request, recipeName: recipe.name },
-          'Recipe generation request excluded because image generation failed'
-        )
-        continue
-      }
+      if (!result.image) continue
 
+      const image = result.image.data[0]
       recipes.push({
         ...recipe,
         image_data_url: `data:${image.media_type};base64,${image.b64_json}`,
-        image_generation_failed: false,
       })
     }
 

@@ -1,7 +1,12 @@
+import { existsSync } from 'node:fs'
+import app from '@adonisjs/core/services/app'
+import { resolveRecipeBookPath } from '../utils/recipe_book_path.ts'
 import { randomUUID } from 'node:crypto'
-import db from '@adonisjs/lucid/services/db'
 import type { QueryClientContract } from '@adonisjs/lucid/types/database'
-import type { GeneratedRecipe } from '../use_cases/recipe_generation_base_use_case.ts'
+import db from '@adonisjs/lucid/services/db'
+import { Exception } from '@adonisjs/core/exceptions'
+import type { MealTime } from '../data/requests/recipe/entities/meal_time.schema.ts'
+import type { Recipe } from '../data/resources/recipe/recipe.resource.schema.ts'
 import { RecipeRepository } from './recipe_repository.ts'
 
 type RecipeRow = {
@@ -11,10 +16,8 @@ type RecipeRow = {
   serving_size: number
   preparation_time: number
   cooking_time: number
-  image_path: string | null
+  image_data_url: string
 }
-
-export type RecipeBookRecipe = GeneratedRecipe & { image_path: string | null }
 
 export class RecipeBookRepository extends RecipeRepository {
   private readonly connection = db.connection('recipe_book')
@@ -23,16 +26,27 @@ export class RecipeBookRepository extends RecipeRepository {
     return this.connection.from('recipes').select('name')
   }
 
-  async findRandomRecipes(count: number): Promise<RecipeBookRecipe[]> {
-    const rows = (await this.connection
-      .from('recipes')
-      .whereNotNull('image_path')
-      .orderByRaw('RANDOM()')
-      .limit(count)
-      .select('*')) as RecipeRow[]
+  async findRandomRecipes(count: number, mealTime?: MealTime): Promise<Recipe[]> {
+    if (!existsSync(resolveRecipeBookPath(app))) {
+      throw new Exception('Catalogue de recettes introuvable.', { status: 503 })
+    }
 
+    const query = this.connection
+      .from('recipes')
+      .whereLike('image_data_url', 'data:image/%;base64,_%')
+    if (mealTime) {
+      query.whereIn(
+        'id',
+        this.connection
+          .from('recipe_meal_time as rmt')
+          .join('meal_times as mt', 'mt.id', 'rmt.meal_time_id')
+          .where('mt.slug', mealTime)
+          .select('rmt.recipe_id')
+      )
+    }
+    const rows = (await query.orderByRaw('RANDOM()').limit(count).select('*')) as RecipeRow[]
     if (rows.length !== count) {
-      throw new Error('La bibliothèque ne contient pas assez de recettes avec image.')
+      throw new Exception('Le catalogue ne contient pas assez de recettes.', { status: 503 })
     }
 
     return Promise.all(
@@ -57,11 +71,7 @@ export class RecipeBookRepository extends RecipeRepository {
           steps,
           tags,
           meal_times: mealTimes,
-          image_data_url:
-            (recipe.image_path && (await this.loadImageDataUrl(recipe.image_path, recipe.name))) ??
-            null,
-          image_path: recipe.image_path,
-          image_generation_failed: false,
+          image_data_url: recipe.image_data_url,
         }
       })
     )
@@ -87,7 +97,7 @@ export class RecipeBookRepository extends RecipeRepository {
       .where('recipe_id', recipeId)
       .orderBy('order')
       .orderBy('id')
-      .select('order', 'description')) as RecipeBookRecipe['steps']
+      .select('order', 'description')) as Recipe['steps']
   }
 
   private async tags(recipeId: string) {
@@ -96,7 +106,7 @@ export class RecipeBookRepository extends RecipeRepository {
       .join('tags as t', 't.id', 'rt.tag_id')
       .where('rt.recipe_id', recipeId)
       .orderBy('rt.id')
-      .select('t.name')) as RecipeBookRecipe['tags']
+      .select('t.name')) as Recipe['tags']
   }
 
   private async mealTimes(recipeId: string) {
@@ -105,29 +115,11 @@ export class RecipeBookRepository extends RecipeRepository {
       .join('meal_times as mt', 'mt.id', 'rmt.meal_time_id')
       .where('rmt.recipe_id', recipeId)
       .orderBy('rmt.id')
-      .select('mt.id', 'mt.slug')) as RecipeBookRecipe['meal_times']
+      .select('mt.id', 'mt.slug')) as Recipe['meal_times']
   }
 
-  private async loadImageDataUrl(imagePath: string, recipeName: string): Promise<string> {
-    if (imagePath.startsWith('data:')) return imagePath
-
-    const response = await fetch(imagePath, { signal: AbortSignal.timeout(20_000) })
-    if (!response.ok) throw new Error(`Image de la bibliothèque inaccessible : ${recipeName}`)
-
-    const mimeType = response.headers.get('content-type')?.split(';')[0]?.toLowerCase()
-    if (mimeType !== 'image/jpeg' && mimeType !== 'image/jpg' && mimeType !== 'image/png') {
-      throw new Error(`Format d'image de la bibliothèque non supporté : ${recipeName}`)
-    }
-
-    const bytes = Buffer.from(await response.arrayBuffer())
-    if (bytes.length > 5 * 1024 * 1024) {
-      throw new Error(`Image de la bibliothèque trop volumineuse : ${recipeName}`)
-    }
-
-    return `data:${mimeType};base64,${bytes.toString('base64')}`
-  }
-
-  async write(recipes: GeneratedRecipe[]): Promise<void> {
+  /** Used only by the recipes:seed-book CLI command. */
+  async write(recipes: Recipe[]): Promise<void> {
     await this.connection.transaction(async (transaction) => {
       const existingRows = (await transaction.from('recipes').select('name')) as Array<{
         name: string
@@ -149,13 +141,13 @@ export class RecipeBookRepository extends RecipeRepository {
     })
   }
 
-  private assertRecipeHasImage(recipe: GeneratedRecipe) {
-    if (!recipe.image_data_url || recipe.image_generation_failed) {
+  private assertRecipeHasImage(recipe: Recipe) {
+    if (!recipe.image_data_url) {
       throw new Error(`Image de la bibliothèque absente pour : ${recipe.name}`)
     }
   }
 
-  private async insertRecipe(client: QueryClientContract, recipe: GeneratedRecipe) {
+  private async insertRecipe(client: QueryClientContract, recipe: Recipe) {
     const recipeId = randomUUID()
 
     await this.insert(client, 'recipes', {
@@ -165,7 +157,7 @@ export class RecipeBookRepository extends RecipeRepository {
       serving_size: recipe.serving_size,
       preparation_time: recipe.preparation_time,
       cooking_time: recipe.cooking_time,
-      image_path: recipe.image_data_url,
+      image_data_url: recipe.image_data_url,
     })
 
     for (const ingredient of recipe.ingredients) {
@@ -203,13 +195,14 @@ export class RecipeBookRepository extends RecipeRepository {
       })
     }
 
-    for (const mealTime of recipe.meal_times) {
-      await this.insert(client, 'recipe_meal_time', {
-        id: randomUUID(),
-        recipe_id: recipeId,
-        meal_time_id: mealTime.id,
-      })
-    }
+    // Only the primary meal participates in catalog draws, keeping the four batches disjoint.
+    const [mealTime] = recipe.meal_times
+    if (!mealTime) throw new Error('Repas manquant pour la recette du catalogue.')
+    await this.insert(client, 'recipe_meal_time', {
+      id: randomUUID(),
+      recipe_id: recipeId,
+      meal_time_id: mealTime.id,
+    })
   }
 
   private insert(

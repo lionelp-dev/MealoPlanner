@@ -38,13 +38,7 @@ class DemoAccountCreateAction
             'expires_at' => now()->addDays($accountDays),
         ]);
 
-        // Populate the demo account so it has recipes (and images) to show off
-        // and so meal-plan generation works immediately.
-        $this->starterRecipesDispatchAction->execute(
-            $user,
-            StarterRecipesDispatchAction::RECIPES_PER_MEAL_TIME,
-            imageGeneration: true,
-        );
+        $this->starterRecipesDispatchAction->execute($user);
 
         return $user;
     }

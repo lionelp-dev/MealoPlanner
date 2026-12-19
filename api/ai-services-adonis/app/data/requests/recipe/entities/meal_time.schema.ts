@@ -1,5 +1,6 @@
 import z from 'zod'
+import { MEAL_TIMES } from '../../../recipe_catalog.ts'
 
-export const mealTimes = ['breakfast', 'lunch', 'diner', 'snack'] as const
+export const mealTimeSchema = z.enum(MEAL_TIMES.map(({ slug }) => slug))
 
-export const mealTimeSchema = z.enum(mealTimes)
+export type MealTime = z.infer<typeof mealTimeSchema>

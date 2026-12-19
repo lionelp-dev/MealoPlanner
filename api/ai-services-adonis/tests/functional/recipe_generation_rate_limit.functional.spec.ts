@@ -4,8 +4,8 @@ import limiter from '@adonisjs/limiter/services/main'
 import env from '#start/env'
 import { OpenRouterBudgetService } from '#services/openrouter_budget_service'
 import { TraceExternalCall } from '#services/trace_external_call'
-import { RecipeGenerationBase } from '../../app/use_cases/recipe_generation_base_use_case.js'
-import type { RecipeGenerationRequest } from '../../app/use_cases/recipe_generation_base_use_case.js'
+import { RecipeGenerationUseCase } from '../../app/use_cases/recipe_generation_use_case.js'
+import type { RecipeGenerationRequest } from '../../app/data/requests/recipe/recipe_generation.request.schema.ts'
 import {
   createGenerationRequest,
   TEST_AI_SERVICE_TOKEN,
@@ -21,7 +21,7 @@ class FakeBudgetService extends OpenRouterBudgetService {
   }
 }
 
-class FakeRecipeGeneration extends RecipeGenerationBase {
+class FakeRecipeGeneration {
   calls = 0
   lastRequest?: RecipeGenerationRequest
 
@@ -39,7 +39,6 @@ class FakeRecipeGeneration extends RecipeGenerationBase {
           images: { model: null, cost: 0, total_tokens: 0 },
         },
       },
-      failedRecipeCount: 0,
     }
   }
 }
@@ -49,24 +48,24 @@ test.group('Quota de requêtes de génération de recettes', (group) => {
   let fakeBudgetService: FakeBudgetService
 
   group.each.setup(async () => {
-    const originalMode = env.get('RECIPE_GENERATION_MODE')
     const originalToken = env.get('AI_SERVICE_TOKEN')
 
-    env.set('RECIPE_GENERATION_MODE', 'generate')
     env.set('AI_SERVICE_TOKEN', TEST_AI_SERVICE_TOKEN)
     fakeRecipeGeneration = new FakeRecipeGeneration()
     fakeBudgetService = new FakeBudgetService(await app.container.make(TraceExternalCall))
 
     app.container.swap(OpenRouterBudgetService, () => fakeBudgetService)
-    app.container.swap(RecipeGenerationBase, () => fakeRecipeGeneration)
+    app.container.swap(
+      RecipeGenerationUseCase,
+      () => fakeRecipeGeneration as unknown as RecipeGenerationUseCase
+    )
 
     return async () => {
       try {
         await limiter.clear(['memory'])
       } finally {
         app.container.restore(OpenRouterBudgetService)
-        app.container.restore(RecipeGenerationBase)
-        env.set('RECIPE_GENERATION_MODE', originalMode)
+        app.container.restore(RecipeGenerationUseCase)
         env.set('AI_SERVICE_TOKEN', originalToken)
       }
     }
@@ -102,18 +101,6 @@ test.group('Quota de requêtes de génération de recettes', (group) => {
     otherUser.assertStatus(200)
   })
 
-  test('autorise quatre requêtes du même utilisateur en mode read', async ({ client, assert }) => {
-    env.set('RECIPE_GENERATION_MODE', 'read')
-
-    for (let i = 0; i < 4; i++) {
-      const response = await createGenerationRequest(client, 1)
-
-      response.assertStatus(200)
-    }
-
-    assert.equal(fakeRecipeGeneration.calls, 4)
-  })
-
   test('valide l’utilisateur avant de vérifier le budget', async ({ client, assert }) => {
     const response = await createGenerationRequest(client, 0)
 
@@ -138,16 +125,6 @@ test.group('Quota de requêtes de génération de recettes', (group) => {
     const valid = await createGenerationRequest(client, 42)
     valid.assertStatus(200)
     assert.equal(fakeRecipeGeneration.lastRequest?.userId, 42)
-  })
-
-  test('accepte une requête sans user_id en mode read', async ({ client, assert }) => {
-    env.set('RECIPE_GENERATION_MODE', 'read')
-    const response = await client
-      .post('/recipes/generate')
-      .header('Authorization', `Bearer ${TEST_AI_SERVICE_TOKEN}`)
-      .json({ prompt: 'Une recette de pâtes' })
-    response.assertStatus(200)
-    assert.isUndefined(fakeRecipeGeneration.lastRequest?.userId)
   })
 
   test('refuse la génération si le budget est insuffisant après le contrôle du quota', async ({

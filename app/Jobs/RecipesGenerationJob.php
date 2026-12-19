@@ -20,9 +20,7 @@ class RecipesGenerationJob implements ShouldQueue
 
     public int $timeout = 300;
 
-    public int $tries = 1;
-
-    public bool $failOnTimeout = true;
+    public int $tries = 3;
 
     use Dispatchable;
     use InteractsWithQueue;

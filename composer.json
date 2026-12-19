@@ -89,15 +89,15 @@
         ],
         "dev:queue-default": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan queue:work --queue=default --tries=1 --timeout=300 --sleep=3"
+            "@php artisan queue:work --queue=default --tries=3 --timeout=300 --sleep=3"
         ],
         "dev:queue-recipes": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan queue:work --queue=recipes-ai-generation --tries=1 --timeout=300 --sleep=3"
+            "@php artisan queue:work --queue=recipes-ai-generation --tries=3 --timeout=300 --sleep=3"
         ],
         "dev:queue-images": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan queue:work --queue=recipes-images-ai-generation --tries=1 --timeout=300 --sleep=3"
+            "@php artisan queue:work --queue=recipes-images-ai-generation --tries=3 --timeout=300 --sleep=3"
         ],
         "dev:logs": [
             "Composer\\Config::disableProcessTimeout",

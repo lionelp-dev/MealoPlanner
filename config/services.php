@@ -41,6 +41,7 @@ return [
     ],
 
     'ai' => [
+        'recipe_discovery_source' => env('RECIPE_DISCOVERY_SOURCE', 'read'),
         'url' => env('AI_SERVICE_URL', 'http://127.0.0.1:3333'),
         'token' => env('AI_SERVICE_TOKEN'),
     ],

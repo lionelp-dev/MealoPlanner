@@ -14,6 +14,8 @@ class RecipeImageAIGenerationJob implements ShouldQueue
 {
     public const QUEUE = 'recipes-images-ai-generation';
 
+    public int $tries = 3;
+
     use Dispatchable;
     use Queueable;
 

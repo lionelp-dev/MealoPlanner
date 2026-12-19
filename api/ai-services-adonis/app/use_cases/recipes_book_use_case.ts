@@ -1,20 +1,15 @@
-import { RECIPE_GENERATION_BATCH_SIZE } from '../constants.ts'
-import {
-  RecipeGenerationBase,
-  type RecipeGenerationResponse,
-} from './recipe_generation_base_use_case.ts'
+import type { RecipeBookRequest } from '../data/requests/recipe/recipe_book.request.schema.ts'
+import type { RecipeGenerationResponse } from '../data/resources/recipe/recipe.resource.schema.ts'
 import { RecipeBookRepository } from '../repositories/recipe_book_repository.ts'
 import { inject } from '@adonisjs/core'
 import { GenerationCostAggregator } from '../services/generation_cost_aggregator.ts'
 
 @inject()
-export class RecipesBookUseCase extends RecipeGenerationBase {
-  constructor(private readonly recipeBookRepository: RecipeBookRepository) {
-    super()
-  }
+export class RecipesBookUseCase {
+  constructor(private readonly recipeBookRepository: RecipeBookRepository) {}
 
-  async execute(): Promise<RecipeGenerationResponse> {
-    const recipes = await this.recipeBookRepository.findRandomRecipes(RECIPE_GENERATION_BATCH_SIZE)
+  async execute({ meal_time, count }: RecipeBookRequest): Promise<RecipeGenerationResponse> {
+    const recipes = await this.recipeBookRepository.findRandomRecipes(count, meal_time)
 
     return {
       recipes,

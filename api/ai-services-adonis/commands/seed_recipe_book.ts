@@ -19,7 +19,7 @@ export default class RecipesSeedBook extends BaseCommand {
     const [
       { default: db },
       { default: env },
-      { RECIPE_METADATA },
+      { INGREDIENT_CATEGORIES, MEAL_TIMES },
       { RecipeBookRepository },
       { RecipeRepository },
       { RecipeGenerationUseCase },
@@ -27,7 +27,7 @@ export default class RecipesSeedBook extends BaseCommand {
     ] = await Promise.all([
       import('@adonisjs/lucid/services/db'),
       import('#start/env'),
-      import('../app/constants.ts'),
+      import('../app/data/recipe_catalog.ts'),
       import('../app/repositories/recipe_book_repository.ts'),
       import('../app/repositories/recipe_repository.ts'),
       import('../app/use_cases/recipe_generation_use_case.ts'),
@@ -75,13 +75,11 @@ export default class RecipesSeedBook extends BaseCommand {
         await client
           .insertQuery()
           .table('ingredient_categories')
-          .insert(
-            RECIPE_METADATA.ingredientCategories.map(({ id, slug, name }) => ({ id, slug, name }))
-          )
+          .insert(INGREDIENT_CATEGORIES.map(({ id, slug, name }) => ({ id, slug, name })))
         await client
           .insertQuery()
           .table('meal_times')
-          .insert(RECIPE_METADATA.mealTimes.map(({ id, slug, name }) => ({ id, slug, name })))
+          .insert(MEAL_TIMES.map(({ id, slug, name }) => ({ id, slug, name })))
       })
 
       const recipeBookRepository = await this.app.container.make(RecipeBookRepository)
@@ -90,17 +88,26 @@ export default class RecipesSeedBook extends BaseCommand {
       resolver.bindValue(Logger, logger)
       const generationUseCase = await resolver.make(RecipeGenerationUseCase)
 
+      const { userId, ...input } = recipeGenerationRequestSchema.parse({
+        prompt: RECIPE_BOOK_SEED_PROMPT,
+      })
+      let hasRecipes = false
       for (let batch = 0; batch < RECIPE_BOOK_SEED_BATCH_COUNT; batch += 1) {
         this.logger.info(`Génération du lot ${batch + 1}/${RECIPE_BOOK_SEED_BATCH_COUNT}`)
-        const result = await generationUseCase.execute(
-          recipeGenerationRequestSchema.parse({ prompt: RECIPE_BOOK_SEED_PROMPT })
-        )
+        const result = await generationUseCase.execute(input)
+        if (!result.recipes.length) continue
+
         await recipeBookRepository.write(result.recipes)
+        hasRecipes = true
+      }
+
+      if (!hasRecipes) {
+        throw new Error('Aucune recette avec image n’a pu être générée.')
       }
     } finally {
       await db.manager.close('recipe_book', true)
     }
 
-    this.logger.success('La bibliothèque a été générée. Redémarrez les API en mode read.')
+    this.logger.success('La bibliothèque a été générée. Redémarrez le service.')
   }
 }

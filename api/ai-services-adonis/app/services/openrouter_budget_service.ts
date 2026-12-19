@@ -16,10 +16,12 @@ export class OpenRouterBudgetService {
 
   async hasEnoughBudget(): Promise<boolean> {
     const apiKey = env.get('OPENROUTER_API_KEY')
-    if (!apiKey) throw new Error('OPENROUTER_API_KEY est manquante')
+    if (!apiKey) return false
 
     try {
-      const baseUrl = env.get('OPENROUTER_BASE_URL').replace(/\/+$/, '')
+      const baseUrl = env
+        .get('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1')
+        .replace(/\/+$/, '')
       const response = await this.traceExternalCall.trace({
         service: 'OpenRouter',
         operation: 'budget',
