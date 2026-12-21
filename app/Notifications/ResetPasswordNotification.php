@@ -32,13 +32,19 @@ class ResetPasswordNotification extends ResetPassword
      */
     protected function resetUrl(mixed $notifiable): string
     {
-        if (! $notifiable instanceof CanResetPassword) {
+        if (! ($notifiable instanceof CanResetPassword)) {
             throw new InvalidArgumentException('Password reset notification requires a resettable notifiable.');
         }
 
-        return url(route('password.reset', [
-            'token' => $this->token,
-            'email' => $notifiable->getEmailForPasswordReset(),
-        ], false));
+        return url(
+            route(
+                'password.reset',
+                [
+                    'token' => $this->token,
+                    'email' => $notifiable->getEmailForPasswordReset(),
+                ],
+                false,
+            ),
+        );
     }
 }

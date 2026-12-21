@@ -1,0 +1,9 @@
+{
+    "plugins": ["@prettier/plugin-php"],
+    "parser": "php",
+    "phpVersion": "8.2",
+    "printWidth": 120,
+    "tabWidth": 4,
+    "singleQuote": true,
+    "trailingCommaPHP": true
+}

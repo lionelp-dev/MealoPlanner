@@ -1,7 +1,6 @@
 <?php
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
@@ -45,5 +44,4 @@ return [
         'url' => env('AI_SERVICE_URL', 'http://127.0.0.1:3333'),
         'token' => env('AI_SERVICE_TOKEN'),
     ],
-
 ];

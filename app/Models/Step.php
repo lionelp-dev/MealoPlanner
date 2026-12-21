@@ -11,11 +11,7 @@ class Step extends Model
     /** @use HasFactory<\Database\Factories\StepFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'recipe_id',
-        'order',
-        'description',
-    ];
+    protected $fillable = ['recipe_id', 'order', 'description'];
 
     /**
      * @return BelongsTo<Recipe,$this>

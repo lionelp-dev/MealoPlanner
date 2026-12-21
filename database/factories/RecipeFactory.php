@@ -52,12 +52,14 @@ class RecipeFactory extends Factory
             $recipe->setRelation('mealTimes', MealTime::query()->inRandomOrder()->limit($count)->get());
         })->afterCreating(function (Recipe $recipe) use ($count) {
             $mealTimes = MealTime::query()->inRandomOrder()->limit($count)->get();
-            $mealTimesData = collect($mealTimes)->map(function ($mealTime) {
-                return MealTimeRequestData::from([
-                    'id' => $mealTime->id,
-                    'slug' => $mealTime->slug,
-                ]);
-            })->all();
+            $mealTimesData = collect($mealTimes)
+                ->map(function ($mealTime) {
+                    return MealTimeRequestData::from([
+                        'id' => $mealTime->id,
+                        'slug' => $mealTime->slug,
+                    ]);
+                })
+                ->all();
 
             app(RecipeSyncMealTimesAction::class)($recipe, $mealTimesData);
         });
@@ -70,33 +72,42 @@ class RecipeFactory extends Factory
      */
     public function withIngredients($count): static
     {
-        $categoryId = IngredientCategory::query()->inRandomOrder()->value('id') ?? IngredientCategory::factory()->create()->id;
+        $categoryId =
+            IngredientCategory::query()->inRandomOrder()->value('id') ?? IngredientCategory::factory()->create()->id;
 
         return $this->afterMaking(function (Recipe $recipe) use ($count, $categoryId) {
-            $ingredients = Ingredient::factory()->count($count)->make(['category_id' => $categoryId])->map(function ($ingredient) {
-                $pivot = RecipeIngredient::factory()->make();
+            $ingredients = Ingredient::factory()
+                ->count($count)
+                ->make(['category_id' => $categoryId])
+                ->map(function ($ingredient) {
+                    $pivot = RecipeIngredient::factory()->make();
 
-                return [
-                    'name' => $ingredient->name,
-                    'quantity' => $pivot->quantity,
-                    'unit' => $pivot->unit,
-                    'category_id' => $ingredient->category_id,
-                ];
-            });
+                    return [
+                        'name' => $ingredient->name,
+                        'quantity' => $pivot->quantity,
+                        'unit' => $pivot->unit,
+                        'category_id' => $ingredient->category_id,
+                    ];
+                });
             $recipe->setRelation('ingredients', $ingredients);
         })->afterCreating(function (Recipe $recipe) use ($count, $categoryId) {
-            $ingredients = Ingredient::factory()->count($count)->make(['category_id' => $categoryId])->map(function ($ingredient) {
-                $pivot = RecipeIngredient::factory()->make();
+            $ingredients = Ingredient::factory()
+                ->count($count)
+                ->make(['category_id' => $categoryId])
+                ->map(function ($ingredient) {
+                    $pivot = RecipeIngredient::factory()->make();
 
-                return [
-                    'name' => $ingredient->name,
-                    'quantity' => $pivot->quantity,
-                    'unit' => $pivot->unit,
-                    'category_id' => $ingredient->category_id,
-                ];
-            });
+                    return [
+                        'name' => $ingredient->name,
+                        'quantity' => $pivot->quantity,
+                        'unit' => $pivot->unit,
+                        'category_id' => $ingredient->category_id,
+                    ];
+                });
 
-            $ingredientsData = collect($ingredients)->map(fn ($ingredient) => IngredientRequestData::from($ingredient))->all();
+            $ingredientsData = collect($ingredients)
+                ->map(fn ($ingredient) => IngredientRequestData::from($ingredient))
+                ->all();
 
             app(RecipeSyncIngredientsAction::class)($recipe, $ingredientsData);
         });
@@ -128,9 +139,7 @@ class RecipeFactory extends Factory
         return $this->afterMaking(function (Recipe $recipe) use ($count) {
             $recipe->setRelation('tags', Tag::factory()->count($count)->make());
         })->afterCreating(function (Recipe $recipe) use ($count) {
-            $tags = Tag::factory()->count($count)->make()->map(fn ($tag) => new TagRequestData(
-                name: $tag->name,
-            ));
+            $tags = Tag::factory()->count($count)->make()->map(fn ($tag) => new TagRequestData(name: $tag->name));
 
             $tagsData = collect($tags)->map(fn ($tag) => TagRequestData::from($tag))->all();
 
@@ -140,10 +149,6 @@ class RecipeFactory extends Factory
 
     public function complete(): static
     {
-        return $this
-            ->withMealTime(2)
-            ->withIngredients(10)
-            ->withSteps(10)
-            ->withTags(10);
+        return $this->withMealTime(2)->withIngredients(10)->withSteps(10)->withTags(10);
     }
 }

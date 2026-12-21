@@ -27,13 +27,10 @@ describe('UpdateWorkspace', function () {
 
         $response = $this->actingAs($this->editorUser)->put(
             route('workspaces.update', $this->sharedWorkspace),
-            $updateData
+            $updateData,
         );
 
-        assertDatabaseHas('workspaces', [
-            ...$updateData,
-            'name' => $this->sharedWorkspace->name,
-        ]);
+        assertDatabaseHas('workspaces', [...$updateData, 'name' => $this->sharedWorkspace->name]);
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceUpdateAuthorizationException::message());
@@ -47,7 +44,7 @@ describe('UpdateWorkspace', function () {
 
         $response = $this->actingAs($this->user)->put(
             route('workspaces.update', $this->user->defaultWorkspace()),
-            $update
+            $update,
         );
 
         $response->assertStatus(302);
@@ -56,13 +53,10 @@ describe('UpdateWorkspace', function () {
 
     test('non-owner cannot update workspace type', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->editorUser)->put(
-            route('workspaces.update', $this->sharedWorkspace),
-            [
-                'name' => $this->sharedWorkspace->name,
-                'is_personal' => true,
-            ]
-        );
+        $response = $this->actingAs($this->editorUser)->put(route('workspaces.update', $this->sharedWorkspace), [
+            'name' => $this->sharedWorkspace->name,
+            'is_personal' => true,
+        ]);
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceUpdateAuthorizationException::message());
@@ -70,13 +64,10 @@ describe('UpdateWorkspace', function () {
 
     test('cannot change owner role', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->user)->put(
-            route('workspaces.update-member-role', $this->sharedWorkspace),
-            [
-                'user_id' => $this->user->id,
-                'role' => 'viewer',
-            ]
-        );
+        $response = $this->actingAs($this->user)->put(route('workspaces.update-member-role', $this->sharedWorkspace), [
+            'user_id' => $this->user->id,
+            'role' => 'viewer',
+        ]);
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceOwnerRoleChangeAuthorizationException::message());
@@ -84,13 +75,10 @@ describe('UpdateWorkspace', function () {
 
     test('cannot change is_personal on default workspace', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->user)->put(
-            route('workspaces.update', $this->user->defaultWorkspace()),
-            [
-                'name' => 'Default Workspace',
-                'is_personal' => false,
-            ]
-        );
+        $response = $this->actingAs($this->user)->put(route('workspaces.update', $this->user->defaultWorkspace()), [
+            'name' => 'Default Workspace',
+            'is_personal' => false,
+        ]);
 
         $this->user->defaultWorkspace()->refresh();
 
@@ -106,15 +94,9 @@ describe('UpdateWorkspace', function () {
             'name' => 'Any new Name',
         ];
 
-        $response = $this->actingAs($this->user)->put(
-            route('workspaces.update', $this->sharedWorkspace),
-            $updateData
-        );
+        $response = $this->actingAs($this->user)->put(route('workspaces.update', $this->sharedWorkspace), $updateData);
 
-        assertDatabaseHas('workspaces', [
-            ...$updateData,
-            'id' => $this->sharedWorkspace->id,
-        ]);
+        assertDatabaseHas('workspaces', [...$updateData, 'id' => $this->sharedWorkspace->id]);
 
         $response->assertStatus(302);
         $response->assertSessionHas('success', WorkspaceUpdatedMessage::message());
@@ -122,14 +104,12 @@ describe('UpdateWorkspace', function () {
 
     test('owner can change member role', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->user)->put(
-            route('workspaces.update-member-role', $this->sharedWorkspace),
-            [
-                'user_id' => $this->editorUser->id,
-                'role' => 'viewer',
-            ]
-        );
+        $response = $this->actingAs($this->user)->put(route('workspaces.update-member-role', $this->sharedWorkspace), [
+            'user_id' => $this->editorUser->id,
+            'role' => 'viewer',
+        ]);
 
+        setPermissionsTeamId($this->sharedWorkspace->id);
         expect($this->editorUser->hasRole('viewer'))->toBeTrue();
         expect($this->editorUser->hasPermissionTo('workspace.view'))->toBeTrue();
         expect($this->editorUser->hasPermissionTo('planning.edit'))->toBeFalse();
@@ -140,13 +120,10 @@ describe('UpdateWorkspace', function () {
 
     test('converts shared workspace to personal and removes non-owner members', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->user)->put(
-            route('workspaces.update', $this->sharedWorkspace),
-            [
-                'name' => $this->sharedWorkspace->name,
-                'is_personal' => true,
-            ]
-        );
+        $response = $this->actingAs($this->user)->put(route('workspaces.update', $this->sharedWorkspace), [
+            'name' => $this->sharedWorkspace->name,
+            'is_personal' => true,
+        ]);
 
         $this->sharedWorkspace->refresh();
 
@@ -160,53 +137,40 @@ describe('UpdateWorkspace', function () {
 
     test('cancels pending invitations when converting to personal', function () {
         /** @var \Tests\TestCase $this */
-        $this->actingAs($this->user)->put(
-            route('workspaces.update', $this->sharedWorkspace),
-            [
-                'name' => $this->sharedWorkspace->name,
-                'is_personal' => true,
-            ]
-        );
+        $this->actingAs($this->user)->put(route('workspaces.update', $this->sharedWorkspace), [
+            'name' => $this->sharedWorkspace->name,
+            'is_personal' => true,
+        ]);
 
         expect(WorkspaceInvitation::where('workspace_id', $this->sharedWorkspace->id)->count())->toBe(0);
     });
 
     test('keeps the owner as member when converting to personal', function () {
         /** @var \Tests\TestCase $this */
-        $this->actingAs($this->user)->put(
-            route('workspaces.update', $this->sharedWorkspace),
-            [
-                'name' => $this->sharedWorkspace->name,
-                'is_personal' => true,
-            ]
-        );
+        $this->actingAs($this->user)->put(route('workspaces.update', $this->sharedWorkspace), [
+            'name' => $this->sharedWorkspace->name,
+            'is_personal' => true,
+        ]);
 
         expect($this->sharedWorkspace->users()->where('user_id', $this->user->id)->exists())->toBeTrue();
     });
 
     test('does not remove members when only updating the name', function () {
         /** @var \Tests\TestCase $this */
-        $this->actingAs($this->user)->put(
-            route('workspaces.update', $this->sharedWorkspace),
-            [
-                'name' => 'any new name',
-            ]
-        );
+        $this->actingAs($this->user)->put(route('workspaces.update', $this->sharedWorkspace), [
+            'name' => 'any new name',
+        ]);
 
         expect($this->sharedWorkspace->users()->where('user_id', $this->editorUser->id)->exists())->toBeTrue();
     });
 
     test('does not trigger cleanup when workspace is already personal', function () {
         /** @var \Tests\TestCase $this */
-        $this->actingAs($this->user)->put(
-            route('workspaces.update', $this->personalWorkspace),
-            [
-                'name' => 'Personal Workspace',
-                'is_personal' => true,
-            ]
-        );
+        $this->actingAs($this->user)->put(route('workspaces.update', $this->personalWorkspace), [
+            'name' => 'Personal Workspace',
+            'is_personal' => true,
+        ]);
 
         expect($this->personalWorkspace->users()->where('user_id', $this->user->id)->exists())->toBeTrue();
     });
-
 });

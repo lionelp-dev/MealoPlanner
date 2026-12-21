@@ -13,8 +13,7 @@ class RecipeImageAIGenerationRequestData extends Data
     public function __construct(
         public string $name,
         /** @var array<IngredientRequestData>|null $ingredients */
-        #[Optional]
-        public ?array $ingredients = null,
+        #[Optional] public ?array $ingredients = null,
     ) {}
 
     /**

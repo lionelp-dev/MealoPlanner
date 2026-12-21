@@ -21,7 +21,7 @@ export default function ShoppingListsView() {
   const { flush } = usePrefetch();
   flush();
 
-  const { weekStart, workspace_data } = useShoppingListsContextValue();
+  const { weekStart, workspace_data, can } = useShoppingListsContextValue();
 
   const { total, viewMode, checkedCount } = useShoppingList();
   const currentWeek = DateTime.fromISO(weekStart);
@@ -43,7 +43,7 @@ export default function ShoppingListsView() {
       )}
       headerRightContent={
         <div className="flex items-center gap-4">
-          <NavWorkspaceSwitcher workspace_data={workspace_data} />
+          <NavWorkspaceSwitcher workspace_data={workspace_data} can={can} />
         </div>
       }
     >

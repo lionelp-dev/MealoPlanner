@@ -16,8 +16,9 @@ beforeEach(function () {
 describe('DeclineWorkspaceInvitation', function () {
     test('non-owner cannot cancel invitation', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->editorUser)
-            ->delete(route('workspace-invitations.destroy', $this->sharedWorkspaceInvitation));
+        $response = $this->actingAs($this->editorUser)->delete(
+            route('workspace-invitations.destroy', $this->sharedWorkspaceInvitation),
+        );
 
         expect(WorkspaceInvitation::find($this->sharedWorkspaceInvitation->id))->not->toBeNull();
 
@@ -27,8 +28,9 @@ describe('DeclineWorkspaceInvitation', function () {
 
     test('can decline expired invitation', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->otherInviteeUser)
-            ->post(route('workspace-invitations.decline', $this->sharedWorkspaceExpiredInvitation->token));
+        $response = $this->actingAs($this->otherInviteeUser)->post(
+            route('workspace-invitations.decline', $this->sharedWorkspaceExpiredInvitation->token),
+        );
 
         expect(WorkspaceInvitation::find($this->sharedWorkspaceExpiredInvitation->id))->toBeNull();
 
@@ -38,8 +40,9 @@ describe('DeclineWorkspaceInvitation', function () {
 
     test('invited user can decline invitation', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->inviteeUser)
-            ->post(route('workspace-invitations.decline', $this->sharedWorkspaceInvitation->token));
+        $response = $this->actingAs($this->inviteeUser)->post(
+            route('workspace-invitations.decline', $this->sharedWorkspaceInvitation->token),
+        );
 
         expect($this->sharedWorkspace->fresh()?->hasUser($this->inviteeUser))->toBeFalse();
         expect(WorkspaceInvitation::find($this->sharedWorkspaceInvitation->id))->toBeNull();
@@ -50,8 +53,9 @@ describe('DeclineWorkspaceInvitation', function () {
 
     test('workspace owner can cancel invitation', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->user)
-            ->delete(route('workspace-invitations.destroy', $this->sharedWorkspaceInvitation));
+        $response = $this->actingAs($this->user)->delete(
+            route('workspace-invitations.destroy', $this->sharedWorkspaceInvitation),
+        );
 
         expect(WorkspaceInvitation::find($this->sharedWorkspaceInvitation->id))->toBeNull();
 

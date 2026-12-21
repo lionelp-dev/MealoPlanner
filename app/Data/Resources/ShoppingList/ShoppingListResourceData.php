@@ -24,7 +24,9 @@ class ShoppingListResourceData extends Data
         public array $by_ingredients,
 
         /** @var array<int, array<string, mixed>> */
-        #[LiteralTypeScriptType('Array<{ recipe_id: number; recipe_name: string; ingredients: { checked: PlannedMealRecipeIngredient[]; unchecked: PlannedMealRecipeIngredient[] } }>')]
+        #[LiteralTypeScriptType(
+            'Array<{ recipe_id: number; recipe_name: string; ingredients: { checked: PlannedMealRecipeIngredient[]; unchecked: PlannedMealRecipeIngredient[] } }>',
+        )]
         public array $by_recipes,
 
         public ?CarbonImmutable $created_at,

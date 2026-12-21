@@ -10,16 +10,13 @@ use Illuminate\Support\Facades\DB;
 
 class RecipeDestroyAction
 {
-    public function execute(User $user, RecipeDestroyRequestData $data): int
+    public function execute(User $user, RecipeDestroyRequestData $recipeDestroyRequestData): int
     {
-        return DB::transaction(function () use ($user, $data) {
+        return DB::transaction(function () use ($user, $recipeDestroyRequestData) {
             $deletedCount = 0;
 
-            foreach ($data->ids as $recipeId) {
-                $recipe = Recipe::query()
-                    ->where('user_id', $user->id)
-                    ->where('id', $recipeId)
-                    ->first();
+            foreach ($recipeDestroyRequestData->ids as $recipeId) {
+                $recipe = Recipe::query()->where('user_id', $user->id)->where('id', $recipeId)->first();
 
                 if (! isset($recipe)) {
                     throw new RecipeDeleteAuthorizationException;

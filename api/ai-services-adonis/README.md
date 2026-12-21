@@ -102,7 +102,7 @@ La génération de recettes et de leurs visuels par intelligence artificielle n�
 OPENROUTER_API_KEY=...
 ```
 
-## Démarrage
+## Démarrage et utilisation
 
 Lancer le service en développement.
 
@@ -116,9 +116,7 @@ Vérifier la disponibilité du service depuis un autre terminal.
 curl http://127.0.0.1:3333/health
 ```
 
-## Utilisation
-
-Se placer à la racine du service, dans le dossier contenant le fichier `.env`, puis charger le jeton d’authentification.
+Charger le jeton d’authentification.
 
 ```bash
 export AI_SERVICE_TOKEN="$(sed -n 's/^AI_SERVICE_TOKEN=//p' .env)"
@@ -166,18 +164,3 @@ curl http://127.0.0.1:3333/recipes/generate \
 | `count` | Non | Nombre de recettes à générer, de 1 à 20 inclus |
 | `prompt` | Non | Demande libre |
 | `selected_meal_times` | Non | Jusqu’à 4 valeurs parmi `breakfast`, `lunch`, `diner` et `snack` |
-
-#### Limitation des requêtes
-
-Chaque instance autorise 3 requêtes de génération par minute et par identifiant utilisateur. Les requêtes sans `user_id` partagent un quota distinct de 3 requêtes par minute.
-
-## Codes HTTP
-
-| Code | Signification |
-| --- | --- |
-| `200` | Requête traitée avec succès |
-| `401` | Jeton d’authentification absent ou invalide |
-| `422` | Paramètres de requête invalides |
-| `429` | Limite de requêtes dépassée |
-| `500` | Erreur interne du service |
-| `503` | Budget insuffisant ou indisponible, capacité de génération atteinte, bibliothèque absente ou trop peu de recettes disponibles |

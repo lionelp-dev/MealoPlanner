@@ -2,11 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Services\WorkspacePermissionContext;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnsureGlobalPermissionContext
+class SetGlobalPermissionContext
 {
     /**
      * Handle an incoming request.
@@ -18,9 +20,9 @@ class EnsureGlobalPermissionContext
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Set team context to null for global permissions
-        setPermissionsTeamId(null);
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
 
-        return $next($request);
+        return WorkspacePermissionContext::run($user, null, fn () => $next($request));
     }
 }

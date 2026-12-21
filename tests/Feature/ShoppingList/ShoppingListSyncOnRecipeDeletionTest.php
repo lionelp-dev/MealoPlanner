@@ -20,17 +20,20 @@ test('synchronizes when a recipe with planned meals is deleted', function () {
     $plannedMeals = app(PlannedMealStoreAction::class)->execute(
         $this->user,
         $this->user->defaultWorkspace(),
-        $this->userPlannedMealStoreRequestData
+        $this->userPlannedMealStoreRequestData,
     );
     $plannedMeal = $plannedMeals[0];
 
-    $shoppingList = $this->findShoppingListForWorkspaceAndDate($this->user->defaultWorkspace(), $plannedMeal->planned_date);
+    $shoppingList = $this->findShoppingListForWorkspaceAndDate(
+        $this->user->defaultWorkspace(),
+        $plannedMeal->planned_date,
+    );
 
     expect($shoppingList->plannedMealIngredients)->toHaveCount($this->recipe->ingredients()->count());
 
     app(RecipeDestroyAction::class)->execute(
         $this->user,
-        RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]])
+        RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]]),
     );
 
     expect(PlannedMeal::query()->find($plannedMeal->id))->toBeNull();
@@ -62,7 +65,7 @@ test('synchronizes multiple weeks when a recipe with multiple planned meals is d
                     'planned_date' => $weekTwoDate,
                 ])->toArray(),
             ],
-        ])
+        ]),
     );
 
     [$deletedRecipeWeekOnePlannedMeal, $remainingWeekOnePlannedMeal, $deletedRecipeWeekTwoPlannedMeal] = $plannedMeals;
@@ -71,13 +74,13 @@ test('synchronizes multiple weeks when a recipe with multiple planned meals is d
     $shoppingListWeekTwo = $this->findShoppingListForWorkspaceAndDate($this->user->defaultWorkspace(), $weekTwoDate);
 
     expect($shoppingListWeekOne->plannedMealIngredients)->toHaveCount(
-        $this->recipe->ingredients()->count() + $this->otherRecipe->ingredients()->count()
+        $this->recipe->ingredients()->count() + $this->otherRecipe->ingredients()->count(),
     );
     expect($shoppingListWeekTwo->plannedMealIngredients)->toHaveCount($this->recipe->ingredients()->count());
 
     app(RecipeDestroyAction::class)->execute(
         $this->user,
-        RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]])
+        RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]]),
     );
 
     expect(PlannedMeal::query()->find($deletedRecipeWeekOnePlannedMeal->id))->toBeNull();
@@ -88,10 +91,18 @@ test('synchronizes multiple weeks when a recipe with multiple planned meals is d
     $shoppingListWeekTwo->refresh();
 
     expect($shoppingListWeekOne->plannedMealIngredients)->toHaveCount($this->otherRecipe->ingredients()->count());
-    expect($shoppingListWeekOne->plannedMealIngredients()->where('planned_meal_id', $remainingWeekOnePlannedMeal->id)->count())
-        ->toBe($this->otherRecipe->ingredients()->count());
-    expect($shoppingListWeekOne->plannedMealIngredients()->where('planned_meal_id', $deletedRecipeWeekOnePlannedMeal->id)->count())
-        ->toBe(0);
+    expect(
+        $shoppingListWeekOne
+            ->plannedMealIngredients()
+            ->where('planned_meal_id', $remainingWeekOnePlannedMeal->id)
+            ->count(),
+    )->toBe($this->otherRecipe->ingredients()->count());
+    expect(
+        $shoppingListWeekOne
+            ->plannedMealIngredients()
+            ->where('planned_meal_id', $deletedRecipeWeekOnePlannedMeal->id)
+            ->count(),
+    )->toBe(0);
     expect($shoppingListWeekTwo->plannedMealIngredients)->toHaveCount(0);
 });
 
@@ -101,20 +112,21 @@ test('does not change when deleting a recipe without planned meals', function ()
         $this->user,
         $this->user->defaultWorkspace(),
         PlannedMealStoreRequestData::from([
-            'planned_meals' => [
-                PlannedMealRequestData::from($this->userSecondPlannedMealRequestData)->toArray(),
-            ],
-        ])
+            'planned_meals' => [PlannedMealRequestData::from($this->userSecondPlannedMealRequestData)->toArray()],
+        ]),
     );
     $plannedMeal = $plannedMeals[0];
 
-    $shoppingList = $this->findShoppingListForWorkspaceAndDate($this->user->defaultWorkspace(), $plannedMeal->planned_date);
+    $shoppingList = $this->findShoppingListForWorkspaceAndDate(
+        $this->user->defaultWorkspace(),
+        $plannedMeal->planned_date,
+    );
 
     expect($shoppingList->plannedMealIngredients)->toHaveCount($this->otherRecipe->ingredients()->count());
 
     app(RecipeDestroyAction::class)->execute(
         $this->user,
-        RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]])
+        RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]]),
     );
 
     expect(PlannedMeal::query()->find($plannedMeal->id))->not->toBeNull();

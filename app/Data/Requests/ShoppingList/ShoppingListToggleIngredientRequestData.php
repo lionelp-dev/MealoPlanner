@@ -8,9 +8,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class ShoppingListToggleIngredientRequestData extends Data
 {
-    public function __construct(
-        public bool $is_checked,
-    ) {}
+    public function __construct(public bool $is_checked) {}
 
     /**
      * @return array<string, array<string>>

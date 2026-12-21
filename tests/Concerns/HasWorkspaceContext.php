@@ -61,7 +61,10 @@ trait HasWorkspaceContext
             return;
         }
 
-        $this->personalWorkspace = app(WorkspaceStoreAction::class)->execute($this->user, $this->storePersonalWorkspaceRequestData);
+        $this->personalWorkspace = app(WorkspaceStoreAction::class)->execute(
+            $this->user,
+            $this->storePersonalWorkspaceRequestData,
+        );
     }
 
     public function setUpSharedWorkspaceContext(): void
@@ -73,7 +76,10 @@ trait HasWorkspaceContext
         $this->setUpEditorUserContext();
         $this->setUpViewerUserContext();
 
-        $this->sharedWorkspace = app(WorkspaceStoreAction::class)->execute($this->user, $this->storeSharedWorkspaceRequestData);
+        $this->sharedWorkspace = app(WorkspaceStoreAction::class)->execute(
+            $this->user,
+            $this->storeSharedWorkspaceRequestData,
+        );
 
         $this->sharedWorkspace->users()->attach($this->editorUser->id, ['joined_at' => now()]);
         $this->sharedWorkspace->users()->attach($this->viewerUser->id, ['joined_at' => now()]);
@@ -97,7 +103,10 @@ trait HasWorkspaceContext
             'is_default' => false,
         ]);
 
-        $this->otherUserSharedWorkspace = app(WorkspaceStoreAction::class)->execute($this->otherUser, $this->storeOtherUserSharedWorkspaceRequestData);
+        $this->otherUserSharedWorkspace = app(WorkspaceStoreAction::class)->execute(
+            $this->otherUser,
+            $this->storeOtherUserSharedWorkspaceRequestData,
+        );
     }
 
     public function setUpStoreSharedWorkspaceInvitationRequestData(): void
@@ -159,8 +168,11 @@ trait HasWorkspaceContext
 
         $this->setUpStoreSharedWorkspaceInvitationRequestData();
 
-        $this->sharedWorkspaceInvitation = app(WorkspaceInvitationStoreAction::class)
-            ->execute($this->user, $this->sharedWorkspace, $this->storeSharedWorkspaceInvitationRequestData);
+        $this->sharedWorkspaceInvitation = app(WorkspaceInvitationStoreAction::class)->execute(
+            $this->user,
+            $this->sharedWorkspace,
+            $this->storeSharedWorkspaceInvitationRequestData,
+        );
     }
 
     public function setUpSharedWorkspaceExpiredInvitationContext(): void
@@ -171,8 +183,11 @@ trait HasWorkspaceContext
 
         $this->setUpStoreSharedWorkspaceExpiredInvitationRequestData();
 
-        $this->sharedWorkspaceExpiredInvitation = app(WorkspaceInvitationStoreAction::class)
-            ->execute($this->user, $this->sharedWorkspace, $this->storeSharedWorkspaceExpiredInvitationRequestData);
+        $this->sharedWorkspaceExpiredInvitation = app(WorkspaceInvitationStoreAction::class)->execute(
+            $this->user,
+            $this->sharedWorkspace,
+            $this->storeSharedWorkspaceExpiredInvitationRequestData,
+        );
 
         $this->sharedWorkspaceExpiredInvitation->expires_at = CarbonImmutable::now()->subHour();
         $this->sharedWorkspaceExpiredInvitation->save();

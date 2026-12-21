@@ -10,12 +10,12 @@ import { inject } from '@adonisjs/core'
 @inject()
 export class RecipeOpenRouterGenerator {
   constructor(
-    private readonly modelFactory: RecipeOpenRouterChatModelFactory,
+    private readonly recipeOpenRouterChatModelFactory: RecipeOpenRouterChatModelFactory,
     private readonly traceExternalCall: TraceExternalCall
   ) {}
 
-  async generate(request: RecipeNameResult) {
-    const mealTime = MEAL_TIMES.find(({ slug }) => slug === request.requiredMealTimeSlug)
+  async generate(recipeNameResult: RecipeNameResult) {
+    const mealTime = MEAL_TIMES.find(({ slug }) => slug === recipeNameResult.requiredMealTimeSlug)
     if (!mealTime) {
       throw new Error('Le moment de repas imposé est absent du catalogue.')
     }
@@ -23,18 +23,18 @@ export class RecipeOpenRouterGenerator {
     const schema = createRecipeStoreRequestSchema({
       ingredient_categories: INGREDIENT_CATEGORIES,
       meal_times: [mealTime],
-      expected_name: request.name,
+      expected_name: recipeNameResult.name,
     })
     const response = await this.traceExternalCall.trace({
       service: 'OpenRouter',
       operation: 'recipe',
       execute: () =>
-        this.modelFactory
+        this.recipeOpenRouterChatModelFactory
           .create()
           .withStructuredOutput(schema, { method: 'jsonSchema', strict: true, includeRaw: true })
           .invoke([
             { role: 'system', content: recipeSystemPrompt(mealTime.slug) },
-            { role: 'user', content: recipePrompt(request) },
+            { role: 'user', content: recipePrompt(recipeNameResult) },
           ]),
     })
 

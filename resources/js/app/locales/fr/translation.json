@@ -303,6 +303,9 @@
         }
     },
     "mealPlanning": {
+        "editDate": "Date",
+        "editSlot": "Créneau",
+        "editServings": "Portions",
         "title": "Planification des repas",
         "pageTitle": "Planification des repas",
         "mealTimeSelection": "Moment du repas",

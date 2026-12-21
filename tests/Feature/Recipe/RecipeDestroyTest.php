@@ -16,8 +16,10 @@ describe('RecipeDestroy', function () {
     describe('authorization', function () {
         test('only the recipe owner can delete recipes', function () {
             /** @var \Tests\TestCase $this */
-            expect(Gate::forUser($this->user)->allows('delete', $this->recipe))->toBeTrue()
-                ->and(Gate::forUser($this->user)->allows('delete', $this->otherUserRecipe))->toBeFalse();
+            expect(Gate::forUser($this->user)->allows('delete', $this->recipe))
+                ->toBeTrue()
+                ->and(Gate::forUser($this->user)->allows('delete', $this->otherUserRecipe))
+                ->toBeFalse();
         });
     });
 

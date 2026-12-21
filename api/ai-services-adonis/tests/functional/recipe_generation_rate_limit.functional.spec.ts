@@ -25,9 +25,9 @@ class FakeRecipeGeneration {
   calls = 0
   lastRequest?: RecipeGenerationRequest
 
-  async execute(request: RecipeGenerationRequest) {
+  async execute(recipeGenerationRequest: RecipeGenerationRequest) {
     this.calls++
-    this.lastRequest = request
+    this.lastRequest = recipeGenerationRequest
     return {
       recipes: [],
       costs: {

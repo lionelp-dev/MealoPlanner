@@ -16,7 +16,7 @@ describe('RecipeImageDeleteAction', function () {
         expect($this->recipe->image_path)->toBe($this->recipeImagePath);
         Storage::disk('recipe_images')->assertExists($this->recipeImagePath);
 
-        (app(RecipeImageDeleteAction::class))($this->recipe);
+        app(RecipeImageDeleteAction::class)($this->recipe);
         Storage::disk('recipe_images')->assertMissing($this->recipeImagePath);
         expect($this->recipe->image_path)->toBe(null);
     });

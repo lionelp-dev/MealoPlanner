@@ -22,10 +22,10 @@ beforeEach(function () {
 describe('PlannedMealStoreAction', function () {
     test('successfully stores a planned meal', function () {
         /** @var \Tests\TestCase $this */
-        (app(PlannedMealStoreAction::class))->execute(
+        app(PlannedMealStoreAction::class)->execute(
             $this->user,
             $this->user->defaultWorkspace(),
-            $this->userPlannedMealStoreRequestData
+            $this->userPlannedMealStoreRequestData,
         );
 
         $plannedMealData = $this->userPlannedMealRequestData->transform();
@@ -40,10 +40,10 @@ describe('PlannedMealStoreAction', function () {
 
     test('synchronizes the shopping list when storing a planned meal', function () {
         /** @var \Tests\TestCase $this */
-        $plannedMeals = (app(PlannedMealStoreAction::class))->execute(
+        $plannedMeals = app(PlannedMealStoreAction::class)->execute(
             $this->user,
             $this->user->defaultWorkspace(),
-            $this->userPlannedMealStoreRequestData
+            $this->userPlannedMealStoreRequestData,
         );
 
         $shoppingList = $this->findShoppingListForWorkspaceAndDate(
@@ -51,46 +51,33 @@ describe('PlannedMealStoreAction', function () {
             $plannedMeals[0]->planned_date,
         );
 
-        expect($shoppingList->plannedMealIngredients)
-            ->toHaveCount($this->recipe->ingredients()->count());
+        expect($shoppingList->plannedMealIngredients)->toHaveCount($this->recipe->ingredients()->count());
     });
 
-    test('successfully stores planned meal using recipe from other workspace member', function () {
+    test('rejects direct planning of another member recipe', function () {
         /** @var \Tests\TestCase $this */
-        (app(PlannedMealStoreAction::class))->execute(
-            $this->user,
-            $this->sharedWorkspace,
-            $this->userPlannedMealStoreRequestData
-        );
-
-        (app(PlannedMealStoreAction::class))->execute(
-            $this->editorUser,
-            $this->sharedWorkspace,
-            $this->userPlannedMealStoreRequestData
-        );
-
-        $plannedMealData = $this->userPlannedMealRequestData->transform();
-
-        assertDatabaseHas('planned_meals', [
-            'workspace_id' => $this->sharedWorkspace->id,
-            'user_id' => $this->editorUser->id,
-            ...$plannedMealData,
-            'planned_date' => Carbon::parse($plannedMealData['planned_date'])->toDateTimeString(),
-        ]);
+        expect(
+            fn () => app(PlannedMealStoreAction::class)->execute(
+                $this->editorUser,
+                $this->sharedWorkspace,
+                $this->userPlannedMealStoreRequestData,
+            ),
+        )->toThrow(AuthorizationException::class);
+        expect($this->sharedWorkspace->plannedMeals()->count())->toBe(0);
     });
 
     test('merges serving sizes when storing duplicate planned meal', function () {
         /** @var \Tests\TestCase $this */
-        (app(PlannedMealStoreAction::class))->execute(
+        app(PlannedMealStoreAction::class)->execute(
             $this->user,
             $this->user->defaultWorkspace(),
-            $this->userPlannedMealStoreRequestData
+            $this->userPlannedMealStoreRequestData,
         );
 
-        (app(PlannedMealStoreAction::class))->execute(
+        app(PlannedMealStoreAction::class)->execute(
             $this->user,
             $this->user->defaultWorkspace(),
-            $this->userPlannedMealStoreRequestData
+            $this->userPlannedMealStoreRequestData,
         );
 
         $plannedMealData = $this->userPlannedMealRequestData->transform();
@@ -107,10 +94,10 @@ describe('PlannedMealStoreAction', function () {
     test('throws AuthorizationException when viewer attempts to plan a meal', function () {
         expect(function () {
             /** @var \Tests\TestCase $this */
-            (app(PlannedMealStoreAction::class))->execute(
+            app(PlannedMealStoreAction::class)->execute(
                 $this->viewerUser,
                 $this->sharedWorkspace,
-                $this->viewerPlannedMealStoreRequestData
+                $this->viewerPlannedMealStoreRequestData,
             );
         })->toThrow(AuthorizationException::class);
     });
@@ -118,10 +105,10 @@ describe('PlannedMealStoreAction', function () {
     test('throws AuthorizationException when non-workspace user attempts to plan a meal', function () {
         expect(function () {
             /** @var \Tests\TestCase $this */
-            (app(PlannedMealStoreAction::class))->execute(
+            app(PlannedMealStoreAction::class)->execute(
                 $this->otherUser,
                 $this->sharedWorkspace,
-                $this->otherUserPlannedMealStoreRequestData
+                $this->otherUserPlannedMealStoreRequestData,
             );
         })->toThrow(AuthorizationException::class);
     });
@@ -131,23 +118,40 @@ describe('PlannedMealStoreAction', function () {
         $plannedMealData = $this->userPlannedMealStoreRequestData->planned_meals[0];
 
         expect(function () use ($plannedMealData) {
-            (app(PlannedMealStoreAction::class))->execute(
+            app(PlannedMealStoreAction::class)->execute(
                 /** @var \Tests\TestCase $this */
                 $this->user,
                 $this->user->defaultWorkspace(),
-                PlannedMealStoreRequestData::from(
-                    [
-                        'planned_meals' => [
-                            PlannedMealRequestData::from(
-                                recipe_id: 'non-existent-uuid',
-                                meal_time_id: $plannedMealData->meal_time_id,
-                                planned_date: $plannedMealData->planned_date,
-                                serving_size: $plannedMealData->serving_size,
-                            ),
-                        ],
-                    ]
-                )
+                PlannedMealStoreRequestData::from([
+                    'planned_meals' => [
+                        PlannedMealRequestData::from(
+                            recipe_id: 'non-existent-uuid',
+                            meal_time_id: $plannedMealData->meal_time_id,
+                            planned_date: $plannedMealData->planned_date,
+                            serving_size: $plannedMealData->serving_size,
+                        ),
+                    ],
+                ]),
             );
         })->toThrow(CannotCreateData::class);
+    });
+
+    test('rejects the entire direct batch when the last recipe belongs to another member', function () {
+        /** @var \Tests\TestCase $this */
+        $this->setUpEditorPlannedMealRequestDataContext();
+        $plannedMealStoreRequestData = PlannedMealStoreRequestData::from([
+            'planned_meals' => [
+                $this->userPlannedMealRequestData->transform(),
+                $this->editorPlannedMealRequestData->transform(),
+            ],
+        ]);
+        expect(
+            fn () => app(PlannedMealStoreAction::class)->execute(
+                $this->user,
+                $this->sharedWorkspace,
+                $plannedMealStoreRequestData,
+            ),
+        )->toThrow(AuthorizationException::class);
+        expect($this->sharedWorkspace->plannedMeals()->count())->toBe(0);
     });
 });

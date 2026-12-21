@@ -38,11 +38,9 @@ class RecipesGenerationController extends Controller
             $user = $this->authenticatedUser();
             $recipesGenerationId = $recipesGenerationJobState->queue($user->id);
 
-            RecipesGenerationJob::dispatch(
-                $recipesGenerationId,
-                $user->id,
-                $recipesGenerationRequestData,
-            )->onQueue(RecipesGenerationJob::QUEUE);
+            RecipesGenerationJob::dispatch($recipesGenerationId, $user->id, $recipesGenerationRequestData)->onQueue(
+                RecipesGenerationJob::QUEUE,
+            );
 
             return Inertia::render('recipe/index', [
                 'discovery_job' => [
@@ -61,7 +59,10 @@ class RecipesGenerationController extends Controller
     ): JsonResponse {
         Gate::authorize('create', Recipe::class);
 
-        $recipesGenerationState = $recipesGenerationJobState->forUser($recipesGenerationId, $this->authenticatedUser()->id);
+        $recipesGenerationState = $recipesGenerationJobState->forUser(
+            $recipesGenerationId,
+            $this->authenticatedUser()->id,
+        );
 
         abort_unless($recipesGenerationState !== null, 404);
 
@@ -75,10 +76,7 @@ class RecipesGenerationController extends Controller
         try {
             Gate::authorize('create', Recipe::class);
 
-            $recipe = $recipeStoreAction->execute(
-                $this->authenticatedUser(),
-                $recipeAIGeneratedStoreRequestData,
-            );
+            $recipe = $recipeStoreAction->execute($this->authenticatedUser(), $recipeAIGeneratedStoreRequestData);
 
             return to_route('recipes.index', ['recipe' => $recipe->id], 303);
         } catch (\Exception $exception) {
@@ -113,12 +111,19 @@ class RecipesGenerationController extends Controller
         try {
             Gate::authorize('create', Recipe::class);
 
-            $prompt = $recipeImageAIGenerationRequestData->name.'with'.json_encode($recipeImageAIGenerationRequestData->ingredients);
+            $prompt =
+                $recipeImageAIGenerationRequestData->name.
+                'with'.
+                json_encode($recipeImageAIGenerationRequestData->ingredients);
             $base64Image = $recipeImageAIGenerationAction->execute($prompt);
 
             session()->flash('success', RecipeImageGeneratedMessage::message());
 
-            $component = in_array($request->header('X-Inertia-Partial-Component'), ['recipe/create', 'recipe/edit'], true)
+            $component = in_array(
+                $request->header('X-Inertia-Partial-Component'),
+                ['recipe/create', 'recipe/edit'],
+                true,
+            )
                 ? $request->header('X-Inertia-Partial-Component')
                 : 'recipe/create';
 

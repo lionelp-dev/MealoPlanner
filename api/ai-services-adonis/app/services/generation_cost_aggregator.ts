@@ -16,12 +16,12 @@ export class GenerationCostAggregator {
     for (const step of steps) this.usages.set(step, [])
   }
 
-  add(key: string, usage: StepCost): void {
+  add(key: string, stepCost: StepCost): void {
     const group = this.usages.get(key)
     if (group) {
-      group.push(usage)
+      group.push(stepCost)
     } else {
-      this.usages.set(key, [usage])
+      this.usages.set(key, [stepCost])
     }
   }
 

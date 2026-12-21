@@ -11,41 +11,42 @@ use Illuminate\Support\Facades\DB;
 class RecipeStoreAction
 {
     public function __construct(
-        private RecipeSyncIngredientsAction $syncIngredients,
-        private RecipeSyncTagsAction $syncTags,
-        private RecipeSyncMealTimesAction $syncMealTimes,
-        private RecipeSyncStepsAction $syncSteps,
-        private RecipeUploadImageAction $uploadImage,
+        private RecipeSyncIngredientsAction $recipeSyncIngredientsAction,
+        private RecipeSyncTagsAction $recipeSyncTagsAction,
+        private RecipeSyncMealTimesAction $recipeSyncMealTimesAction,
+        private RecipeSyncStepsAction $recipeSyncStepsAction,
+        private RecipeUploadImageAction $recipeUploadImageAction,
     ) {}
 
     /**
      * Create a new recipe with all relations.
      */
-    public function execute(
-        User $user,
-        RecipeStoreRequestData $recipeData,
-    ): Recipe {
-        return DB::transaction(function () use ($user, $recipeData): Recipe {
+    public function execute(User $user, RecipeStoreRequestData $recipeStoreRequestData): Recipe
+    {
+        return DB::transaction(function () use ($user, $recipeStoreRequestData): Recipe {
             $recipe = Recipe::query()->create([
                 'user_id' => $user->id,
-                ...$recipeData
+                ...$recipeStoreRequestData
                     ->except('meal_times', 'ingredients', 'steps', 'tags', 'image', 'image_data_url')
                     ->transform(),
             ]);
 
-            ($this->syncIngredients)($recipe, $recipeData->ingredients);
+            ($this->recipeSyncIngredientsAction)($recipe, $recipeStoreRequestData->ingredients);
 
-            ($this->syncTags)($recipe, $recipeData->tags);
+            ($this->recipeSyncTagsAction)($recipe, $recipeStoreRequestData->tags);
 
-            ($this->syncMealTimes)($recipe, $recipeData->meal_times);
+            ($this->recipeSyncMealTimesAction)($recipe, $recipeStoreRequestData->meal_times);
 
-            ($this->syncSteps)($recipe, $recipeData->steps);
+            ($this->recipeSyncStepsAction)($recipe, $recipeStoreRequestData->steps);
 
-            if ($recipeData->image) {
-                ($this->uploadImage)($recipe, $recipeData->image);
+            if ($recipeStoreRequestData->image) {
+                ($this->recipeUploadImageAction)($recipe, $recipeStoreRequestData->image);
                 $recipe->refresh();
-            } elseif ($recipeData instanceof RecipeAIGeneratedStoreRequestData && $recipeData->image_data_url !== null) {
-                ($this->uploadImage)->fromDataUrl($recipe, $recipeData->image_data_url);
+            } elseif (
+                $recipeStoreRequestData instanceof RecipeAIGeneratedStoreRequestData &&
+                $recipeStoreRequestData->image_data_url !== null
+            ) {
+                $this->recipeUploadImageAction->fromDataUrl($recipe, $recipeStoreRequestData->image_data_url);
                 $recipe->refresh();
             }
 

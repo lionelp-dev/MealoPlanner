@@ -12,21 +12,15 @@ class WorkspaceGetCurrentAction
         $currentWorkspaceId = session('current_workspace_id');
 
         if ($currentWorkspaceId) {
-            $currentWorkspace = $user->workspaces()
-                ->where('workspaces.id', $currentWorkspaceId)
-                ->first();
+            $workspace = $user->workspaces()->where('workspaces.id', $currentWorkspaceId)->first();
 
-            if ($currentWorkspace) {
-                return $currentWorkspace;
+            if ($workspace) {
+                return $workspace;
             }
         }
 
-        /** @var Workspace $defaultWorkspace */
-        $defaultWorkspace = $user->workspaces()
-            ->where('is_personal', true)
-            ->where('is_default', true)
-            ->first();
-
+        $defaultWorkspace = $user->defaultWorkspace();
+        abort_unless($defaultWorkspace !== null, 403);
         session(['current_workspace_id' => $defaultWorkspace->id]);
 
         return $defaultWorkspace;

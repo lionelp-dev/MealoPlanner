@@ -296,6 +296,9 @@
         }
     },
     "mealPlanning": {
+        "editDate": "Date",
+        "editSlot": "Meal time",
+        "editServings": "Servings",
         "title": "Meal Planning",
         "pageTitle": "Meal Planning",
         "mealTimeSelection": "Meal time",

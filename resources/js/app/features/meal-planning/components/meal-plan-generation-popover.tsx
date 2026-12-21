@@ -1,8 +1,11 @@
+import { mealMutationProps } from '../hooks/use-meal-plan-actions';
 import { useMealPlanGeneration } from '../hooks/use-meal-plan-generation';
+import { usePlannedMealsContextValue } from '../inertia.adapter';
 import { Typography } from '@/app/components/Typography';
 import { MealTimeResource } from '@/app/data/resources/recipe/types';
 import { useAppForm } from '@/app/hooks/form-hook';
 import mealPlanning from '@/routes/meal-planning';
+import { SharedData } from '@/types';
 import { router, usePage } from '@inertiajs/react';
 import * as Popover from '@radix-ui/react-popover';
 import 'cally';
@@ -41,6 +44,7 @@ type Props = {
 export function MealPlanGenerationPopover({ className }: Props) {
   const { t } = useTranslation();
 
+  const { active_workspace_id, can } = usePlannedMealsContextValue();
   const { weekStart, mealTimes } = usePage<{
     weekStart: string;
     mealTimes: MealTimeResource[];
@@ -66,6 +70,7 @@ export function MealPlanGenerationPopover({ className }: Props) {
   const form = useAppForm({
     defaultValues,
     onSubmit: ({ value }) => {
+      if (!can.generate_meal_plan) return;
       router.post(
         mealPlanning.generate.url(),
         {
@@ -78,9 +83,14 @@ export function MealPlanGenerationPopover({ className }: Props) {
           })),
         },
         {
+          only: mealMutationProps,
+          headers: { 'X-Workspace-Id': String(active_workspace_id) },
+          onSuccess: (page) => {
+            if (!(page.props as Partial<SharedData>).flash?.error)
+              setIsOpen(false);
+          },
           onStart: () => {
             setIsGenerating(true);
-            setIsOpen(false);
           },
           onFinish: () => {
             setIsGenerating(false);
@@ -122,7 +132,6 @@ export function MealPlanGenerationPopover({ className }: Props) {
               if (event.pointerType !== 'mouse') return;
               if (isCalendarRangeIsOpen) return;
 
-              setIsOpen(false);
               form.reset();
             }}
           >

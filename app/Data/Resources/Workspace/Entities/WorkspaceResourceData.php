@@ -25,34 +25,73 @@ class WorkspaceResourceData extends Data
         public CarbonImmutable $updated_at,
 
         /** @var Collection<int, WorkspaceMemberResourceData> */
-        #[LiteralTypeScriptType('Array<WorkspaceMemberResourceData>')]
-        public Collection $members,
+        #[LiteralTypeScriptType('Array<WorkspaceMemberResourceData>')] public Collection $members,
 
-        /** @var Collection<int, WorkspaceInvitationResourceData> */
-        #[LiteralTypeScriptType('Array<WorkspaceInvitationResourceData>')]
-        public Collection $pending_invitations,
+        /** @var Collection<int, WorkspaceSentInvitationResourceData> */
+        #[LiteralTypeScriptType('Array<WorkspaceSentInvitationResourceData>')] public Collection $pending_invitations,
+        public WorkspacePermissionsData $can,
     ) {}
 
-    public static function fromModel(Workspace $workspace): self
+    public static function fromModel(Workspace $workspace, User $user): self
     {
-        return new self(
-            id: $workspace->id,
-            owner_id: $workspace->owner_id,
-            name: $workspace->name,
-            is_default: $workspace->is_default,
-            is_personal: $workspace->is_personal,
-            users_count: $workspace->users()->count(),
-            created_at: $workspace->created_at,
-            updated_at: $workspace->updated_at,
-            members: collect($workspace->users()
-                ->withPivot('joined_at')
+        return $workspace->readPermissions($user, function () use ($workspace, $user) {
+            $workspace->load('users.roles');
+            $workspacePermissionsData = WorkspacePermissionsData::fromModel($workspace, $user);
+
+            /** @var Collection<int,WorkspaceSentInvitationResourceData> $sent */
+            $sent = collect();
+            if ($workspacePermissionsData->invite) {
+                $sent = $workspace
+                    ->invitations()
+                    ->where('expires_at', '>', now())
+                    ->with('invitedBy:id,name')
+                    ->get()
+                    ->map(
+                        fn (WorkspaceInvitation $workspaceInvitation) => WorkspaceSentInvitationResourceData::fromModel(
+                            $workspaceInvitation->setRelation('workspace', $workspace),
+                            $user,
+                        ),
+                    );
+            }
+
+            return new self(
+                id: $workspace->id,
+                owner_id: $workspace->owner_id,
+                name: $workspace->name,
+                is_default: $workspace->is_default,
+                is_personal: $workspace->is_personal,
+                users_count: $workspace->users->count(),
+                created_at: $workspace->created_at,
+                updated_at: $workspace->updated_at,
+                members: $workspace->users->map(
+                    fn (User $member) => WorkspaceMemberResourceData::fromModel($member, $workspace, $user),
+                ),
+                pending_invitations: $sent,
+                can: $workspacePermissionsData,
+            );
+        });
+    }
+
+    /** @return array<string,mixed> */
+    public static function forPage(User $user, Workspace $currentWorkspace): array
+    {
+        $workspaces = $user->workspaces()->get()->map(fn (Workspace $workspace) => self::fromModel($workspace, $user));
+
+        return [
+            'current_workspace' => $workspaces->firstWhere('id', $currentWorkspace->id),
+            'workspaces' => $workspaces,
+            'workspaces_invitations' => $user
+                ->receivedWorkspaceInvitations()
+                ->with(['workspace.users:id', 'invitedBy:id,name'])
                 ->get()
-                ->map(fn (User $user) => WorkspaceMemberResourceData::fromModel($user, $workspace))),
-            pending_invitations: collect($workspace->invitations()
-                ->where('expires_at', '>', now())
-                ->with('invitedBy:id,name')
-                ->get()
-                ->map(fn (WorkspaceInvitation $invitation) => WorkspaceInvitationResourceData::fromModel($invitation))),
-        );
+                ->filter(fn (WorkspaceInvitation $workspaceInvitation) => $user->can('view', $workspaceInvitation))
+                ->values()
+                ->map(
+                    fn (WorkspaceInvitation $workspaceInvitation) => WorkspaceReceivedInvitationResourceData::fromModel(
+                        $workspaceInvitation,
+                        $user,
+                    ),
+                ),
+        ];
     }
 }

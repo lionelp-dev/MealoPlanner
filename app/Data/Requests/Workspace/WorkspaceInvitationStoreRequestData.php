@@ -11,11 +11,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class WorkspaceInvitationStoreRequestData extends Data
 {
     public function __construct(
-        #[FromRouteParameter('workspace_id')]
-        public int $workspace_id,
+        #[FromRouteParameter('workspace_id')] public int $workspace_id,
         public string $email,
-        #[LiteralTypeScriptType("'editor' | 'viewer'")]
-        public string $role,
+        #[LiteralTypeScriptType("'editor' | 'viewer'")] public string $role,
     ) {}
 
     /**

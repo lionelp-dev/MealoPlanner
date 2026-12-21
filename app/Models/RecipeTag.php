@@ -7,10 +7,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class RecipeTag extends Pivot
 {
-    protected $fillable = [
-        'recipe_id',
-        'tag_id',
-    ];
+    protected $fillable = ['recipe_id', 'tag_id'];
 
     /**
      * @return BelongsTo<Recipe, $this>

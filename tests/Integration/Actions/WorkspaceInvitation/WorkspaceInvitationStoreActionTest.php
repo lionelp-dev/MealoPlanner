@@ -17,38 +17,29 @@ beforeEach(function () {
 });
 
 describe('WorkspaceInvitationStoreAction', function () {
-
     test('cannot send duplicate invitation', function () {
         /** @var \Tests\TestCase $this */
         expect(function () {
-            app(WorkspaceInvitationStoreAction::class)
-                ->execute(
-                    $this->user,
-                    $this->sharedWorkspace,
-                    $this->storeSharedWorkspaceInvitationRequestData
-                );
-        })->toThrow(
-            WorkspaceInvitationAlreadyExistsException::class
-        );
+            app(WorkspaceInvitationStoreAction::class)->execute(
+                $this->user,
+                $this->sharedWorkspace,
+                $this->storeSharedWorkspaceInvitationRequestData,
+            );
+        })->toThrow(WorkspaceInvitationAlreadyExistsException::class);
     });
 
     test('cannot invite existing member', function () {
         /** @var \Tests\TestCase $this */
         expect(function () {
-            app(WorkspaceInvitationStoreAction::class)
-                ->execute(
-                    $this->user,
-                    $this->sharedWorkspace,
-                    WorkspaceInvitationStoreRequestData::from(
-                        [
-                            ...$this->storeSharedWorkspaceInvitationRequestData->transform(),
-                            'email' => $this->editorUser->email,
-                        ]
-                    )
-                );
-        })->toThrow(
-            WorkspaceMemberAlreadyExistsException::class
-        );
+            app(WorkspaceInvitationStoreAction::class)->execute(
+                $this->user,
+                $this->sharedWorkspace,
+                WorkspaceInvitationStoreRequestData::from([
+                    ...$this->storeSharedWorkspaceInvitationRequestData->transform(),
+                    'email' => $this->editorUser->email,
+                ]),
+            );
+        })->toThrow(WorkspaceMemberAlreadyExistsException::class);
     });
 
     test('can create workspace invitation', function () {
@@ -63,16 +54,30 @@ describe('WorkspaceInvitationStoreAction', function () {
         $this->sharedWorkspaceInvitation->save();
         $this->sharedWorkspaceInvitation->fresh();
 
-        app(WorkspaceInvitationStoreAction::class)
-            ->execute(
-                $this->user,
-                $this->sharedWorkspace,
-                WorkspaceInvitationStoreRequestData::from(
-                    $this->storeSharedWorkspaceInvitationRequestData->transform(),
-                )
-            );
+        app(WorkspaceInvitationStoreAction::class)->execute(
+            $this->user,
+            $this->sharedWorkspace,
+            WorkspaceInvitationStoreRequestData::from($this->storeSharedWorkspaceInvitationRequestData->transform()),
+        );
 
         $invitations = WorkspaceInvitation::where('email', $this->sharedWorkspaceInvitation->email)->get();
         expect($invitations)->toHaveCount(2);
+    });
+
+    test('rejects invitations to a personal workspace', function () {
+        /** @var \Tests\TestCase $this */
+        $this->setUpPersonalWorkspaceContext();
+        $workspaceInvitationStoreRequestData = WorkspaceInvitationStoreRequestData::from([
+            ...$this->storeSharedWorkspaceInvitationRequestData->transform(),
+            'workspace_id' => $this->personalWorkspace->id,
+        ]);
+        expect(
+            fn () => app(WorkspaceInvitationStoreAction::class)->execute(
+                $this->user,
+                $this->personalWorkspace,
+                $workspaceInvitationStoreRequestData,
+            ),
+        )->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+        expect($this->personalWorkspace->invitations()->count())->toBe(0);
     });
 });

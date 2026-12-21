@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Notifications\ResetPasswordNotification;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $email
  * @property string|null $locale
- * @property \Carbon\CarbonImmutable $created_at
+ * @property CarbonImmutable $created_at
  */
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -38,12 +39,7 @@ class User extends Authenticatable implements HasLocalePreference
      *
      * @var list<string>
      */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'locale',
-    ];
+    protected $fillable = ['name', 'email', 'password', 'locale'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -51,6 +47,8 @@ class User extends Authenticatable implements HasLocalePreference
      * @var list<string>
      */
     protected $hidden = [
+        'roles',
+        'permissions',
         'password',
         'remember_token',
         'two_factor_secret',
@@ -116,16 +114,19 @@ class User extends Authenticatable implements HasLocalePreference
 
     public function defaultWorkspace(): ?Workspace
     {
-        return $this->workspaces()
-            ->where('is_personal', true)
-            ->where('is_default', true)
-            ->first();
+        return $this->workspaces()->where('is_personal', true)->where('is_default', true)->first();
     }
 
     /**
      * @return HasMany<WorkspaceInvitation, $this>
      */
-    public function workspacesInvitations(): HasMany
+    public function receivedWorkspaceInvitations(): HasMany
+    {
+        return $this->hasMany(WorkspaceInvitation::class, 'email', 'email');
+    }
+
+    /** @return HasMany<WorkspaceInvitation,$this> */
+    public function sentWorkspaceInvitations(): HasMany
     {
         return $this->hasMany(WorkspaceInvitation::class, 'invited_by');
     }

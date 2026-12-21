@@ -1,6 +1,6 @@
 import {
   RecipeResourceData,
-  WorkspaceInvitationResourceData,
+  WorkspaceReceivedInvitationResourceData,
   WorkspaceResourceData,
 } from './generated';
 import type { InertiaLinkProps } from '@inertiajs/react';
@@ -154,7 +154,7 @@ export type Workspace = {
 export type WorkspaceData = {
   current_workspace: WorkspaceResourceData;
   workspaces: WorkspaceResourceData[];
-  workspaces_invitations: WorkspaceInvitationResourceData[];
+  workspaces_invitations: WorkspaceReceivedInvitationResourceData[];
 };
 
 export type WorkspaceUser = {
@@ -187,14 +187,10 @@ export type PendingInvitation = {
   };
 };
 
-export type PlannedMeal = {
-  id: number;
-  workspace_id?: number;
-  meal_time_id: number;
-  planned_date: string;
-  recipe: RecipeResourceData;
-  serving_size: number;
-};
+export type PlannedMeal = Omit<
+  import('./generated').PlannedMealResourceData,
+  'recipe'
+> & { recipe: RecipeResourceData };
 
 export type PlannedMealsSlot = {
   mealTime: MealTime;

@@ -12,14 +12,14 @@ class IngredientCategorySeeder extends Seeder
     {
         IngredientCategory::query()->upsert(
             array_map(
-                fn (IngredientCategoryEnum $category) => [
-                    'name' => $category->label(),
-                    'slug' => $category->value,
+                fn (IngredientCategoryEnum $ingredientCategoryEnum) => [
+                    'name' => $ingredientCategoryEnum->label(),
+                    'slug' => $ingredientCategoryEnum->value,
                 ],
-                IngredientCategoryEnum::cases()
+                IngredientCategoryEnum::cases(),
             ),
             ['slug'],
-            ['name']
+            ['name'],
         );
     }
 }

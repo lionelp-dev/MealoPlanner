@@ -26,7 +26,7 @@ export function useWorkspaces() {
     },
   ) => {
     router.post(
-      '/workspaces',
+      workspaces.store.url(),
       {
         name: data.name.trim(),
         is_personal: data.is_personal,
@@ -34,7 +34,9 @@ export function useWorkspaces() {
       {
         onStart: callbacks?.onStart,
         onSuccess: (page) =>
-          callbacks?.onSuccess?.(page as unknown as { props: SharedData }),
+          (page.props as Partial<SharedData>).flash?.error
+            ? callbacks?.onError?.(page.props.flash)
+            : callbacks?.onSuccess?.(page as unknown as { props: SharedData }),
         onError: callbacks?.onError,
       },
     );
@@ -58,7 +60,9 @@ export function useWorkspaces() {
       {
         onStart: callbacks?.onStart,
         onSuccess: (page) =>
-          callbacks?.onSuccess?.(page as unknown as { props: SharedData }),
+          (page.props as Partial<SharedData>).flash?.error
+            ? callbacks?.onError?.(page.props.flash)
+            : callbacks?.onSuccess?.(page as unknown as { props: SharedData }),
         onError: callbacks?.onError,
       },
     );

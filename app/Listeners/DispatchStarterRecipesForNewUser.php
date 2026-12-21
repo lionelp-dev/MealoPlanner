@@ -8,15 +8,13 @@ use Illuminate\Auth\Events\Registered;
 
 class DispatchStarterRecipesForNewUser
 {
-    public function __construct(
-        private readonly StarterRecipesDispatchAction $starterRecipesDispatchAction,
-    ) {}
+    public function __construct(private readonly StarterRecipesDispatchAction $starterRecipesDispatchAction) {}
 
     public function handle(Registered $event): void
     {
         $user = $event->user;
 
-        if (! $user instanceof User) {
+        if (! ($user instanceof User)) {
             return;
         }
 

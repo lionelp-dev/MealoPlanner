@@ -11,9 +11,7 @@ test('sends verification notification', function () {
         'email_verified_at' => null,
     ]);
 
-    $this->actingAs($user)
-        ->post(route('verification.send'))
-        ->assertRedirect(route('home'));
+    $this->actingAs($user)->post(route('verification.send'))->assertRedirect(route('home'));
 
     Notification::assertSentTo($user, VerifyEmail::class);
 });
@@ -25,9 +23,7 @@ test('does not send verification notification if email is verified', function ()
         'email_verified_at' => now(),
     ]);
 
-    $this->actingAs($user)
-        ->post(route('verification.send'))
-        ->assertRedirect(route('dashboard', absolute: false));
+    $this->actingAs($user)->post(route('verification.send'))->assertRedirect(route('dashboard', absolute: false));
 
     Notification::assertNothingSent();
 });

@@ -15,49 +15,44 @@ beforeEach(function () {
 });
 
 describe('WorkspaceMemberRoleUpdateAction', function () {
-
     test('cannot change owner role', function () {
         /** @var \Tests\TestCase $this */
         expect(function () {
-            app(WorkspaceMemberRoleUpdateAction::class)
-                ->execute(
-                    $this->personalWorkspace,
-                    WorkspaceMemberRoleUpdateRequestData::from([
-                        'user_id' => $this->user->id,
-                        'role' => 'editor',
-                    ]),
-                );
-        })->toThrow(
-            WorkspaceOwnerRoleChangeAuthorizationException::class
-        );
+            app(WorkspaceMemberRoleUpdateAction::class)->execute(
+                $this->user,
+                $this->personalWorkspace,
+                WorkspaceMemberRoleUpdateRequestData::from([
+                    'user_id' => $this->user->id,
+                    'role' => 'editor',
+                ]),
+            );
+        })->toThrow(WorkspaceOwnerRoleChangeAuthorizationException::class);
     });
 
     test('cannot change role for user not in workspace', function () {
         /** @var \Tests\TestCase $this */
         expect(function () {
-            app(WorkspaceMemberRoleUpdateAction::class)
-                ->execute(
-                    $this->sharedWorkspace,
-                    WorkspaceMemberRoleUpdateRequestData::from([
-                        'user_id' => $this->inviteeUser->id,
-                        'role' => 'editor',
-                    ]),
-                );
-        })->toThrow(
-            WorkspaceMemberNotFoundException::class,
-        );
+            app(WorkspaceMemberRoleUpdateAction::class)->execute(
+                $this->user,
+                $this->sharedWorkspace,
+                WorkspaceMemberRoleUpdateRequestData::from([
+                    'user_id' => $this->inviteeUser->id,
+                    'role' => 'editor',
+                ]),
+            );
+        })->toThrow(WorkspaceMemberNotFoundException::class);
     });
 
     test('can update member role to editor', function () {
         /** @var \Tests\TestCase $this */
-        app(WorkspaceMemberRoleUpdateAction::class)
-            ->execute(
-                $this->sharedWorkspace,
-                WorkspaceMemberRoleUpdateRequestData::from([
-                    'user_id' => $this->viewerUser->id,
-                    'role' => 'editor',
-                ])
-            );
+        app(WorkspaceMemberRoleUpdateAction::class)->execute(
+            $this->user,
+            $this->sharedWorkspace,
+            WorkspaceMemberRoleUpdateRequestData::from([
+                'user_id' => $this->viewerUser->id,
+                'role' => 'editor',
+            ]),
+        );
 
         setPermissionsTeamId($this->sharedWorkspace->id);
 
@@ -67,14 +62,14 @@ describe('WorkspaceMemberRoleUpdateAction', function () {
 
     test('can update member role to viewer', function () {
         /** @var \Tests\TestCase $this */
-        app(WorkspaceMemberRoleUpdateAction::class)
-            ->execute(
-                $this->sharedWorkspace,
-                WorkspaceMemberRoleUpdateRequestData::from([
-                    'user_id' => $this->editorUser->id,
-                    'role' => 'viewer',
-                ])
-            );
+        app(WorkspaceMemberRoleUpdateAction::class)->execute(
+            $this->user,
+            $this->sharedWorkspace,
+            WorkspaceMemberRoleUpdateRequestData::from([
+                'user_id' => $this->editorUser->id,
+                'role' => 'viewer',
+            ]),
+        );
 
         setPermissionsTeamId($this->sharedWorkspace->id);
 

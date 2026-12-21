@@ -11,8 +11,7 @@ class WorkspaceMemberRoleUpdateRequestData extends Data
 {
     public function __construct(
         public int $user_id,
-        #[LiteralTypeScriptType("'editor' | 'viewer'")]
-        public string $role,
+        #[LiteralTypeScriptType("'editor' | 'viewer'")] public string $role,
     ) {}
 
     /**

@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RecipeController extends Controller
 {
@@ -73,10 +74,14 @@ class RecipeController extends Controller
         }
 
         return Inertia::render('recipe/index', [
-            'recipes' => Inertia::scroll($recipeQuery->paginate(15)->through(
-                fn (Recipe $recipe) => RecipeResourceData::from($recipe)->include('ingredients')
-            )),
-            'selected_recipe' => $selectedRecipe ? RecipeResourceData::from($selectedRecipe)->include('ingredients') : null,
+            'recipes' => Inertia::scroll(
+                $recipeQuery
+                    ->paginate(15)
+                    ->through(fn (Recipe $recipe) => RecipeResourceData::from($recipe)->include('ingredients')),
+            ),
+            'selected_recipe' => $selectedRecipe
+                ? RecipeResourceData::from($selectedRecipe)->include('ingredients')
+                : null,
             'tags' => TagResourceData::collect($tags),
             'meal_times' => MealTimeResourceData::collect(MealTime::all()),
         ]);
@@ -89,31 +94,39 @@ class RecipeController extends Controller
     ): Response {
         Gate::authorize('create', Recipe::class);
 
-        $ingredients = $recipeSearchIngredientsAction($this->authenticatedUser(), $recipeSearchRequestData->ingredients_search);
+        $ingredients = $recipeSearchIngredientsAction(
+            $this->authenticatedUser(),
+            $recipeSearchRequestData->ingredients_search,
+        );
         $tags = $recipeSearchTagsAction($this->authenticatedUser(), $recipeSearchRequestData->tags_search);
 
-        return Inertia::render(
-            'recipe/create',
-            [
-                'meal_times' => MealTimeResourceData::collect(MealTime::all()),
-                'ingredient_categories' => IngredientCategoryResourceData::collect(IngredientCategory::query()->orderBy('id')->get()),
-                'ingredients_search_results' => Inertia::scroll(IngredientResourceData::collect($ingredients->paginate(5, pageName: 'ingredients_page'))),
-                'tags_search_results' => Inertia::scroll(TagResourceData::collect($tags->paginate(5, pageName: 'tags_page'))),
-            ]
-        );
+        return Inertia::render('recipe/create', [
+            'meal_times' => MealTimeResourceData::collect(MealTime::all()),
+            'ingredient_categories' => IngredientCategoryResourceData::collect(
+                IngredientCategory::query()->orderBy('id')->get(),
+            ),
+            'ingredients_search_results' => Inertia::scroll(
+                IngredientResourceData::collect($ingredients->paginate(5, pageName: 'ingredients_page')),
+            ),
+            'tags_search_results' => Inertia::scroll(
+                TagResourceData::collect($tags->paginate(5, pageName: 'tags_page')),
+            ),
+        ]);
     }
 
     public function store(
         RecipeStoreRequestData $recipeStoreRequestData,
-        RecipeStoreAction $recipeStoreAction
+        RecipeStoreAction $recipeStoreAction,
     ): RedirectResponse {
         try {
             Gate::authorize('create', Recipe::class);
 
             $recipe = $recipeStoreAction->execute($this->authenticatedUser(), $recipeStoreRequestData);
 
-            return to_route('recipes.index', ['recipe' => $recipe->id])
-                ->with('success', RecipeCreatedMessage::message());
+            return to_route('recipes.index', ['recipe' => $recipe->id])->with(
+                'success',
+                RecipeCreatedMessage::message(),
+            );
         } catch (AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -131,15 +144,24 @@ class RecipeController extends Controller
 
             $recipe->load(['mealTimes', 'ingredients', 'steps', 'tags']);
 
-            $ingredients = $recipeSearchIngredientsAction($this->authenticatedUser(), $recipeSearchRequestData->ingredients_search);
+            $ingredients = $recipeSearchIngredientsAction(
+                $this->authenticatedUser(),
+                $recipeSearchRequestData->ingredients_search,
+            );
             $tags = $recipeSearchTagsAction($this->authenticatedUser(), $recipeSearchRequestData->tags_search);
 
             return Inertia::render('recipe/edit', [
                 'meal_times' => MealTimeResourceData::collect(MealTime::all()),
-                'ingredient_categories' => IngredientCategoryResourceData::collect(IngredientCategory::query()->orderBy('id')->get()),
+                'ingredient_categories' => IngredientCategoryResourceData::collect(
+                    IngredientCategory::query()->orderBy('id')->get(),
+                ),
                 'recipe' => RecipeResourceData::from($recipe)->include('ingredients'),
-                'ingredients_search_results' => Inertia::scroll(IngredientResourceData::collect($ingredients->paginate(5, pageName: 'ingredients_page'))),
-                'tags_search_results' => Inertia::scroll(TagResourceData::collect($tags->paginate(5, pageName: 'tags_page'))),
+                'ingredients_search_results' => Inertia::scroll(
+                    IngredientResourceData::collect($ingredients->paginate(5, pageName: 'ingredients_page')),
+                ),
+                'tags_search_results' => Inertia::scroll(
+                    TagResourceData::collect($tags->paginate(5, pageName: 'tags_page')),
+                ),
             ]);
         } catch (AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
@@ -149,18 +171,17 @@ class RecipeController extends Controller
     public function update(
         Recipe $recipe,
         RecipeUpdateRequestData $recipeUpdateRequestData,
-        RecipeUpdateAction $recipeUpdateAction
+        RecipeUpdateAction $recipeUpdateAction,
     ): RedirectResponse {
         try {
             Gate::authorize('update', $recipe);
 
-            $recipeUpdateAction->execute(
-                $recipe,
-                $recipeUpdateRequestData,
-            );
+            $recipeUpdateAction->execute($recipe, $recipeUpdateRequestData);
 
-            return to_route('recipes.index', ['recipe' => $recipe->id])
-                ->with('success', RecipeUpdatedMessage::message());
+            return to_route('recipes.index', ['recipe' => $recipe->id])->with(
+                'success',
+                RecipeUpdatedMessage::message(),
+            );
         } catch (AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -168,21 +189,19 @@ class RecipeController extends Controller
 
     public function destroy(
         RecipeDestroyRequestData $recipeDestroyRequestData,
-        RecipeDestroyAction $recipeDestroyAction
+        RecipeDestroyAction $recipeDestroyAction,
     ): RedirectResponse {
         try {
             $recipeDestroyAction->execute($this->authenticatedUser(), $recipeDestroyRequestData);
 
-            return to_route('recipes.index')
-                ->with('success', RecipeDeletedMessage::message());
+            return to_route('recipes.index')->with('success', RecipeDeletedMessage::message());
         } catch (AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    public function image(
-        Recipe $recipe
-    ): HttpResponse|RedirectResponse {
+    public function image(Recipe $recipe): HttpResponse|RedirectResponse|StreamedResponse
+    {
         Gate::authorize('view', $recipe);
 
         if (! $recipe->image_path) {
@@ -194,8 +213,16 @@ class RecipeController extends Controller
         // On object storage (DigitalOcean Spaces / S3), offload serving to a short-lived signed
         // URL. We skip an exists() check because HeadObject on a missing key can return 403 (not
         // 404) with limited-scope keys; a missing object simply 404s from Spaces on the redirect.
-        if (config('filesystems.disks.recipe_images.driver') === 's3') {
+        if (
+            config('filesystems.disks.recipe_images.driver') === 's3' &&
+            $recipe->user_id === $this->authenticatedUser()->id
+        ) {
             return redirect($disk->temporaryUrl($recipe->image_path, now()->addMinutes(30)));
+        }
+
+        // Shared images must remain revocable without leaving a signed storage URL.
+        if (config('filesystems.disks.recipe_images.driver') === 's3') {
+            return $disk->response($recipe->image_path, null, ['Cache-Control' => 'private, no-store']);
         }
 
         if (! $disk->exists($recipe->image_path)) {
@@ -210,7 +237,7 @@ class RecipeController extends Controller
 
         return response($file, 200, [
             'Content-Type' => $mimeType,
-            'Cache-Control' => 'public, max-age=86400', // Cache for 1 day
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 }

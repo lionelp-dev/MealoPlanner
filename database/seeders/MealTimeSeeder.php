@@ -12,14 +12,14 @@ class MealTimeSeeder extends Seeder
     {
         MealTime::query()->upsert(
             array_map(
-                fn (MealTimeEnum $mealTime) => [
-                    'name' => $mealTime->label(),
-                    'slug' => $mealTime->value,
+                fn (MealTimeEnum $mealTimeEnum) => [
+                    'name' => $mealTimeEnum->label(),
+                    'slug' => $mealTimeEnum->value,
                 ],
-                MealTimeEnum::cases()
+                MealTimeEnum::cases(),
             ),
             ['slug'],
-            ['name']
+            ['name'],
         );
     }
 }

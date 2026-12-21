@@ -12,8 +12,9 @@ use App\Data\Requests\Workspace\WorkspaceMemberDeleteRequestData;
 use App\Data\Requests\Workspace\WorkspaceMemberRoleUpdateRequestData;
 use App\Data\Requests\Workspace\WorkspaceStoreRequestData;
 use App\Data\Requests\Workspace\WorkspaceUpdateRequestData;
-use App\Data\Resources\Workspace\Entities\WorkspaceInvitationResourceData;
 use App\Data\Resources\Workspace\Entities\WorkspaceResourceData;
+use App\Data\Resources\Workspace\WorkspacePagePermissionsData;
+use App\Exceptions\Workspace\WorkspaceMemberNotFoundException;
 use App\Http\Controllers\Concerns\HasAuthenticatedUser;
 use App\Messages\Workspace\MemberRemovedMessage;
 use App\Messages\Workspace\MemberRoleUpdatedMessage;
@@ -23,6 +24,7 @@ use App\Messages\Workspace\WorkspaceLeftMessage;
 use App\Messages\Workspace\WorkspaceSwitchedMessage;
 use App\Messages\Workspace\WorkspaceUpdatedMessage;
 use App\Models\Workspace;
+use App\Services\WorkspacePermissionContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -33,25 +35,33 @@ class WorkspaceController extends Controller
 {
     use HasAuthenticatedUser;
 
-    public function __construct() {}
+    private function restoreDefaultIfActive(Workspace $workspace): void
+    {
+        if (session('current_workspace_id') !== $workspace->id) {
+            return;
+        }
 
-    public function index(
-        WorkspaceGetCurrentAction $workspaceGetCurrentAction
-    ): Response {
-        $currentWorkspace = $workspaceGetCurrentAction($this->authenticatedUser());
+        session()->forget('current_workspace_id');
+        $user = $this->authenticatedUser();
+        $defaultWorkspace = app(WorkspaceGetCurrentAction::class)($user);
+        WorkspacePermissionContext::activate($user, $defaultWorkspace->id);
+    }
+
+    public function index(WorkspaceGetCurrentAction $workspaceGetCurrentAction): Response
+    {
+        $user = $this->authenticatedUser();
+        $workspace = $workspaceGetCurrentAction($user);
 
         return Inertia::render('workspaces/index', [
-            'workspace_data' => [
-                'workspaces_invitations' => WorkspaceInvitationResourceData::collect($this->authenticatedUser()->workspacesInvitations),
-                'current_workspace' => WorkspaceResourceData::from($currentWorkspace),
-                'workspaces' => WorkspaceResourceData::collect($this->authenticatedUser()->workspaces),
-            ],
+            'active_workspace_id' => $workspace->id,
+            'workspace_data' => fn () => WorkspaceResourceData::forPage($user, $workspace),
+            'can' => WorkspacePagePermissionsData::fromModel($user),
         ]);
     }
 
     public function store(
         WorkspaceStoreRequestData $workspaceStoreRequestData,
-        WorkspaceStoreAction $workspaceStoreAction
+        WorkspaceStoreAction $workspaceStoreAction,
     ): RedirectResponse {
         $workspace = $workspaceStoreAction->execute($this->authenticatedUser(), $workspaceStoreRequestData);
 
@@ -64,12 +74,10 @@ class WorkspaceController extends Controller
     public function update(
         Workspace $workspace,
         WorkspaceUpdateRequestData $workspaceUpdateRequestData,
-        WorkspaceUpdateAction $workspaceUpdateAction
+        WorkspaceUpdateAction $workspaceUpdateAction,
     ): RedirectResponse {
         try {
-            Gate::authorize('update', $workspace);
-
-            $workspaceUpdateAction->execute($workspace, $workspaceUpdateRequestData);
+            $workspaceUpdateAction->execute($this->authenticatedUser(), $workspace, $workspaceUpdateRequestData);
 
             return back()->with('success', WorkspaceUpdatedMessage::message());
         } catch (AuthorizationException $e) {
@@ -80,25 +88,27 @@ class WorkspaceController extends Controller
     public function updateMemberRole(
         Workspace $workspace,
         WorkspaceMemberRoleUpdateRequestData $workspaceMemberRoleUpdateRequestData,
-        WorkspaceMemberRoleUpdateAction $workspaceMemberRoleUpdateAction
+        WorkspaceMemberRoleUpdateAction $workspaceMemberRoleUpdateAction,
     ): RedirectResponse {
         try {
-            Gate::authorize('manageMember', $workspace);
-
-            $workspaceMemberRoleUpdateAction->execute($workspace, $workspaceMemberRoleUpdateRequestData);
+            $workspaceMemberRoleUpdateAction->execute(
+                $this->authenticatedUser(),
+                $workspace,
+                $workspaceMemberRoleUpdateRequestData,
+            );
 
             return back()->with(['success' => MemberRoleUpdatedMessage::message()]);
-        } catch (AuthorizationException $e) {
+        } catch (WorkspaceMemberNotFoundException|AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    public function switch(
-        Workspace $workspace
-    ): RedirectResponse {
+    public function switch(Workspace $workspace): RedirectResponse
+    {
         try {
             Gate::authorize('view', $workspace);
 
+            WorkspacePermissionContext::activate($this->authenticatedUser(), $workspace->id);
             session(['current_workspace_id' => $workspace->id]);
 
             return back()->with('success', WorkspaceSwitchedMessage::message());
@@ -110,47 +120,51 @@ class WorkspaceController extends Controller
     public function removeMember(
         Workspace $workspace,
         WorkspaceMemberDeleteRequestData $workspaceMemberDeleteRequestData,
-        WorkspaceMemberDeleteAction $workspaceMemberDeleteAction
+        WorkspaceMemberDeleteAction $workspaceMemberDeleteAction,
     ): RedirectResponse {
         try {
-            Gate::authorize('manageMember', $workspace);
-
-            $workspaceMemberDeleteAction->execute($workspace, $workspaceMemberDeleteRequestData);
+            $workspaceMemberDeleteAction->execute(
+                $this->authenticatedUser(),
+                $workspace,
+                $workspaceMemberDeleteRequestData,
+            );
+            if ($workspaceMemberDeleteRequestData->user_id === $this->authenticatedUser()->id) {
+                $this->restoreDefaultIfActive($workspace);
+            }
 
             return back()->with(['success' => MemberRemovedMessage::message()]);
-        } catch (AuthorizationException $e) {
+        } catch (WorkspaceMemberNotFoundException|AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
     public function leave(
         Workspace $workspace,
-        WorkspaceMemberDeleteAction $workspaceMemberDeleteAction
+        WorkspaceMemberDeleteAction $workspaceMemberDeleteAction,
     ): RedirectResponse {
         try {
             $workspaceMemberDeleteAction->execute(
+                $this->authenticatedUser(),
                 $workspace,
-                WorkspaceMemberDeleteRequestData::from(
-                    [
-                        'user_id' => $this->authenticatedUser()->id,
-                    ]
-                )
+                WorkspaceMemberDeleteRequestData::from([
+                    'user_id' => $this->authenticatedUser()->id,
+                ]),
             );
 
+            $this->restoreDefaultIfActive($workspace);
+
             return back()->with('success', WorkspaceLeftMessage::message());
-        } catch (AuthorizationException $e) {
+        } catch (WorkspaceMemberNotFoundException|AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    public function destroy(
-        Workspace $workspace,
-        WorkspaceDeleteAction $workspaceDeleteAction
-    ): RedirectResponse {
+    public function destroy(Workspace $workspace, WorkspaceDeleteAction $workspaceDeleteAction): RedirectResponse
+    {
         try {
-            Gate::authorize('delete', $workspace);
+            $workspaceDeleteAction->execute($this->authenticatedUser(), $workspace);
 
-            $workspaceDeleteAction->execute($workspace);
+            $this->restoreDefaultIfActive($workspace);
 
             return back()->with('success', WorkspaceDeletedMessage::message());
         } catch (AuthorizationException $e) {

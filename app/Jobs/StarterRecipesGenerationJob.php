@@ -24,12 +24,11 @@ class StarterRecipesGenerationJob implements ShouldQueue
 
     public const QUEUE = 'recipes-ai-generation';
 
+    public int $timeout = 300;
+
     public int $tries = 3;
 
-    public function __construct(
-        public int $userId,
-        public StarterRecipesRequestData $starterRecipesRequestData,
-    ) {}
+    public function __construct(public int $userId, public StarterRecipesRequestData $starterRecipesRequestData) {}
 
     public function handle(
         StarterRecipesGenerationAction $starterRecipesGenerationAction,
@@ -45,7 +44,7 @@ class StarterRecipesGenerationJob implements ShouldQueue
             return;
         }
 
-        $recipes = $starterRecipesGenerationAction->execute($this->starterRecipesRequestData);
+        $recipes = $starterRecipesGenerationAction->execute($this->starterRecipesRequestData, $this->userId);
         /** @var list<string> $paths */
         $paths = [];
 
@@ -56,8 +55,8 @@ class StarterRecipesGenerationJob implements ShouldQueue
                     return;
                 }
 
-                foreach ($recipes as $data) {
-                    $recipe = $recipeStoreAction->execute($user, $data);
+                foreach ($recipes as $recipeAIGeneratedStoreRequestData) {
+                    $recipe = $recipeStoreAction->execute($user, $recipeAIGeneratedStoreRequestData);
                     if ($recipe->image_path) {
                         $paths[] = $recipe->image_path;
                     }

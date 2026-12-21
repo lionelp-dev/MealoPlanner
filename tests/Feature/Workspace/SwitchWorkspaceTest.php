@@ -13,8 +13,7 @@ beforeEach(function () {
 describe('SwitchWorkspace', function () {
     test('user cannot switch to inaccessible workspace', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->user)
-            ->post(route('workspaces.switch', $this->otherUserSharedWorkspace));
+        $response = $this->actingAs($this->user)->post(route('workspaces.switch', $this->otherUserSharedWorkspace));
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceViewAuthorizationException::message());
@@ -28,8 +27,7 @@ describe('SwitchWorkspace', function () {
         $this->otherUserSharedWorkspace->giveEditorPermissions($this->user);
         $this->otherUserSharedWorkspace->fresh();
 
-        $response = $this->actingAs($this->user)
-            ->post(route('workspaces.switch', $this->otherUserSharedWorkspace));
+        $response = $this->actingAs($this->user)->post(route('workspaces.switch', $this->otherUserSharedWorkspace));
 
         $response->assertStatus(302);
         $response->assertSessionHas('success', WorkspaceSwitchedMessage::message());

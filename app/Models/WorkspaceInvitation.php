@@ -19,14 +19,9 @@ class WorkspaceInvitation extends Model
     /** @use HasFactory<\Database\Factories\WorkspaceInvitationFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'workspace_id',
-        'email',
-        'role',
-        'token',
-        'invited_by',
-        'expires_at',
-    ];
+    protected $hidden = ['token'];
+
+    protected $fillable = ['workspace_id', 'email', 'role', 'token', 'invited_by', 'expires_at'];
 
     protected $casts = [
         'expires_at' => 'immutable_datetime',
@@ -34,12 +29,12 @@ class WorkspaceInvitation extends Model
 
     protected static function booted(): void
     {
-        static::creating(function (WorkspaceInvitation $invitation) {
-            if (empty($invitation->token)) {
-                $invitation->token = (string) Str::uuid();
+        static::creating(function (WorkspaceInvitation $workspaceInvitation) {
+            if (empty($workspaceInvitation->token)) {
+                $workspaceInvitation->token = (string) Str::uuid();
             }
-            if (empty($invitation->expires_at)) {
-                $invitation->expires_at = CarbonImmutable::now()->addDays(7);
+            if (empty($workspaceInvitation->expires_at)) {
+                $workspaceInvitation->expires_at = CarbonImmutable::now()->addDays(7);
             }
         });
     }
@@ -73,38 +68,5 @@ class WorkspaceInvitation extends Model
     public function isValid(): bool
     {
         return ! $this->isExpired();
-    }
-
-    public function accept(User $user): bool
-    {
-        if (! $this->isValid()) {
-            return false;
-        }
-
-        if ($user->email !== $this->email) {
-            return false;
-        }
-
-        // Load workspace if not already loaded and ensure it exists
-        $workspace = $this->workspace;
-        if ($workspace === null) {
-            return false;
-        }
-
-        // Add user to workspace with role
-        $workspace->users()->attach($user->id, [
-            'joined_at' => now(),
-        ]);
-
-        // Give appropriate Spatie permissions based on invitation role
-        match ($this->role) {
-            'editor' => $workspace->giveEditorPermissions($user),
-            'viewer' => $workspace->giveViewerPermissions($user),
-        };
-
-        // Delete the invitation
-        $this->delete();
-
-        return true;
     }
 }

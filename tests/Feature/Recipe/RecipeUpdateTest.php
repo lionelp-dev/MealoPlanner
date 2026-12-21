@@ -16,8 +16,10 @@ describe('RecipeUpdate', function () {
     describe('authorization', function () {
         test('only the recipe owner can update recipes', function () {
             /** @var \Tests\TestCase $this */
-            expect(Gate::forUser($this->user)->allows('update', $this->recipe))->toBeTrue()
-                ->and(Gate::forUser($this->user)->allows('update', $this->otherUserRecipe))->toBeFalse();
+            expect(Gate::forUser($this->user)->allows('update', $this->recipe))
+                ->toBeTrue()
+                ->and(Gate::forUser($this->user)->allows('update', $this->otherUserRecipe))
+                ->toBeFalse();
         });
     });
 
@@ -25,14 +27,11 @@ describe('RecipeUpdate', function () {
         test('when user is unauthorized', function () {
             /** @var \Tests\TestCase $this */
             $this->actingAs($this->user)
-                ->put(
-                    route('recipes.update', $this->otherUserRecipe),
-                    [
-                        'id' => $this->otherUserRecipe->id,
-                        'name' => 'any_new_name',
-                        ...$this->recipeStoreRequestData->transform(),
-                    ]
-                )
+                ->put(route('recipes.update', $this->otherUserRecipe), [
+                    'id' => $this->otherUserRecipe->id,
+                    'name' => 'any_new_name',
+                    ...$this->recipeStoreRequestData->transform(),
+                ])
                 ->assertRedirect()
                 ->assertSessionHas('error', RecipeUpdateAuthorizationException::message());
         });
@@ -42,16 +41,13 @@ describe('RecipeUpdate', function () {
         test('when data is invalid', function () {
             /** @var \Tests\TestCase $this */
             $this->actingAs($this->user)
-                ->put(
-                    route('recipes.update', $this->recipe),
-                    [
-                        ...$this->recipeStoreRequestData->transform(),
-                        'id' => $this->recipe->id,
-                        'name' => '',
-                        'description' => '',
-                        'serving_size' => 0,
-                    ]
-                )
+                ->put(route('recipes.update', $this->recipe), [
+                    ...$this->recipeStoreRequestData->transform(),
+                    'id' => $this->recipe->id,
+                    'name' => '',
+                    'description' => '',
+                    'serving_size' => 0,
+                ])
                 ->assertRedirect()
                 ->assertSessionHasErrors(['name', 'description', 'serving_size']);
         });
@@ -61,14 +57,11 @@ describe('RecipeUpdate', function () {
         test('when update data is valid', function () {
             /** @var \Tests\TestCase $this */
             $this->actingAs($this->user)
-                ->put(
-                    route('recipes.update', $this->recipe),
-                    [
-                        ...$this->recipeStoreRequestData->transform(),
-                        'id' => $this->recipe->id,
-                        'name' => 'any_new_name',
-                    ]
-                )
+                ->put(route('recipes.update', $this->recipe), [
+                    ...$this->recipeStoreRequestData->transform(),
+                    'id' => $this->recipe->id,
+                    'name' => 'any_new_name',
+                ])
                 ->assertRedirect()
                 ->assertSessionHas('success', RecipeUpdatedMessage::message());
         });

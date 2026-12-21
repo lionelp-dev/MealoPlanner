@@ -1,16 +1,23 @@
-import { useMealPlanActions } from '../hooks/use-meal-plan-actions';
+import {
+  useMealPlanActions,
+  mealMutationProps,
+} from '../hooks/use-meal-plan-actions';
 import { usePlannedMealsContextValue } from '../inertia.adapter';
 import { Typography } from '@/app/components/Typography';
+import { Dialog, DialogContent, DialogTitle } from '@/app/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/app/components/ui/dropdown-menu';
-import { useWorkspacePermissions } from '@/app/hooks/use-workspace-permissions';
-import { PlannedMeal } from '@/types';
+import { plannedMealUpdateRequestSchema } from '@/app/data/requests/planned-meal/schemas/planned-meal-update.request.schema';
+import mealPlanning from '@/routes/meal-planning';
+import { PlannedMeal, SharedData } from '@/types';
 import { RecipeResourceData } from '@/types/generated';
+import { router } from '@inertiajs/react';
 import { Ellipsis, EyeIcon, Trash2Icon } from 'lucide-react';
+import { DateTime } from 'luxon';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -108,47 +115,147 @@ export function MealPlanMealCardButtonMenu({
     onSelectRecipe(recipe);
   };
 
-  const { canEditMealPlan } = useWorkspacePermissions();
+  const { mealTimes, active_workspace_id, can } = usePlannedMealsContextValue();
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-      <DropdownMenuTrigger asChild>
-        <button
-          aria-label={t('common.buttons.more', 'More actions')}
-          className="btn self-center py-3.5 btn-ghost btn-xs"
-          onClick={(event) => event.stopPropagation()}
+    <>
+      <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+        <DropdownMenuTrigger asChild>
+          <button
+            aria-label={t('common.buttons.more', 'More actions')}
+            className="btn self-center py-3.5 btn-ghost btn-xs"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Ellipsis size={18} className="text-base-content/65" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          side="bottom"
+          align="end"
+          sideOffset={4}
+          onMouseLeave={() => setIsOpen(false)}
         >
-          <Ellipsis size={18} className="text-base-content/65" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        side="bottom"
-        align="end"
-        sideOffset={4}
-        onMouseLeave={() => setIsOpen(false)}
-      >
-        <DropdownMenuItem
-          onClick={(event) => {
-            event.stopPropagation();
-            handleView();
-          }}
-        >
-          <EyeIcon size={14} />
-          {t('common.buttons.view', 'View')}
-        </DropdownMenuItem>
-        {canEditMealPlan && (
           <DropdownMenuItem
-            variant="destructive"
             onClick={(event) => {
               event.stopPropagation();
-              unplanMeals([plannedMeal.id]);
+              handleView();
             }}
           >
-            <Trash2Icon size={14} />
-            {t('common.buttons.delete', 'Delete')}
+            <EyeIcon size={14} />
+            {t('common.buttons.view', 'View')}
           </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {can.update_planned_meal && (
+            <DropdownMenuItem
+              onClick={(event) => {
+                event.stopPropagation();
+                setEditing(true);
+              }}
+            >
+              {t('common.actions.edit', 'Edit')}
+            </DropdownMenuItem>
+          )}
+          {can.delete_planned_meal && (
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={(event) => {
+                event.stopPropagation();
+                unplanMeals([plannedMeal.id]);
+              }}
+            >
+              <Trash2Icon size={14} />
+              {t('common.buttons.delete', 'Delete')}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {can.update_planned_meal && (
+        <Dialog open={editing} onOpenChange={setEditing}>
+          <DialogContent onClick={(event) => event.stopPropagation()}>
+            <DialogTitle>{recipe.name}</DialogTitle>
+            <form
+              className="grid gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!can.update_planned_meal || saving) return;
+                const fields = new FormData(event.currentTarget);
+                const payload = plannedMealUpdateRequestSchema.safeParse({
+                  planned_date: String(fields.get('planned_date')),
+                  meal_time_id: Number(fields.get('meal_time_id')),
+                  ...(plannedMeal.can.update_serving_size
+                    ? { serving_size: Number(fields.get('serving_size')) }
+                    : {}),
+                });
+                if (!payload.success) return;
+                router.put(
+                  mealPlanning.update.url(plannedMeal.id),
+                  payload.data,
+                  {
+                    headers: { 'X-Workspace-Id': String(active_workspace_id) },
+                    only: mealMutationProps,
+                    preserveScroll: true,
+                    onStart: () => setSaving(true),
+                    onFinish: () => setSaving(false),
+                    onSuccess: (page) => {
+                      if (!(page.props as Partial<SharedData>).flash?.error)
+                        setEditing(false);
+                    },
+                  },
+                );
+              }}
+            >
+              <label>
+                {t('mealPlanning.editDate', 'Date')}
+                <input
+                  className="input w-full"
+                  type="date"
+                  name="planned_date"
+                  required
+                  defaultValue={
+                    DateTime.fromISO(plannedMeal.planned_date).toISODate() ?? ''
+                  }
+                />
+              </label>
+              <label>
+                {t('mealPlanning.editSlot', 'Meal time')}
+                <select
+                  className="select w-full"
+                  name="meal_time_id"
+                  defaultValue={plannedMeal.meal_time_id}
+                >
+                  {mealTimes.map((slot) => (
+                    <option key={slot.id} value={slot.id}>
+                      {t('mealPlanning.dialog.filters.' + slot.slug, slot.name)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {plannedMeal.can.update_serving_size && (
+                <label>
+                  {t('mealPlanning.editServings', 'Servings')}
+                  <input
+                    className="input w-full"
+                    type="number"
+                    name="serving_size"
+                    required
+                    min={1}
+                    max={255}
+                    defaultValue={plannedMeal.serving_size}
+                  />
+                </label>
+              )}
+              <button
+                type="submit"
+                className="btn btn-secondary"
+                disabled={saving}
+              >
+                {t('common.buttons.save', 'Save')}
+              </button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 }

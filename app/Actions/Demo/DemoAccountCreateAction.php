@@ -9,9 +9,7 @@ use Illuminate\Support\Str;
 
 class DemoAccountCreateAction
 {
-    public function __construct(
-        private readonly StarterRecipesDispatchAction $starterRecipesDispatchAction,
-    ) {}
+    public function __construct(private readonly StarterRecipesDispatchAction $starterRecipesDispatchAction) {}
 
     /**
      * Create a fresh, isolated demo account.
@@ -20,7 +18,7 @@ class DemoAccountCreateAction
      * reconnect link) and auto-expires after the configured number of days.
      * The User::booted() hook creates the personal workspace automatically.
      */
-    public function execute(?DemoInvite $invite = null): User
+    public function execute(?DemoInvite $demoInvite = null): User
     {
         $accountDays = config('demo.account_days', 30);
         $accountDays = is_numeric($accountDays) ? (int) $accountDays : 30;
@@ -33,7 +31,7 @@ class DemoAccountCreateAction
         ]);
 
         $user->demoAccount()->create([
-            'demo_invite_id' => $invite?->id,
+            'demo_invite_id' => $demoInvite?->id,
             'token' => (string) Str::uuid(),
             'expires_at' => now()->addDays($accountDays),
         ]);

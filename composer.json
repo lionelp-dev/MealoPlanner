@@ -115,9 +115,17 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan inertia:start-ssr"
         ],
-        "lint": "vendor/bin/pint",
+        "lint": [
+            "pnpm format:php",
+            "pint app bootstrap config database lang public routes tests"
+        ],
+        "lint:check": "pint --test app bootstrap config database lang public routes tests",
+        "test:unit": "@php artisan test --testsuite=Unit",
         "test:types": "phpstan analyse --memory-limit=512M",
-        "test:coverage": "php artisan test --coverage --min=80",
+        "test:coverage": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -d memory_limit=512M vendor/bin/pest --coverage --min=80"
+        ],
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"

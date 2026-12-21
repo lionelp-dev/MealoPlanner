@@ -19,10 +19,8 @@ describe('PlannedMealStore', function () {
         test('when recipe not valid', function () {
             /** @var \Tests\TestCase $this */
             $response = $this->actingAs($this->user)
-                ->post(
-                    route('meal-planning.store'),
-                    $this->userInvalidPlannedMealStoreRequestData->transform()
-                )->assertSessionHasErrors();
+                ->post(route('meal-planning.store'), $this->userInvalidPlannedMealStoreRequestData->transform())
+                ->assertSessionHasErrors();
         });
     });
 
@@ -32,10 +30,7 @@ describe('PlannedMealStore', function () {
             $response = $this->actingAs($this->viewerUser)
                 ->withSession(['current_workspace_id' => $this->sharedWorkspace->id])
                 ->post(route('meal-planning.store'), $this->viewerPlannedMealStoreRequestData->transform())
-                ->assertSessionHas(
-                    'error',
-                    PlannedMealStoreAuthorizationException::message(),
-                );
+                ->assertSessionHas('error', PlannedMealStoreAuthorizationException::message());
         });
     });
 
@@ -58,33 +53,25 @@ describe('PlannedMealStore', function () {
                 $this->userPlannedMealRequestData->planned_date,
             );
 
-            expect($shoppingList->plannedMealIngredients)
-                ->toHaveCount($this->recipe->ingredients()->count());
+            expect($shoppingList->plannedMealIngredients)->toHaveCount($this->recipe->ingredients()->count());
         });
 
         test('when multiple meals are valid', function () {
             /** @var \Tests\TestCase $this */
             $this->actingAs($this->user)
-                ->post(
-                    route('meal-planning.store'),
-                    $this->userMultiplePlannedMealStoreRequestData->transform()
-                )
+                ->post(route('meal-planning.store'), $this->userMultiplePlannedMealStoreRequestData->transform())
                 ->assertSessionHas('success', PlannedMealStoredMessage::message());
         });
 
         test('when meal is duplicate', function () {
             /** @var \Tests\TestCase $this */
-            $this->actingAs($this->user)
-                ->post(
-                    route('meal-planning.store'),
-                    $this->userPlannedMealStoreRequestData->transform()
-                );
+            $this->actingAs($this->user)->post(
+                route('meal-planning.store'),
+                $this->userPlannedMealStoreRequestData->transform(),
+            );
 
             $this->actingAs($this->user)
-                ->post(
-                    route('meal-planning.store'),
-                    $this->userPlannedMealStoreRequestData->transform()
-                )
+                ->post(route('meal-planning.store'), $this->userPlannedMealStoreRequestData->transform())
                 ->assertSessionHas('success', PlannedMealStoredMessage::message());
         });
     });

@@ -13,15 +13,26 @@ beforeEach(function () {
 });
 
 describe('RecipeIngredientsSyncAction', function () {
-    test('can sync ingredients', function () {
+    test('replaces recipe ingredients with the requested quantities and units', function () {
         /** @var \Tests\TestCase $this */
-        app(RecipeSyncIngredientsAction::class)($this->recipe, $this->otherRecipeStoreRequestData->ingredients);
+        $category = IngredientCategory::query()->where('slug', 'autres')->firstOrFail();
+        $ingredients = [
+            new IngredientRequestData('Red lentils', 150, 'g', $category->id),
+            new IngredientRequestData('Vegetable stock', 500, 'ml', $category->id),
+        ];
+        expect($this->recipe->ingredients()->pluck('name')->all())->not->toContain('Red lentils');
 
-        foreach ($this->otherRecipeStoreRequestData->ingredients as $ingredientData) {
-            assertDatabaseHas('ingredients', $ingredientData->only('name', 'category_id')->transform());
+        app(RecipeSyncIngredientsAction::class)($this->recipe, $ingredients);
+
+        expect($this->recipe->ingredients()->count())->toBe(2);
+        foreach ($ingredients as $expected) {
+            $ingredient = $this->recipe->ingredients()->where('name', $expected->name)->sole();
+            expect($ingredient->category_id)->toBe($expected->category_id);
             assertDatabaseHas('recipe_ingredient', [
                 'recipe_id' => $this->recipe->id,
-                ...$ingredientData->except('name', 'id', 'category_id')->transform(),
+                'ingredient_id' => $ingredient->id,
+                'quantity' => $expected->quantity,
+                'unit' => $expected->unit,
             ]);
         }
     });
@@ -46,10 +57,7 @@ describe('RecipeIngredientsSyncAction', function () {
             ]),
         ]);
 
-        expect($ingredient->fresh()->category_id)->toBe($secondCategory->id);
-        expect(Ingredient::query()
-            ->where('user_id', $this->user->id)
-            ->where('name', 'Tomate')
-            ->count())->toBe(1);
+        expect($ingredient->refresh()->category_id)->toBe($secondCategory->id);
+        expect(Ingredient::query()->where('user_id', $this->user->id)->where('name', 'Tomate')->count())->toBe(1);
     });
 });

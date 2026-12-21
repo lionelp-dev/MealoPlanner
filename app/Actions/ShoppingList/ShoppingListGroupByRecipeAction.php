@@ -16,11 +16,9 @@ class ShoppingListGroupByRecipeAction
         /** @var array<string, array{recipe_id: string, recipe_name: string, ingredients: array{checked: array<string, array<string, mixed>>, unchecked: array<string, array<string, mixed>>}}> $grouped */
         $grouped = [];
 
-        $plannedMealIngredients = $shoppingList->plannedMealIngredients()
-            ->with([
-                'plannedMeal.recipe',
-                'ingredient',
-            ])
+        $plannedMealIngredients = $shoppingList
+            ->plannedMealIngredients()
+            ->with(['plannedMeal.recipe', 'ingredient'])
             ->get();
 
         foreach ($plannedMealIngredients as $plannedMealIngredient) {
@@ -70,7 +68,8 @@ class ShoppingListGroupByRecipeAction
                     ? (float) $currentIngredient['total_quantity']
                     : 0.0;
                 $currentIngredient['total_quantity'] = round($currentQuantity + $ingredientQuantity, 2);
-                $currentIngredient['is_checked'] = (bool) $currentIngredient['is_checked'] && $plannedMealIngredient->is_checked;
+                $currentIngredient['is_checked'] =
+                    (bool) $currentIngredient['is_checked'] && $plannedMealIngredient->is_checked;
 
                 /** @var array<int, array<string, mixed>> $fromPlannedMeals */
                 $fromPlannedMeals = $currentIngredient['from_planned_meals'];
@@ -92,11 +91,13 @@ class ShoppingListGroupByRecipeAction
                 'total_quantity' => $ingredientQuantity,
                 'unit' => $pivotData->unit,
                 'is_checked' => $plannedMealIngredient->is_checked,
-                'from_planned_meals' => [[
-                    'planned_meal_id' => $plannedMeal->id,
-                    'quantity' => $ingredientQuantity,
-                    'is_checked' => $plannedMealIngredient->is_checked,
-                ]],
+                'from_planned_meals' => [
+                    [
+                        'planned_meal_id' => $plannedMeal->id,
+                        'quantity' => $ingredientQuantity,
+                        'is_checked' => $plannedMealIngredient->is_checked,
+                    ],
+                ],
             ];
         }
 

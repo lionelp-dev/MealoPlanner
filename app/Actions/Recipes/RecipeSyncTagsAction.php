@@ -19,15 +19,14 @@ class RecipeSyncTagsAction
             throw new \RuntimeException('Recipe must have a user to sync tags');
         }
 
-        $tagIds = collect($tagsData)
-            ->map(function (TagRequestData $tagData) use ($recipe): int {
-                $tag = Tag::query()->firstOrCreate([
-                    'user_id' => $recipe->user->id,
-                    'name' => $tagData->name,
-                ]);
+        $tagIds = collect($tagsData)->map(function (TagRequestData $tagRequestData) use ($recipe): int {
+            $tag = Tag::query()->firstOrCreate([
+                'user_id' => $recipe->user->id,
+                'name' => $tagRequestData->name,
+            ]);
 
-                return $tag->id;
-            });
+            return $tag->id;
+        });
 
         $recipe->tags()->sync($tagIds);
     }

@@ -14,10 +14,9 @@ class RecipeSyncMealTimesAction
      */
     public function __invoke(Recipe $recipe, array $mealTimesData): void
     {
-        $mealTimeIds = collect($mealTimesData)
-            ->map(function (MealTimeRequestData $mealTimeData): int {
-                return $mealTimeData->id;
-            });
+        $mealTimeIds = collect($mealTimesData)->map(function (MealTimeRequestData $mealTimeRequestData): int {
+            return $mealTimeRequestData->id;
+        });
 
         $recipe->mealTimes()->sync($mealTimeIds);
     }

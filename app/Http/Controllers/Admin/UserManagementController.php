@@ -26,8 +26,7 @@ class UserManagementController extends Controller
             ->withCount(['recipes', 'workspaces'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($q) use ($search): void {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                    $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%");
                 });
             })
             ->orderByDesc('created_at')
@@ -40,33 +39,33 @@ class UserManagementController extends Controller
         ]);
     }
 
-    public function destroy(User $user, UserDeleteAction $deleteUser): RedirectResponse
+    public function destroy(User $user, UserDeleteAction $userDeleteAction): RedirectResponse
     {
         abort_if($user->is($this->authenticatedUser()), 403, 'You cannot delete your own account.');
         abort_if($user->isAdmin(), 403, 'You cannot delete another admin.');
 
-        $deleteUser->execute($user);
+        $userDeleteAction->execute($user);
 
         return back()->with('success', 'User deleted.');
     }
 
-    public function extendDemo(User $user, DemoExpirationUpdateAction $updateExpiration): RedirectResponse
+    public function extendDemo(User $user, DemoExpirationUpdateAction $demoExpirationUpdateAction): RedirectResponse
     {
         abort_unless($user->isDemo(), 404);
 
         $accountDays = config('demo.account_days', 30);
         $accountDays = is_numeric($accountDays) ? (int) $accountDays : 30;
 
-        $updateExpiration->execute($user, now()->addDays($accountDays)->toImmutable());
+        $demoExpirationUpdateAction->execute($user, now()->addDays($accountDays)->toImmutable());
 
         return back()->with('success', 'Demo account extended.');
     }
 
-    public function revokeDemo(User $user, DemoExpirationUpdateAction $updateExpiration): RedirectResponse
+    public function revokeDemo(User $user, DemoExpirationUpdateAction $demoExpirationUpdateAction): RedirectResponse
     {
         abort_unless($user->isDemo(), 404);
 
-        $updateExpiration->execute($user, now()->toImmutable());
+        $demoExpirationUpdateAction->execute($user, now()->toImmutable());
 
         return back()->with('success', 'Demo account revoked.');
     }

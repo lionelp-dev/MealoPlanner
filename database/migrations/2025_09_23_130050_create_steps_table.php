@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(Recipe::class)->constrained('recipes')->onDelete('cascade');
             $table->integer('order');
-            $table->string('description');
+            $table->string('description', 1000);
             $table->timestamps();
         });
     }

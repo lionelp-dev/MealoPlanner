@@ -17,11 +17,7 @@ class ShoppingList extends Model
 
     protected $table = 'shopping_lists';
 
-    protected $fillable = [
-        'user_id',
-        'workspace_id',
-        'week_start',
-    ];
+    protected $fillable = ['user_id', 'workspace_id', 'week_start'];
 
     protected $casts = [
         'week_start' => 'date',

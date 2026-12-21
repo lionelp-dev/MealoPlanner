@@ -14,7 +14,7 @@ export function WorkspacesInvitationsView() {
 
   const getInitials = useInitials();
 
-  const { workspace_data } = useWorkspaceContextValue();
+  const { workspace_data, url } = useWorkspaceContextValue();
   const { workspaces_invitations } = workspace_data;
 
   const {
@@ -59,7 +59,12 @@ export function WorkspacesInvitationsView() {
                 return (
                   <div
                     key={invitation.id}
-                    className="card rounded-xl border-t-3 border-secondary bg-base-100 py-1 shadow-sm card-sm"
+                    data-confirm={
+                      new URL(url, 'https://mealo.local').searchParams.get(
+                        'confirm',
+                      ) === String(invitation.id)
+                    }
+                    className="card rounded-xl border-t-3 border-secondary bg-base-100 py-1 shadow-sm card-sm data-[confirm=true]:ring-2 data-[confirm=true]:ring-secondary"
                   >
                     <div className="card-body gap-4">
                       <div className="flex flex-col gap-4">
@@ -222,24 +227,28 @@ export function WorkspacesInvitationsView() {
 
                       {/* Action Buttons */}
                       <div className="flex gap-4 border-t border-base-300/30 bg-muted/20 px-3 pt-5">
-                        <button
-                          className="btn flex-1 border-2 btn-secondary"
-                          onClick={() =>
-                            handleAccept({ token: invitation.token })
-                          }
-                        >
-                          {t('workspace.invitation.accept', 'Accepter')}
-                          <Check className="h-4 w-4" />
-                        </button>
-                        <button
-                          className="btn flex-1 border-2"
-                          onClick={() =>
-                            handleDecline({ token: invitation.token })
-                          }
-                        >
-                          {t('workspace.invitation.decline', 'Décliner')}
-                          <XCircle className="h-4 w-4" />
-                        </button>
+                        {invitation.can.accept && (
+                          <button
+                            className="btn flex-1 border-2 btn-secondary"
+                            onClick={() =>
+                              handleAccept({ token: invitation.token })
+                            }
+                          >
+                            {t('workspace.invitation.accept', 'Accepter')}
+                            <Check className="h-4 w-4" />
+                          </button>
+                        )}
+                        {invitation.can.decline && (
+                          <button
+                            className="btn flex-1 border-2"
+                            onClick={() =>
+                              handleDecline({ token: invitation.token })
+                            }
+                          >
+                            {t('workspace.invitation.decline', 'Décliner')}
+                            <XCircle className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

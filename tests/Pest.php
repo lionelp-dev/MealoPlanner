@@ -19,14 +19,11 @@ use App\Models\Workspace;
 |
 */
 
-pest()->extend(TestCase::class)
-    ->in('Unit');
+pest()->extend(UnitTestCase::class)->in('Unit');
 
-pest()->extend(TestCase::class)
-    ->in('Integration');
+pest()->extend(TestCase::class)->in('Integration');
 
-pest()->extend(TestCase::class)
-    ->in('Feature');
+pest()->extend(TestCase::class)->in('Feature');
 
 /*
 |--------------------------------------------------------------------------
@@ -77,7 +74,5 @@ function recipeResourceFor(User $user, array $attributes = []): RecipeResource
  */
 function createRecipeFor(User $user, array $attributes = []): Recipe
 {
-    return Recipe::factory()->create(
-        array_merge(['user_id' => $user->id], $attributes)
-    );
+    return Recipe::factory()->create(array_merge(['user_id' => $user->id], $attributes));
 }

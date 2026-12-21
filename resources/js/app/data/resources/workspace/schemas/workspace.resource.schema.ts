@@ -14,4 +14,11 @@ export const workspaceResourceSchema = z.object({
   updated_at: z.string(),
   members: z.array(workspaceMemberResourceSchema),
   pending_invitations: z.array(workspaceInvitationResourceSchema),
+  can: z.object({
+    update: z.boolean(),
+    delete: z.boolean(),
+    invite: z.boolean(),
+    manage_members: z.boolean(),
+    leave: z.boolean(),
+  }),
 }) satisfies z.ZodType<WorkspaceResourceData>;

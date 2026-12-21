@@ -46,8 +46,10 @@ jobs:
       - name: PHPStan
         run: ./vendor/bin/phpstan analyse app --memory-limit=2G
 
-      - name: Run Pint
-        run: vendor/bin/pint
+      - name: Check PHP formatting
+        run: |
+          composer lint
+          git diff --exit-code -- '*.php'
 
       - name: TypeScript Check
         run: pnpm run types

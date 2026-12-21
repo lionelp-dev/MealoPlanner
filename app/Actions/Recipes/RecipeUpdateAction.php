@@ -9,39 +9,37 @@ use Illuminate\Support\Facades\DB;
 class RecipeUpdateAction
 {
     public function __construct(
-        private RecipeSyncIngredientsAction $syncIngredients,
-        private RecipeSyncTagsAction $syncTags,
-        private RecipeSyncMealTimesAction $syncMealTimes,
-        private RecipeSyncStepsAction $syncSteps,
-        private RecipeUploadImageAction $uploadImage,
+        private RecipeSyncIngredientsAction $recipeSyncIngredientsAction,
+        private RecipeSyncTagsAction $recipeSyncTagsAction,
+        private RecipeSyncMealTimesAction $recipeSyncMealTimesAction,
+        private RecipeSyncStepsAction $recipeSyncStepsAction,
+        private RecipeUploadImageAction $recipeUploadImageAction,
         private RecipeImageDeleteAction $recipeImageDeleteAction,
     ) {}
 
     /**
      * Update an existing recipe with all relations.
      */
-    public function execute(
-        Recipe $recipe,
-        RecipeUpdateRequestData $recipeData,
-    ): Recipe {
-        DB::transaction(function () use ($recipe, $recipeData) {
+    public function execute(Recipe $recipe, RecipeUpdateRequestData $recipeUpdateRequestData): Recipe
+    {
+        DB::transaction(function () use ($recipe, $recipeUpdateRequestData) {
             $recipe->update([
-                'name' => $recipeData->name,
-                'description' => $recipeData->description,
-                'serving_size' => $recipeData->serving_size,
-                'preparation_time' => $recipeData->preparation_time,
-                'cooking_time' => $recipeData->cooking_time,
+                'name' => $recipeUpdateRequestData->name,
+                'description' => $recipeUpdateRequestData->description,
+                'serving_size' => $recipeUpdateRequestData->serving_size,
+                'preparation_time' => $recipeUpdateRequestData->preparation_time,
+                'cooking_time' => $recipeUpdateRequestData->cooking_time,
             ]);
 
-            ($this->syncIngredients)($recipe, $recipeData->ingredients);
-            ($this->syncTags)($recipe, $recipeData->tags);
-            ($this->syncMealTimes)($recipe, $recipeData->meal_times);
-            ($this->syncSteps)($recipe, $recipeData->steps);
+            ($this->recipeSyncIngredientsAction)($recipe, $recipeUpdateRequestData->ingredients);
+            ($this->recipeSyncTagsAction)($recipe, $recipeUpdateRequestData->tags);
+            ($this->recipeSyncMealTimesAction)($recipe, $recipeUpdateRequestData->meal_times);
+            ($this->recipeSyncStepsAction)($recipe, $recipeUpdateRequestData->steps);
         });
 
-        if ($recipeData->image) {
-            ($this->uploadImage)($recipe, $recipeData->image);
-        } elseif ($recipeData->remove_image) {
+        if ($recipeUpdateRequestData->image) {
+            ($this->recipeUploadImageAction)($recipe, $recipeUpdateRequestData->image);
+        } elseif ($recipeUpdateRequestData->remove_image) {
             ($this->recipeImageDeleteAction)($recipe);
         }
 

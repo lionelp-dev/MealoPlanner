@@ -48,7 +48,7 @@ export function WorkspaceEditModal({ workspace_data }: Props) {
   );
   return (
     <Dialog
-      open={isWorkspaceEditModalOpen}
+      open={isWorkspaceEditModalOpen && !!selected_workspace?.can.update}
       onOpenChange={closeWorkspaceEditModal}
     >
       <DialogContent className="max-sm:top-1/3">
@@ -59,7 +59,7 @@ export function WorkspaceEditModal({ workspace_data }: Props) {
             </Typography>
           </DialogTitle>
         </DialogHeader>
-        {selected_workspace && (
+        {selected_workspace?.can.update && (
           <WorkspaceEditForm
             key={selected_workspace.id}
             workspace={selected_workspace}
@@ -84,7 +84,7 @@ function WorkspaceEditForm({
   const [confirmingPersonal, setConfirmingPersonal] = useState(false);
 
   const nonOwnerMembersCount = workspace.members.filter(
-    (m) => m.id !== workspace.owner_id,
+    (m) => m.can.manage,
   ).length;
 
   const form = useAppForm({
@@ -125,7 +125,7 @@ function WorkspaceEditForm({
           />
         )}
       />
-      {!workspace.is_default && (
+      {workspace.can.update && (
         <>
           <form.AppField
             name="is_personal"

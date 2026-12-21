@@ -30,10 +30,11 @@ class RecipePolicy
         }
 
         // Recette utilisée dans un workspace accessible à l'utilisateur
-        return $recipe->plannedMeals()
+        return $recipe
+            ->plannedMeals()
             ->whereHas('workspace', function (Builder $query) use ($user): void {
-                $query->whereHas('users', function (Builder $q) use ($user): void {
-                    $q->where('users.id', $user->id);
+                $query->whereHas('users', function (Builder $userQuery) use ($user): void {
+                    $userQuery->where('users.id', $user->id);
                 });
             })
             ->exists();

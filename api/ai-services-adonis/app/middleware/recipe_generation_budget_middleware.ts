@@ -5,10 +5,10 @@ import { OpenRouterBudgetService } from '#services/openrouter_budget_service'
 
 @inject()
 export default class RecipeGenerationBudgetMiddleware {
-  constructor(private readonly budget: OpenRouterBudgetService) {}
+  constructor(private readonly openRouterBudgetService: OpenRouterBudgetService) {}
 
   async handle({ response }: HttpContext, next: NextFn) {
-    const hasEnoughBudget = await this.budget.hasEnoughBudget()
+    const hasEnoughBudget = await this.openRouterBudgetService.hasEnoughBudget()
 
     if (!hasEnoughBudget) {
       return response.status(503).send({ detail: 'Budget OpenRouter insuffisant ou indisponible.' })

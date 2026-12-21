@@ -34,7 +34,7 @@ class RecipesGenerationJob implements ShouldQueue
     ) {}
 
     public function handle(
-        RecipesGenerationAction $action,
+        RecipesGenerationAction $recipesGenerationAction,
         RecipesGenerationJobState $recipesGenerationJobState,
     ): void {
         $recipesGenerationJobState->markProcessing($this->recipesGenerationId, $this->userId);
@@ -46,7 +46,7 @@ class RecipesGenerationJob implements ShouldQueue
         $recipesGenerationJobState->complete(
             $this->recipesGenerationId,
             $this->userId,
-            $action->execute($this->recipesGenerationRequestData, $this->userId),
+            $recipesGenerationAction->execute($this->recipesGenerationRequestData, $this->userId),
         );
     }
 

@@ -35,12 +35,7 @@ final class HttpClientServiceProvider extends ServiceProvider
                 throw new InvalidArgumentException('AI service URL and token must be configured.');
             }
 
-            return Http::baseUrl($url)
-                ->withToken($token)
-                ->acceptJson()
-                ->asJson()
-                ->timeout(10)
-                ->throw();
+            return Http::baseUrl($url)->withToken($token)->acceptJson()->asJson()->timeout(10)->throw();
         });
     }
 
@@ -56,10 +51,12 @@ final class HttpClientServiceProvider extends ServiceProvider
 
             return Http::baseUrl($url)
                 ->withToken($key)
-                ->withHeaders(array_filter([
-                    'HTTP-Referer' => config('ai.providers.openrouter.http_referer'),
-                    'X-OpenRouter-Title' => config('ai.providers.openrouter.x_title'),
-                ]))
+                ->withHeaders(
+                    array_filter([
+                        'HTTP-Referer' => config('ai.providers.openrouter.http_referer'),
+                        'X-OpenRouter-Title' => config('ai.providers.openrouter.x_title'),
+                    ]),
+                )
                 ->acceptJson()
                 ->asJson()
                 ->throw();

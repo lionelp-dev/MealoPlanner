@@ -18,8 +18,7 @@ class RecipesGenerationRequestData extends Data
      */
     public function __construct(
         public ?string $prompt = null,
-        #[MapOutputName('selected_meal_times')]
-        public array $meal_times = [],
+        #[MapOutputName('selected_meal_times')] public array $meal_times = [],
         public ?string $diet = null,
         public array $styles = [],
         public ?string $effort = null,

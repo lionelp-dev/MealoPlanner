@@ -13,11 +13,8 @@ class RecipeFiltersAction
      * @param  Builder<Recipe>  $query
      * @return Builder<Recipe>
      */
-    public function __invoke(
-        User $user,
-        Builder $query,
-        RecipeFiltersRequestData $recipeFiltersRequestData
-    ): Builder {
+    public function __invoke(User $user, Builder $query, RecipeFiltersRequestData $recipeFiltersRequestData): Builder
+    {
         if (! empty($recipeFiltersRequestData->preparation_time)) {
             $this->applyTimeFilter($query, 'preparation_time', $recipeFiltersRequestData->preparation_time);
         }
@@ -35,8 +32,8 @@ class RecipeFiltersAction
         }
 
         if (! empty($recipeFiltersRequestData->meal_times)) {
-            $query->whereHas('mealTimes', function (Builder $qurey) use ($recipeFiltersRequestData): void {
-                $qurey->whereIn('meal_times.id', $recipeFiltersRequestData->meal_times);
+            $query->whereHas('mealTimes', function (Builder $query) use ($recipeFiltersRequestData): void {
+                $query->whereIn('meal_times.id', $recipeFiltersRequestData->meal_times);
             });
         }
 

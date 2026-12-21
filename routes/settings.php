@@ -28,9 +28,7 @@ Route::middleware('auth')->group(function () {
         return Inertia::render('settings/language');
     })->name('language.edit');
 
-    Route::put('settings/locale', [LocaleController::class, 'update'])
-        ->name('locale.update');
+    Route::put('settings/locale', [LocaleController::class, 'update'])->name('locale.update');
 
-    Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
-        ->name('two-factor.show');
+    Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])->name('two-factor.show');
 });

@@ -17,7 +17,6 @@ describe('DemoExpirationUpdateAction', function () {
 
         app(DemoExpirationUpdateAction::class)->execute($user, $newExpiry);
 
-        expect($user->demoAccount->fresh()->expires_at->toDateString())
-            ->toBe($newExpiry->toDateString());
+        expect($user->demoAccount->fresh()->expires_at->toDateString())->toBe($newExpiry->toDateString());
     });
 });

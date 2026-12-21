@@ -19,13 +19,13 @@ describe('StarterRecipesDispatchAction', function () {
 
         app(StarterRecipesDispatchAction::class)->execute($user);
 
-        Bus::assertChained(
-            array_fill(0, MealTime::query()->count(), StarterRecipesGenerationJob::class),
-        );
+        Bus::assertChained(array_fill(0, MealTime::query()->count(), StarterRecipesGenerationJob::class));
 
         Bus::assertDispatched(
             StarterRecipesGenerationJob::class,
-            fn (StarterRecipesGenerationJob $job): bool => $job->userId === $user->id,
+            fn (
+                StarterRecipesGenerationJob $starterRecipesGenerationJob,
+            ): bool => $starterRecipesGenerationJob->userId === $user->id,
         );
     });
 

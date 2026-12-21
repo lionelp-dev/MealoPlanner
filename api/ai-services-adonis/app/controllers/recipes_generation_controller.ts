@@ -15,13 +15,13 @@ export default class RecipesGenerationController {
     }
 
     const { userId, ...input } = parsed.data
-    const repository =
+    const recipeRepository =
       userId === undefined
         ? new NullRecipeRepository()
         : new RecipeApplicationRepository({ userId })
 
-    containerResolver.bindValue(RecipeRepository, repository)
-    const recipeGeneration = await containerResolver.make(RecipeGenerationUseCase)
-    return recipeGeneration.execute(input)
+    containerResolver.bindValue(RecipeRepository, recipeRepository)
+    const recipeGenerationUseCase = await containerResolver.make(RecipeGenerationUseCase)
+    return recipeGenerationUseCase.execute(input)
   }
 }

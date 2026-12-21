@@ -8,10 +8,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class MealTimeRequestData extends Data
 {
-    public function __construct(
-        public int $id,
-        public string $slug,
-    ) {}
+    public function __construct(public int $id, public string $slug) {}
 
     /**
      * @return array<string, string>

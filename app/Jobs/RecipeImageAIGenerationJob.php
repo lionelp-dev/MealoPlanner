@@ -22,10 +22,7 @@ class RecipeImageAIGenerationJob implements ShouldQueue
     /**
      * @param  array<int, string>  $recipeIds
      */
-    public function __construct(
-        public int $userId,
-        public array $recipeIds,
-    ) {}
+    public function __construct(public int $userId, public array $recipeIds) {}
 
     public function handle(
         RecipeImageAIGenerationAction $recipeImageAIGenerationAction,
@@ -43,9 +40,7 @@ class RecipeImageAIGenerationJob implements ShouldQueue
             }
 
             try {
-                $base64Image = $recipeImageAIGenerationAction->execute(
-                    $this->imagePrompt($recipe)
-                );
+                $base64Image = $recipeImageAIGenerationAction->execute($this->imagePrompt($recipe));
 
                 $recipeUploadImageAction->fromDataUrl($recipe, $base64Image);
             } catch (\Throwable $e) {
@@ -62,13 +57,14 @@ class RecipeImageAIGenerationJob implements ShouldQueue
     private function imagePrompt(Recipe $recipe): string
     {
         $ingredients = $recipe->ingredients
-            ->map(fn ($ingredient): string => trim("{$ingredient->pivot->quantity} {$ingredient->pivot->unit} {$ingredient->name}"))
+            ->map(
+                fn ($ingredient): string => trim(
+                    "{$ingredient->pivot->quantity} {$ingredient->pivot->unit} {$ingredient->name}",
+                ),
+            )
             ->implode(', ');
 
-        $steps = $recipe->steps
-            ->sortBy('order')
-            ->pluck('description')
-            ->implode(' ');
+        $steps = $recipe->steps->sortBy('order')->pluck('description')->implode(' ');
 
         return "{$recipe->name} with {$ingredients}. Recipe steps: {$steps}";
     }

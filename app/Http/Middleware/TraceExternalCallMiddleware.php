@@ -11,7 +11,7 @@ use Throwable;
 
 final readonly class TraceExternalCallMiddleware
 {
-    public function __construct(private TraceExternalCall $trace) {}
+    public function __construct(private TraceExternalCall $traceExternalCall) {}
 
     /**
      * @param  callable(RequestInterface, array<array-key, mixed>): PromiseInterface  $handler
@@ -30,19 +30,19 @@ final readonly class TraceExternalCallMiddleware
             try {
                 $promise = $handler($request, $options);
             } catch (Throwable $exception) {
-                $this->trace->failed($context, $startedAt, $exception);
+                $this->traceExternalCall->failed($context, $startedAt, $exception);
 
                 throw $exception;
             }
 
             return $promise->then(
                 function (ResponseInterface $response) use ($context, $startedAt): ResponseInterface {
-                    $this->trace->completed($context, $startedAt, $response->getStatusCode());
+                    $this->traceExternalCall->completed($context, $startedAt, $response->getStatusCode());
 
                     return $response;
                 },
                 function (mixed $reason) use ($context, $startedAt): PromiseInterface {
-                    $this->trace->failed($context, $startedAt, $reason);
+                    $this->traceExternalCall->failed($context, $startedAt, $reason);
 
                     return Create::rejectionFor($reason);
                 },

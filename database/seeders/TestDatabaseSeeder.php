@@ -12,9 +12,9 @@ class TestDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            RolesAndPermissionsSeeder::class,  // First: create roles & permissions
-            MealTimeSeeder::class,             // Required for recipe/meal planning tests
-            IngredientCategorySeeder::class,   // Required for recipe ingredients
+            RolesAndPermissionsSeeder::class, // First: create roles & permissions
+            MealTimeSeeder::class, // Required for recipe/meal planning tests
+            IngredientCategorySeeder::class, // Required for recipe ingredients
         ]);
     }
 }

@@ -8,9 +8,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class RecipePrefillRequestData extends Data
 {
-    public function __construct(
-        public string $prompt,
-    ) {}
+    public function __construct(public string $prompt) {}
 
     /** @return array<string, string> */
     public static function rules(): array

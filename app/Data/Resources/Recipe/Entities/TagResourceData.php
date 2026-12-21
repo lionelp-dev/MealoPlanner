@@ -8,9 +8,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class TagResourceData extends Data
 {
-    public function __construct(
-        public string $id,
-        public string $name,
-    ) {}
-
+    public function __construct(public string $id, public string $name) {}
 }

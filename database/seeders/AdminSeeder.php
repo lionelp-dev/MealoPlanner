@@ -32,12 +32,12 @@ class AdminSeeder extends Seeder
                 'name' => 'admin',
                 'password' => Hash::make($password),
                 'email_verified_at' => Carbon::now(),
-            ]
+            ],
         );
 
         $workspace = $admin->workspaces()->first();
 
-        if (! $workspace instanceof Workspace) {
+        if (! ($workspace instanceof Workspace)) {
             throw new RuntimeException('Admin user has no workspace to scope the admin role to.');
         }
 
@@ -55,7 +55,7 @@ class AdminSeeder extends Seeder
         $recipe = Recipe::query()->first();
 
         if (! $recipe) {
-            new StarterRecipesSeeder($admin, true)->run();
+            (new StarterRecipesSeeder($admin, true))->run();
         }
     }
 }

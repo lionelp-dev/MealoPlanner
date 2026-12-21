@@ -12,12 +12,15 @@ use Illuminate\Support\Facades\Gate;
 
 class PlannedMealDestroyAction
 {
-    public function execute(User $user, Workspace $workspace, PlannedMealDestroyRequestData $data): int
-    {
+    public function execute(
+        User $user,
+        Workspace $workspace,
+        PlannedMealDestroyRequestData $plannedMealDestroyRequestData,
+    ): int {
         Gate::forUser($user)->authorize('delete', [PlannedMeal::class, $workspace]);
 
-        return DB::transaction(function () use ($workspace, $data): int {
-            $plannedMealIds = $data->planned_meals;
+        return DB::transaction(function () use ($workspace, $plannedMealDestroyRequestData): int {
+            $plannedMealIds = $plannedMealDestroyRequestData->planned_meals;
 
             $plannedMeals = PlannedMeal::query()
                 ->whereIn('id', $plannedMealIds)

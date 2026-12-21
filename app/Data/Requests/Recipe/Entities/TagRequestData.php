@@ -8,9 +8,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class TagRequestData extends Data
 {
-    public function __construct(
-        public string $name,
-    ) {}
+    public function __construct(public string $name) {}
 
     /**
      * @return array<string, string>

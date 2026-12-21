@@ -11,10 +11,7 @@ class RecipePrefillAgent implements Agent, HasStructuredOutput
 {
     use Promptable;
 
-    public function __construct(
-        private readonly string $categories,
-        private readonly string $mealTimes,
-    ) {}
+    public function __construct(private readonly string $categories, private readonly string $mealTimes) {}
 
     public function instructions(): string
     {
@@ -34,19 +31,34 @@ class RecipePrefillAgent implements Agent, HasStructuredOutput
             'serving_size' => $schema->integer()->required(),
             'preparation_time' => $schema->integer()->required(),
             'cooking_time' => $schema->integer()->required(),
-            'ingredients' => $schema->array()->items($schema->object([
-                'name' => $schema->string()->required(),
-                'quantity' => $schema->number()->required(),
-                'unit' => $schema->string()->required(),
-                'category_id' => $schema->integer()->required(),
-            ]))->required(),
-            'steps' => $schema->array()->items($schema->object([
-                'order' => $schema->integer()->required(),
-                'description' => $schema->string()->required(),
-            ]))->required(),
-            'tags' => $schema->array()->items($schema->object([
-                'name' => $schema->string()->required(),
-            ]))->required(),
+            'ingredients' => $schema
+                ->array()
+                ->items(
+                    $schema->object([
+                        'name' => $schema->string()->required(),
+                        'quantity' => $schema->number()->required(),
+                        'unit' => $schema->string()->required(),
+                        'category_id' => $schema->integer()->required(),
+                    ]),
+                )
+                ->required(),
+            'steps' => $schema
+                ->array()
+                ->items(
+                    $schema->object([
+                        'order' => $schema->integer()->required(),
+                        'description' => $schema->string()->required(),
+                    ]),
+                )
+                ->required(),
+            'tags' => $schema
+                ->array()
+                ->items(
+                    $schema->object([
+                        'name' => $schema->string()->required(),
+                    ]),
+                )
+                ->required(),
             'meal_times' => $schema->array()->items($schema->string())->required(),
         ];
     }

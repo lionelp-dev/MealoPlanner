@@ -8,6 +8,7 @@ use App\Exceptions\Workspace\WorkspaceOwnerRemoveAuthorizationException;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class WorkspaceMemberDeleteAction
 {
@@ -15,23 +16,29 @@ class WorkspaceMemberDeleteAction
      * Remove a member from a workspace.
      */
     public function execute(
+        User $user,
         Workspace $workspace,
-        WorkspaceMemberDeleteRequestData $deleteWorkspaceMemberRequestData
+        WorkspaceMemberDeleteRequestData $workspaceMemberDeleteRequestData,
     ): void {
-        /** @var User $user */
-        $user = User::query()->findOrFail($deleteWorkspaceMemberRequestData->user_id);
+        /** @var User $targetUser */
+        $targetUser = User::query()->findOrFail($workspaceMemberDeleteRequestData->user_id);
 
-        if ($workspace->owner_id === $user->id) {
+        if ($workspace->owner_id === $targetUser->id) {
             throw new WorkspaceOwnerRemoveAuthorizationException;
         }
 
-        if (! $workspace->hasUser($user)) {
+        if (! $workspace->hasUser($targetUser)) {
             throw new WorkspaceMemberNotFoundException;
         }
 
-        DB::transaction(function () use ($workspace, $user): void {
-            $workspace->removeUserPermissions($user);
-            $workspace->users()->detach($user->id);
+        if ($user->is($targetUser)) {
+            Gate::forUser($user)->authorize('leave', $workspace);
+        } else {
+            Gate::forUser($user)->authorize('manageMember', [$workspace, $targetUser]);
+        }
+
+        DB::transaction(function () use ($workspace, $targetUser): void {
+            $workspace->removeMember($targetUser);
         });
     }
 }

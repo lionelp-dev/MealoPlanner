@@ -14,7 +14,7 @@ export class RecipeNameGenerationGraph {
     private readonly recipeCheckDuplicateNamesNode: RecipeCheckDuplicateNamesNode
   ) {}
 
-  async execute(input: RecipeGenerationInput) {
+  async execute(recipeGenerationInput: RecipeGenerationInput) {
     const state = await new StateGraph({
       state: RecipeNameGenerationState,
     })
@@ -25,7 +25,7 @@ export class RecipeNameGenerationGraph {
       .addConditionalEdges(
         'recipe_check_duplicate_names',
         (currentState) =>
-          currentState.output.acceptedRecipeNames.length === input.count
+          currentState.output.acceptedRecipeNames.length === recipeGenerationInput.count
             ? END
             : 'recipe_generate_names',
         ['recipe_generate_names', END]
@@ -33,7 +33,7 @@ export class RecipeNameGenerationGraph {
       .compile()
       .invoke({
         input: {
-          pendingRequests: this.recipeNameRequestFactory.create(input),
+          pendingRequests: this.recipeNameRequestFactory.create(recipeGenerationInput),
         },
       })
     return state.output

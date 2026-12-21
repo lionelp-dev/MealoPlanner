@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\WorkspaceInvitation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -24,9 +25,7 @@ class WorkspaceInvitationMail extends Mailable
      */
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: __('mail.workspace_invitation.subject'),
-        );
+        return new Envelope(subject: __('mail.workspace_invitation.subject'));
     }
 
     /**
@@ -36,14 +35,16 @@ class WorkspaceInvitationMail extends Mailable
     {
         return new Content(
             view: 'mails.WorkspaceInvitation',
-            with: ['acceptUrl' => route('workspace-invitations.accept', ['token' => $this->invitation->token])]
+            with: [
+                'acceptUrl' => route('workspace-invitations.acceptFromEmail', ['token' => $this->invitation->token]),
+            ],
         );
     }
 
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {

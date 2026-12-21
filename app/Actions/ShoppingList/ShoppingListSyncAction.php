@@ -15,26 +15,42 @@ class ShoppingListSyncAction
     /**
      * Synchronize the shopping list for a planned meal's week.
      */
-    public function __invoke(PlannedMeal $plannedMeal): void
+    public function __invoke(PlannedMeal $plannedMeal, ?Carbon $week = null): void
     {
-        $weekStart = Carbon::parse($plannedMeal->planned_date)->startOfWeek();
+        // Ingredient rows are keyed by meal. Deletion never changes retained rows.
+        if (! $plannedMeal->exists) {
+            $plannedMeal->shoppingListIngredients()->delete();
+
+            return;
+        }
+
+        $weekStart = $week ?? Carbon::parse($plannedMeal->planned_date)->startOfWeek();
         $weekEnd = $weekStart->clone()->endOfWeek();
 
         $workspace = $plannedMeal->workspace()->firstOrFail();
 
-        $shoppingList = ShoppingList::query()->firstOrCreate([
-            'workspace_id' => $workspace->id,
-            'week_start' => $weekStart,
-        ], [
-            'user_id' => $plannedMeal->user_id,
-        ]);
+        $shoppingList = ShoppingList::query()->firstOrCreate(
+            [
+                'workspace_id' => $workspace->id,
+                'week_start' => $weekStart,
+            ],
+            [
+                'user_id' => $plannedMeal->user_id,
+            ],
+        );
 
-        $existingCheckedStatuses = $shoppingList->plannedMealIngredients()
+        $existingCheckedStatuses = $shoppingList
+            ->plannedMealIngredients()
             ->get()
-            ->mapWithKeys(function (ShoppingListPlannedMealIngredient $item) {
-                $key = $item->planned_meal_id.':'.$item->ingredient_id.':'.$item->unit;
+            ->mapWithKeys(function (ShoppingListPlannedMealIngredient $shoppingListPlannedMealIngredient) {
+                $key =
+                    $shoppingListPlannedMealIngredient->planned_meal_id.
+                    ':'.
+                    $shoppingListPlannedMealIngredient->ingredient_id.
+                    ':'.
+                    $shoppingListPlannedMealIngredient->unit;
 
-                return [$key => $item->is_checked];
+                return [$key => $shoppingListPlannedMealIngredient->is_checked];
             });
 
         $plannedMeals = PlannedMeal::query()
@@ -44,13 +60,20 @@ class ShoppingListSyncAction
             ->with(['recipe.ingredients'])
             ->get();
 
-        $plannedMealIngredients = collect($plannedMeals)->flatMap(function (PlannedMeal $plannedMeal) use ($shoppingList, $existingCheckedStatuses) {
+        $plannedMealIngredients = collect($plannedMeals)->flatMap(function (PlannedMeal $plannedMeal) use (
+            $shoppingList,
+            $existingCheckedStatuses,
+        ) {
             $recipe = $plannedMeal->recipe;
-            if (! $recipe instanceof Recipe) {
+            if (! ($recipe instanceof Recipe)) {
                 throw new RuntimeException('Planned meal is missing its recipe.');
             }
 
-            return collect($recipe->ingredients)->map(function (Ingredient $ingredient) use ($shoppingList, $plannedMeal, $existingCheckedStatuses) {
+            return collect($recipe->ingredients)->map(function (Ingredient $ingredient) use (
+                $shoppingList,
+                $plannedMeal,
+                $existingCheckedStatuses,
+            ) {
                 $unit = $ingredient->pivot->unit;
                 $key = $plannedMeal->id.':'.$ingredient->id.':'.$unit;
 

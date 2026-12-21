@@ -6,7 +6,7 @@ import { RecipeRepository } from '../../../repositories/recipe_repository.ts'
 
 @inject()
 export class RecipeCheckDuplicateNamesNode {
-  constructor(private readonly repository: RecipeRepository) {}
+  constructor(private readonly recipeRepository: RecipeRepository) {}
 
   execute: GraphNode<typeof RecipeNameGenerationState> = async (state) => {
     if (state.workflow.generatedRecipeNames.length === 0) {
@@ -16,7 +16,7 @@ export class RecipeCheckDuplicateNamesNode {
     const generatedNames = state.workflow.generatedRecipeNames.map(
       (recipeNameResult) => recipeNameResult.name
     )
-    const existingNames = await this.repository.findExistingRecipeNames(generatedNames)
+    const existingNames = await this.recipeRepository.findExistingRecipeNames(generatedNames)
     const existingNameSet = new Set(existingNames.map(RecipeRepository.normalizeRecipeName))
     const acceptedNameSet = new Set(
       state.output.acceptedRecipeNames.map((recipeNameResult) =>

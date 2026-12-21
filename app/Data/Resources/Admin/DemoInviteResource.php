@@ -25,24 +25,23 @@ class DemoInviteResource extends Data
         public string $url,
 
         /** @var Collection<int, DemoAccountResource> */
-        #[LiteralTypeScriptType('Array<DemoAccountResource>')]
-        public Collection $demo_accounts,
+        #[LiteralTypeScriptType('Array<DemoAccountResource>')] public Collection $demo_accounts,
     ) {}
 
-    public static function fromModel(DemoInvite $invite): self
+    public static function fromModel(DemoInvite $demoInvite): self
     {
         return new self(
-            id: $invite->id,
-            token: $invite->token,
-            label: $invite->label,
-            max_uses: $invite->max_uses,
-            used_count: $invite->used_count,
-            expires_at: $invite->expires_at,
-            is_active: $invite->is_active,
-            is_usable: $invite->isUsable(),
-            url: route('demo.enter', $invite->token),
-            demo_accounts: $invite->demoAccounts->map(
-                fn (DemoAccount $account) => DemoAccountResource::fromModel($account)
+            id: $demoInvite->id,
+            token: $demoInvite->token,
+            label: $demoInvite->label,
+            max_uses: $demoInvite->max_uses,
+            used_count: $demoInvite->used_count,
+            expires_at: $demoInvite->expires_at,
+            is_active: $demoInvite->is_active,
+            is_usable: $demoInvite->isUsable(),
+            url: route('demo.enter', $demoInvite->token),
+            demo_accounts: $demoInvite->demoAccounts->map(
+                fn (DemoAccount $demoAccount) => DemoAccountResource::fromModel($demoAccount),
             ),
         );
     }

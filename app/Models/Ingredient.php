@@ -20,11 +20,7 @@ class Ingredient extends Model
 
     use HasUuids;
 
-    protected $fillable = [
-        'name',
-        'category_id',
-        'user_id',
-    ];
+    protected $fillable = ['name', 'category_id', 'user_id'];
 
     /**
      * @return BelongsTo<User, $this>
@@ -47,7 +43,6 @@ class Ingredient extends Model
      */
     public function recipes(): BelongsToMany
     {
-        return $this->belongsToMany(Recipe::class, 'recipe_ingredient')
-            ->using(RecipeIngredient::class);
+        return $this->belongsToMany(Recipe::class, 'recipe_ingredient')->using(RecipeIngredient::class);
     }
 }
