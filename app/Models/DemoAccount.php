@@ -15,12 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DemoAccount extends Model
 {
-    protected $fillable = [
-        'user_id',
-        'demo_invite_id',
-        'token',
-        'expires_at',
-    ];
+    protected $fillable = ['user_id', 'demo_invite_id', 'token', 'expires_at'];
 
     protected function casts(): array
     {

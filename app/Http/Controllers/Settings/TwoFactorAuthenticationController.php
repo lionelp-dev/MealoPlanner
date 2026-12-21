@@ -26,11 +26,11 @@ class TwoFactorAuthenticationController extends Controller implements HasMiddlew
     /**
      * Show the user's two-factor authentication settings page.
      */
-    public function show(TwoFactorAuthenticationRequest $request): Response
+    public function show(TwoFactorAuthenticationRequest $twoFactorAuthenticationRequest): Response
     {
-        $request->ensureStateIsValid();
+        $twoFactorAuthenticationRequest->ensureStateIsValid();
 
-        $user = $request->user();
+        $user = $twoFactorAuthenticationRequest->user();
         abort_unless($user instanceof User, 403);
 
         return Inertia::render('settings/two-factor', [

@@ -8,6 +8,7 @@ use App\Exceptions\WorkspaceInvitation\WorkspaceInvitationRespondAuthorizationEx
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceInvitation;
+use Illuminate\Support\Facades\DB;
 
 class WorkspaceInvitationDeclineAction
 {
@@ -16,20 +17,24 @@ class WorkspaceInvitationDeclineAction
      */
     public function execute(
         User $user,
-        WorkspaceInvitationDeclineRequestData $declineWorkspaceInvitationRequestData,
+        WorkspaceInvitationDeclineRequestData $workspaceInvitationDeclineRequestData,
     ): bool {
-        $workspaceInvitation = WorkspaceInvitation::where('token', $declineWorkspaceInvitationRequestData->token)->first();
+        return DB::transaction(function () use ($user, $workspaceInvitationDeclineRequestData) {
+            $workspaceInvitation = WorkspaceInvitation::where('token', $workspaceInvitationDeclineRequestData->token)
+                ->lockForUpdate()
+                ->first();
 
-        if (! $workspaceInvitation) {
-            throw new WorkspaceInvitationNotFoundException;
-        }
+            if (! $workspaceInvitation) {
+                throw new WorkspaceInvitationNotFoundException;
+            }
 
-        if ($user->email !== $workspaceInvitation->email) {
-            throw new WorkspaceInvitationRespondAuthorizationException;
-        }
+            if (! $user->can('decline', $workspaceInvitation)) {
+                throw new WorkspaceInvitationRespondAuthorizationException;
+            }
 
-        $workspaceInvitation->delete();
+            $workspaceInvitation->delete();
 
-        return true;
+            return true;
+        });
     }
 }

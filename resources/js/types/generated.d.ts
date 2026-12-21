@@ -90,6 +90,10 @@ export type MealTimeResourceData = {
   slug: string;
   name: string;
 };
+export type PlannedMealCopyRequestData = {
+  planned_meals: Array<number>;
+  planned_date: string;
+};
 export type PlannedMealDestroyRequestData = {
   planned_meals: Array<number>;
 };
@@ -103,6 +107,17 @@ export type PlannedMealGeneratePlanRequestData = {
 };
 export type PlannedMealIndexRequestData = {
   week?: string;
+};
+export type PlannedMealInstancePermissionsData = {
+  update_serving_size: boolean;
+};
+export type PlannedMealPermissionsData = {
+  create_workspace: boolean;
+  create_planned_meal: boolean;
+  update_planned_meal: boolean;
+  delete_planned_meal: boolean;
+  copy_planned_meal: boolean;
+  generate_meal_plan: boolean;
 };
 export type PlannedMealRecipeResourceData = {
   id: string;
@@ -122,12 +137,12 @@ export type PlannedMealResourceData = {
   meal_time_name?: string;
   serving_size: number;
   recipe: RecipeResourceData | null;
+  can: PlannedMealInstancePermissionsData;
 };
 export type PlannedMealStoreRequestData = {
   planned_meals: Array<PlannedMealRequestData>;
 };
 export type PlannedMealUpdateRequestData = {
-  recipe_id: string;
   meal_time_id: number;
   planned_date: string;
   serving_size?: number;
@@ -226,6 +241,10 @@ export type RecipeUpdateRequestData = {
 };
 export type ShoppingListIndexRequestData = {
   week?: string;
+};
+export type ShoppingListPermissionsData = {
+  create_workspace: boolean;
+  update_shopping_list: boolean;
 };
 export type ShoppingListPlannedMealIngredientRequestData = {
   shopping_list_id: number;
@@ -330,16 +349,9 @@ export type WorkspaceInvitationDeclineRequestData = {
 export type WorkspaceInvitationDeleteRequestData = {
   invitation: number;
 };
-export type WorkspaceInvitationResourceData = {
-  id: number;
-  workspace_id: number;
-  workspace_name: string | null;
-  workspace_users_count: number | null;
-  email: string;
-  role: string;
-  token: string;
-  expires_at: string;
-  invited_by: { name: string };
+export type WorkspaceInvitationPermissionsData = {
+  accept: boolean;
+  decline: boolean;
 };
 export type WorkspaceInvitationStoreRequestData = {
   workspace_id: number;
@@ -349,16 +361,42 @@ export type WorkspaceInvitationStoreRequestData = {
 export type WorkspaceMemberDeleteRequestData = {
   user_id: number;
 };
+export type WorkspaceMemberPermissionsData = {
+  manage: boolean;
+};
 export type WorkspaceMemberResourceData = {
   id: number;
   name: string;
   email: string;
   role: string | null;
   joined_at: string;
+  can: WorkspaceMemberPermissionsData;
 };
 export type WorkspaceMemberRoleUpdateRequestData = {
   user_id: number;
   role: 'editor' | 'viewer';
+};
+export type WorkspacePagePermissionsData = {
+  create_workspace: boolean;
+};
+export type WorkspacePermissionsData = {
+  update: boolean;
+  delete: boolean;
+  invite: boolean;
+  manage_members: boolean;
+  leave: boolean;
+};
+export type WorkspaceReceivedInvitationResourceData = {
+  id: number;
+  workspace_id: number;
+  workspace_name: string | null;
+  workspace_users_count: number | null;
+  email: string;
+  role: string;
+  token: string;
+  expires_at: string;
+  invited_by: { name: string };
+  can: WorkspaceInvitationPermissionsData;
 };
 export type WorkspaceResourceData = {
   id: number;
@@ -370,7 +408,22 @@ export type WorkspaceResourceData = {
   created_at: string;
   updated_at: string;
   members: Array<WorkspaceMemberResourceData>;
-  pending_invitations: Array<WorkspaceInvitationResourceData>;
+  pending_invitations: Array<WorkspaceSentInvitationResourceData>;
+  can: WorkspacePermissionsData;
+};
+export type WorkspaceSentInvitationPermissionsData = {
+  delete: boolean;
+};
+export type WorkspaceSentInvitationResourceData = {
+  id: number;
+  workspace_id: number;
+  workspace_name: string | null;
+  workspace_users_count: number | null;
+  email: string;
+  role: string;
+  expires_at: string;
+  invited_by: { name: string };
+  can: WorkspaceSentInvitationPermissionsData;
 };
 export type WorkspaceStoreRequestData = {
   name: string;

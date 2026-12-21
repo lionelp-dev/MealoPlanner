@@ -14,9 +14,12 @@ beforeEach(function () {
 describe('WorkspaceStoreAction', function () {
     test('belongs to user', function () {
         /** @var \Tests\TestCase $this */
-        expect($this->user->defaultWorkspace())->toBeInstanceOf(Workspace::class)
-            ->and($this->user->defaultWorkspace()->owner_id)->toBe($this->user->id)
-            ->and($this->user->defaultWorkspace()->owner?->id)->toBe($this->user->id);
+        expect($this->user->defaultWorkspace())
+            ->toBeInstanceOf(Workspace::class)
+            ->and($this->user->defaultWorkspace()->owner_id)
+            ->toBe($this->user->id)
+            ->and($this->user->defaultWorkspace()->owner?->id)
+            ->toBe($this->user->id);
     });
 
     test('can create workspace', function () {

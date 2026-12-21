@@ -3,24 +3,18 @@
 namespace Tests\Integration\Actions\Recipes;
 
 use App\Actions\Recipes\RecipeSyncMealTimesAction;
+use App\Data\Requests\Recipe\Entities\MealTimeRequestData;
+use App\Models\MealTime;
 
-use function Pest\Laravel\assertDatabaseHas;
-
-beforeEach(function () {
+test('replaces the previous meal time with a different one', function () {
     /** @var \Tests\TestCase $this */
     $this->setUpRecipeContext();
-});
+    $original = $this->mealTime;
+    $replacement = MealTime::query()->whereKeyNot($original->id)->firstOrFail();
+    $this->recipe->mealTimes()->sync([$original->id]);
 
-describe('RecipeMealTimesSyncAction', function () {
-    test('can sync meal times', function () {
-        /** @var \Tests\TestCase $this */
-        app(RecipeSyncMealTimesAction::class)($this->recipe, $this->recipeStoreRequestData->meal_times);
+    $mealTimes = [MealTimeRequestData::from($replacement)];
+    app(RecipeSyncMealTimesAction::class)($this->recipe, $mealTimes);
 
-        foreach ($this->recipeStoreRequestData->meal_times as $mealTime) {
-            assertDatabaseHas('recipe_meal_time', [
-                'recipe_id' => $this->recipe->id,
-                'meal_time_id' => $mealTime->id,
-            ]);
-        }
-    });
+    expect($this->recipe->mealTimes()->pluck('meal_times.id')->all())->toBe([$replacement->id]);
 });

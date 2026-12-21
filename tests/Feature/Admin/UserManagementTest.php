@@ -35,12 +35,10 @@ it('lists users for admins', function () {
     /** @var \Tests\TestCase $this */
     User::factory()->count(3)->create();
 
-    actingAs($this->admin)->get(route('admin.users.index'))
+    actingAs($this->admin)
+        ->get(route('admin.users.index'))
         ->assertSuccessful()
-        ->assertInertia(fn ($page) => $page
-            ->component('admin/users')
-            ->has('users.data')
-            ->has('filters'));
+        ->assertInertia(fn ($page) => $page->component('admin/users')->has('users.data')->has('filters'));
 });
 
 it('filters users by search term', function () {
@@ -48,9 +46,9 @@ it('filters users by search term', function () {
     User::factory()->create(['email' => 'needle@example.com']);
     User::factory()->create(['email' => 'other@example.com']);
 
-    actingAs($this->admin)->get(route('admin.users.index', ['search' => 'needle']))
-        ->assertInertia(fn ($page) => $page
-            ->has('users.data', 1));
+    actingAs($this->admin)
+        ->get(route('admin.users.index', ['search' => 'needle']))
+        ->assertInertia(fn ($page) => $page->has('users.data', 1));
 });
 
 it('deletes a user and their recipes', function () {
@@ -58,8 +56,7 @@ it('deletes a user and their recipes', function () {
     $victim = createUserWithWorkspace();
     $recipe = createRecipeFor($victim);
 
-    actingAs($this->admin)->delete(route('admin.users.destroy', $victim))
-        ->assertSessionHas('success');
+    actingAs($this->admin)->delete(route('admin.users.destroy', $victim))->assertSessionHas('success');
 
     assertDatabaseMissing('users', ['id' => $victim->id]);
     assertDatabaseMissing('recipes', ['id' => $recipe->id]);
@@ -67,8 +64,7 @@ it('deletes a user and their recipes', function () {
 
 it('prevents deleting your own account', function () {
     /** @var \Tests\TestCase $this */
-    actingAs($this->admin)->delete(route('admin.users.destroy', $this->admin))
-        ->assertForbidden();
+    actingAs($this->admin)->delete(route('admin.users.destroy', $this->admin))->assertForbidden();
 
     assertDatabaseHas('users', ['id' => $this->admin->id]);
 });
@@ -79,8 +75,7 @@ it('prevents deleting another admin', function () {
     setPermissionsTeamId(null);
     $otherAdmin->assignRole('admin');
 
-    actingAs($this->admin)->delete(route('admin.users.destroy', $otherAdmin))
-        ->assertForbidden();
+    actingAs($this->admin)->delete(route('admin.users.destroy', $otherAdmin))->assertForbidden();
 
     assertDatabaseHas('users', ['id' => $otherAdmin->id]);
 });
@@ -92,8 +87,7 @@ it('extends a demo account expiration', function () {
     $demoUser = app(DemoAccountCreateAction::class)->execute();
     $demoUser->demoAccount()->update(['expires_at' => now()->addDay()]);
 
-    actingAs($this->admin)->post(route('admin.users.demo.extend', $demoUser))
-        ->assertSessionHas('success');
+    actingAs($this->admin)->post(route('admin.users.demo.extend', $demoUser))->assertSessionHas('success');
 
     expect($demoUser->demoAccount->fresh()->expires_at->isAfter(now()->addDays(20)))->toBeTrue();
 });
@@ -103,8 +97,7 @@ it('revokes a demo account expiration', function () {
     Bus::fake();
     $demoUser = app(DemoAccountCreateAction::class)->execute();
 
-    actingAs($this->admin)->post(route('admin.users.demo.revoke', $demoUser))
-        ->assertSessionHas('success');
+    actingAs($this->admin)->post(route('admin.users.demo.revoke', $demoUser))->assertSessionHas('success');
 
     expect($demoUser->demoAccount->fresh()->isExpired())->toBeTrue();
 });
@@ -113,6 +106,5 @@ it('returns 404 when managing demo expiration on a non-demo user', function () {
     /** @var \Tests\TestCase $this */
     $user = User::factory()->create();
 
-    actingAs($this->admin)->post(route('admin.users.demo.extend', $user))
-        ->assertNotFound();
+    actingAs($this->admin)->post(route('admin.users.demo.extend', $user))->assertNotFound();
 });

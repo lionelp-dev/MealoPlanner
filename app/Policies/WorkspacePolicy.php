@@ -21,9 +21,7 @@ class WorkspacePolicy
 
     public function view(User $user, Workspace $workspace): Response
     {
-        setPermissionsTeamId($workspace->id);
-
-        return $workspace->hasUser($user) && $user->hasPermissionTo('workspace.view')
+        return $workspace->permits($user, 'workspace.view')
             ? Response::allow()
             : Response::deny(WorkspaceViewAuthorizationException::message());
     }
@@ -39,9 +37,7 @@ class WorkspacePolicy
             return Response::deny(WorkspaceUpdateAuthorizationException::message());
         }
 
-        setPermissionsTeamId($workspace->id);
-
-        return $workspace->hasUser($user) && $user->hasPermissionTo('workspace.edit')
+        return $workspace->owner_id === $user->id && $workspace->permits($user, 'workspace.edit')
             ? Response::allow()
             : Response::deny(WorkspaceUpdateAuthorizationException::message());
     }
@@ -52,40 +48,48 @@ class WorkspacePolicy
             return Response::deny(WorkspaceDeleteAuthorizationException::message());
         }
 
-        setPermissionsTeamId($workspace->id);
-
-        return $workspace->hasUser($user) && $user->hasPermissionTo('workspace.manage')
+        return $workspace->owner_id === $user->id && $workspace->permits($user, 'workspace.manage')
             ? Response::allow()
             : Response::deny(WorkspaceDeleteAuthorizationException::message());
     }
 
     public function invite(User $user, Workspace $workspace): Response
     {
-        if ($workspace->is_default) {
+        if ($workspace->is_default || $workspace->is_personal) {
             return Response::deny(WorkspaceInviteAuthorizationException::message());
         }
 
-        setPermissionsTeamId($workspace->id);
-
-        return $workspace->hasUser($user) && $user->hasPermissionTo('workspace.manage')
+        return $workspace->owner_id === $user->id && $workspace->permits($user, 'workspace.manage')
             ? Response::allow()
             : Response::deny(WorkspaceInviteAuthorizationException::message());
     }
 
-    public function manageMember(User $user, Workspace $workspace): Response
+    public function leave(User $user, Workspace $workspace): bool
     {
-        setPermissionsTeamId($workspace->id);
+        return ! $workspace->is_default &&
+            ! $workspace->is_personal &&
+            $workspace->owner_id !== $user->id &&
+            $workspace->hasUser($user);
+    }
 
-        return $workspace->hasUser($user) && $user->hasPermissionTo('workspace.manage')
-             ? Response::allow()
-             : Response::deny(WorkspaceMemberManageAuthorizationException::message());
+    public function manageMember(User $user, Workspace $workspace, ?User $targetUser = null): Response
+    {
+        if (
+            $workspace->is_default ||
+            $workspace->is_personal ||
+            ($targetUser && ($targetUser->id === $workspace->owner_id || ! $workspace->hasUser($targetUser)))
+        ) {
+            return Response::deny(WorkspaceMemberManageAuthorizationException::message());
+        }
+
+        return $workspace->owner_id === $user->id && $workspace->permits($user, 'workspace.manage')
+            ? Response::allow()
+            : Response::deny(WorkspaceMemberManageAuthorizationException::message());
     }
 
     public function editPlanning(User $user, Workspace $workspace): Response
     {
-        setPermissionsTeamId($workspace->id);
-
-        return $workspace->hasUser($user) && $user->hasPermissionTo('planning.edit')
+        return $workspace->permits($user, 'planning.edit')
             ? Response::allow()
             : Response::deny(WorkspacePlanningEditAuthorizationException::message());
     }

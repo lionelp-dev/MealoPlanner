@@ -11,15 +11,11 @@ class RecipeFiltersRequestData extends Data
 {
     public function __construct(
         /** @var array<int>|null $tags */
-        #[Optional]
-        public ?array $tags = null,
+        #[Optional] public ?array $tags = null,
         /** @var array<int>|null $meal_times */
-        #[Optional]
-        public ?array $meal_times = null,
-        #[Optional]
-        public ?string $preparation_time = null,
-        #[Optional]
-        public ?string $cooking_time = null,
+        #[Optional] public ?array $meal_times = null,
+        #[Optional] public ?string $preparation_time = null,
+        #[Optional] public ?string $cooking_time = null,
     ) {}
 
     /**

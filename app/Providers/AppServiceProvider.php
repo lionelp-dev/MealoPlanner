@@ -29,6 +29,5 @@ class AppServiceProvider extends ServiceProvider
         // resolved via the team-agnostic User::isAdmin() rather than a
         // team-scoped Spatie permission check.
         Gate::define('access-admin-panel', fn (User $user): bool => $user->isAdmin());
-
     }
 }

@@ -13,11 +13,8 @@ class RecipeSearchAction
      * @param  Builder<Recipe>  $query
      * @return Builder<Recipe>
      */
-    public function __invoke(
-        User $user,
-        Builder $query,
-        RecipeSearchRequestData $recipeSearchRequestData
-    ): Builder {
+    public function __invoke(User $user, Builder $query, RecipeSearchRequestData $recipeSearchRequestData): Builder
+    {
         if (! empty($recipeSearchRequestData->search)) {
             $query->whereLike('name', '%'.$recipeSearchRequestData->search.'%');
         }

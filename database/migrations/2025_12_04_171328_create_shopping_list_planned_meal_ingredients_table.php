@@ -21,7 +21,6 @@ return new class extends Migration
             $table->timestamps();
             $table->unique(['shopping_list_id', 'planned_meal_id', 'ingredient_id', 'unit']);
         });
-
     }
 
     /**

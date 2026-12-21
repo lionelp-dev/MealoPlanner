@@ -5,14 +5,14 @@ import { inject } from '@adonisjs/core'
 
 @inject()
 export class RecipeGenerateNamesNode {
-  constructor(private readonly recipeNameGenerator: RecipeNameOpenRouterGenerator) {}
+  constructor(private readonly recipeNameOpenRouterGenerator: RecipeNameOpenRouterGenerator) {}
 
   execute: GraphNode<typeof RecipeNameGenerationState> = async (state) => {
     if (state.input.pendingRequests.length === 0) {
       throw new Error('Aucun nom de recette ne manque dans le batch.')
     }
 
-    const response = await this.recipeNameGenerator.generate({
+    const response = await this.recipeNameOpenRouterGenerator.generate({
       requests: state.input.pendingRequests,
       excludedNames: state.workflow.excludedRecipeNames,
     })

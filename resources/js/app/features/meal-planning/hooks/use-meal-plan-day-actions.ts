@@ -1,20 +1,15 @@
+import { usePlannedMealsContextValue } from '../inertia.adapter';
 import { useMealPlanClipboardStore } from '../stores/meal-plan-clipboard';
 import { useMealPlanActions } from './use-meal-plan-actions';
 import { DayPlannedMeals } from '@/types';
 import { DateTime } from 'luxon';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export const useMealPlanDayActions = (dayPlannedMeals: DayPlannedMeals) => {
   const { i18n } = useTranslation();
 
-  const [date, setDate] = useState<DateTime>(
-    dayPlannedMeals.date.setLocale(i18n.language),
-  );
-
-  useEffect(() => {
-    setDate(dayPlannedMeals.date.setLocale(i18n.language));
-  }, [i18n.language]);
+  const date = dayPlannedMeals.date.setLocale(i18n.language);
 
   const today = DateTime.now();
 
@@ -39,10 +34,17 @@ export const useMealPlanDayActions = (dayPlannedMeals: DayPlannedMeals) => {
   const { copiedDayPlannedMeals, setCopiedDayPlannedMeals } =
     useMealPlanClipboardStore();
 
-  const { planMeals, unplanMeals } = useMealPlanActions();
+  const { active_workspace_id, can } = usePlannedMealsContextValue();
+  const { copyMeals, unplanMeals } = useMealPlanActions();
 
   const handleCopy = () => {
-    setCopiedDayPlannedMeals(dayPlannedMeals);
+    if (!can.copy_planned_meal) return;
+    setCopiedDayPlannedMeals({
+      workspaceId: active_workspace_id,
+      ids: dayPlannedMeals.plannedMealsSlots.flatMap((slot) =>
+        slot.plannedMeals.map((meal) => meal.id),
+      ),
+    });
     closeMenu();
   };
 
@@ -51,18 +53,14 @@ export const useMealPlanDayActions = (dayPlannedMeals: DayPlannedMeals) => {
 
     if (!copiedDayPlannedMeals || !date) return;
 
-    planMeals({
-      meals: copiedDayPlannedMeals.plannedMealsSlots.flatMap((mealSlot) =>
-        mealSlot.plannedMeals.map((meal) => ({
-          meal_time_id: mealSlot.mealTime.id,
-          recipe_id: meal.recipe.id,
-          planned_date: date,
-          serving_size: meal.serving_size,
-        })),
-      ),
-    });
-
-    setCopiedDayPlannedMeals(null);
+    if (
+      !can.copy_planned_meal ||
+      copiedDayPlannedMeals.workspaceId !== active_workspace_id
+    )
+      return;
+    copyMeals(copiedDayPlannedMeals.ids, date, () =>
+      setCopiedDayPlannedMeals(null),
+    );
     closeMenu();
   };
 

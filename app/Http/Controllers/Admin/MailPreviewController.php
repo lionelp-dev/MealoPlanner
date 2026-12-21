@@ -15,15 +15,15 @@ class MailPreviewController extends Controller
     {
         app()->setLocale($locale);
 
-        $invitation = new WorkspaceInvitation([
+        $workspaceInvitation = new WorkspaceInvitation([
             'email' => 'colleague@example.com',
             'token' => 'preview-invitation-token',
             'expires_at' => now()->addDays(7),
         ]);
 
-        $invitation->exists = false;
+        $workspaceInvitation->exists = false;
 
-        return new WorkspaceInvitationMail($invitation);
+        return new WorkspaceInvitationMail($workspaceInvitation);
     }
 
     public function resetPassword(string $locale): \Illuminate\Notifications\Messages\MailMessage
@@ -38,13 +38,19 @@ class MailPreviewController extends Controller
         $user->exists = false;
 
         $token = 'preview-reset-token-'.Str::random(40);
-        $url = url(route('password.reset', [
-            'token' => $token,
-            'email' => 'john@example.com',
-        ], false));
+        $url = url(
+            route(
+                'password.reset',
+                [
+                    'token' => $token,
+                    'email' => 'john@example.com',
+                ],
+                false,
+            ),
+        );
 
-        $notification = new ResetPasswordNotification($url);
+        $resetPasswordNotification = new ResetPasswordNotification($url);
 
-        return $notification->toMail($user);
+        return $resetPasswordNotification->toMail($user);
     }
 }

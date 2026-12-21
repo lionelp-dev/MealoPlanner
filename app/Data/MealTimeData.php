@@ -9,7 +9,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class MealTimeData extends Data
 {
-    public function __construct(
-        public MealTimeEnum $value,
-    ) {}
+    public function __construct(public MealTimeEnum $value) {}
 }

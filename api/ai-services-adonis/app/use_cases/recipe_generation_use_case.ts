@@ -13,16 +13,16 @@ export class RecipeGenerationUseCase {
   constructor(
     private readonly recipeNameGenerationGraph: RecipeNameGenerationGraph,
     private readonly recipeGenerationGraph: RecipeGenerationGraph,
-    private readonly resultBuilder: RecipeGenerationResultBuilder
+    private readonly recipeGenerationResultBuilder: RecipeGenerationResultBuilder
   ) {}
 
-  async execute(input: RecipeGenerationInput): Promise<RecipeGenerationResponse> {
+  async execute(recipeGenerationInput: RecipeGenerationInput): Promise<RecipeGenerationResponse> {
     const startedAt = performance.now()
 
     const { acceptedRecipeNames, modelResponses } =
-      await this.recipeNameGenerationGraph.execute(input)
+      await this.recipeNameGenerationGraph.execute(recipeGenerationInput)
 
-    if (acceptedRecipeNames.length !== input.count) {
+    if (acceptedRecipeNames.length !== recipeGenerationInput.count) {
       throw new Error('Le batch de noms de recettes est incomplet.')
     }
 
@@ -59,7 +59,7 @@ export class RecipeGenerationUseCase {
     const costs = generationCostAggregator.build()
 
     const result = {
-      ...this.resultBuilder.build(recipeGenerationResults, costs),
+      ...this.recipeGenerationResultBuilder.build(recipeGenerationResults, costs),
       durationMs: Math.round(performance.now() - startedAt),
     }
 

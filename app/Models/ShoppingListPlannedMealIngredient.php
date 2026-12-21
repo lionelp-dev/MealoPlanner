@@ -21,13 +21,7 @@ class ShoppingListPlannedMealIngredient extends Model
 
     protected $table = 'shopping_list_planned_meal_ingredients';
 
-    protected $fillable = [
-        'shopping_list_id',
-        'planned_meal_id',
-        'ingredient_id',
-        'unit',
-        'is_checked',
-    ];
+    protected $fillable = ['shopping_list_id', 'planned_meal_id', 'ingredient_id', 'unit', 'is_checked'];
 
     protected $casts = [
         'is_checked' => 'boolean',

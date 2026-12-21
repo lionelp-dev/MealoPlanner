@@ -10,18 +10,21 @@ import {
 @inject()
 export class OpenRouterImageGenerator {
   constructor(
-    private readonly client: OpenRouterImageClient,
+    private readonly openRouterImageClient: OpenRouterImageClient,
     private readonly traceExternalCall: TraceExternalCall
   ) {}
 
   async generateImage(name: string): Promise<OpenRouterImageResponse | null> {
-    if (!this.client.isConfigured) return null
+    if (!this.openRouterImageClient.isConfigured) return null
 
     return this.traceExternalCall.trace({
       service: 'OpenRouter',
       operation: 'recipe image',
       execute: async (setStatus) => {
-        const response = await this.client.generate(recipeImagePrompt(name), setStatus)
+        const response = await this.openRouterImageClient.generate(
+          recipeImagePrompt(name),
+          setStatus
+        )
         return openRouterImageResponseSchema.parse(response)
       },
     })

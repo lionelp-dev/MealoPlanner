@@ -19,21 +19,23 @@ class WorkspaceMemberResourceData extends Data
         public string $email,
         public ?string $role,
         public Carbon $joined_at,
+        public WorkspaceMemberPermissionsData $can,
     ) {}
 
-    public static function fromModel(User $user, Workspace $workspace): self
+    public static function fromModel(User $member, Workspace $workspace, User $user): self
     {
-        $pivot = $user->getRelation('pivot');
-        if (! $pivot instanceof WorkspaceUser) {
+        $pivot = $member->getRelation('pivot');
+        if (! ($pivot instanceof WorkspaceUser)) {
             throw new RuntimeException('Workspace member pivot is not loaded.');
         }
 
         return new self(
-            id: $user->id,
-            name: $user->name,
-            email: $user->email,
-            role: $workspace->getUserRole($user),
+            id: $member->id,
+            name: $member->name,
+            email: $member->email,
+            role: Workspace::loadedRole($member),
             joined_at: $pivot->joined_at,
+            can: WorkspaceMemberPermissionsData::fromModel($member, $workspace, $user),
         );
     }
 }

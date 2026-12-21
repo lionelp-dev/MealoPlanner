@@ -17,10 +17,8 @@ class RecipeAIPromptResourceData extends Data
         public string $name,
         public int $serving_size,
         /** @var Collection<int, MealTimeResourceData> */
-        #[LiteralTypeScriptType('Array<MealTimeResourceData>')]
-        public Collection $meal_times,
+        #[LiteralTypeScriptType('Array<MealTimeResourceData>')] public Collection $meal_times,
         /** @var Collection<int, TagResourceData> */
-        #[LiteralTypeScriptType('Array<TagResourceData>')]
-        public Collection $tags,
+        #[LiteralTypeScriptType('Array<TagResourceData>')] public Collection $tags,
     ) {}
 }

@@ -113,6 +113,14 @@ Les tests d'intégration contrôlent les Actions, les effets en base, les autori
 | `HasPlannedMealContext` | Prépare les scénarios de planning. |
 | `HasShoppingListContext` | Retrouve la liste d'un workspace pour une semaine. |
 
+## Autorisations collaboratives
+
+Le middleware `workspace.context` vérifie l’appartenance avant la résolution des paramètres de route du planning et des courses. Les Actions autorisent les mutations via les Policies dans le contexte de l’espace ciblé. `App\Services\WorkspacePermissionContext::run()` restaure le contexte précédent après chaque opération. Les DTO Laravel Data exposent les droits de page dans `can` et les droits individuels dans `ressource.can`.
+
+Les invitations reçues figurent dans `workspace_data.workspaces_invitations`. Les invitations envoyées figurent dans `workspace.pending_invitations` pour le propriétaire, sans jeton. Le lien du courriel ouvre la page de confirmation après authentification. Seul le POST ajoute le membre et attribue son rôle.
+
+Le collage transmet les identifiants sources à `POST /meal-planning/copy`. Les suppressions individuelles déclenchent `PlannedMealObserver`. Un déplacement entre deux semaines synchronise les deux listes dans la transaction.
+
 ## Frontend
 
 ### Stack technique

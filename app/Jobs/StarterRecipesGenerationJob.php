@@ -26,10 +26,7 @@ class StarterRecipesGenerationJob implements ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(
-        public int $userId,
-        public StarterRecipesRequestData $starterRecipesRequestData,
-    ) {}
+    public function __construct(public int $userId, public StarterRecipesRequestData $starterRecipesRequestData) {}
 
     public function handle(
         StarterRecipesGenerationAction $starterRecipesGenerationAction,
@@ -56,8 +53,8 @@ class StarterRecipesGenerationJob implements ShouldQueue
                     return;
                 }
 
-                foreach ($recipes as $data) {
-                    $recipe = $recipeStoreAction->execute($user, $data);
+                foreach ($recipes as $recipeAIGeneratedStoreRequestData) {
+                    $recipe = $recipeStoreAction->execute($user, $recipeAIGeneratedStoreRequestData);
                     if ($recipe->image_path) {
                         $paths[] = $recipe->image_path;
                     }

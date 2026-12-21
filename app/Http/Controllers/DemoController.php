@@ -28,8 +28,11 @@ class DemoController extends Controller
      * persistent demo_session cookie), reconnect to it transparently instead of
      * creating a new account and consuming another invite use.
      */
-    public function enter(string $token, Request $request, DemoAccountCreateAction $createDemoAccount): RedirectResponse
-    {
+    public function enter(
+        string $token,
+        Request $request,
+        DemoAccountCreateAction $demoAccountCreateAction,
+    ): RedirectResponse {
         abort_unless((bool) config('demo.enabled', true), 404);
 
         $cookie = $request->cookie(self::SESSION_COOKIE);
@@ -39,16 +42,13 @@ class DemoController extends Controller
             return $this->loginAndRedirect($existing);
         }
 
-        $user = DB::transaction(function () use ($token, $createDemoAccount): User {
-            $invite = DemoInvite::query()
-                ->where('token', $token)
-                ->lockForUpdate()
-                ->first();
+        $user = DB::transaction(function () use ($token, $demoAccountCreateAction): User {
+            $demoInvite = DemoInvite::query()->where('token', $token)->lockForUpdate()->first();
 
-            abort_if($invite === null || ! $invite->isUsable(), 404);
+            abort_if($demoInvite === null || ! $demoInvite->isUsable(), 404);
 
-            $user = $createDemoAccount->execute($invite);
-            $invite->incrementUsage();
+            $user = $demoAccountCreateAction->execute($demoInvite);
+            $demoInvite->incrementUsage();
 
             return $user;
         });

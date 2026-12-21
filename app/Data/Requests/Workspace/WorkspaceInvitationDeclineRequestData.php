@@ -9,10 +9,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class WorkspaceInvitationDeclineRequestData extends Data
 {
-    public function __construct(
-        #[FromRouteParameter('token')]
-        public string $token,
-    ) {}
+    public function __construct(#[FromRouteParameter('token')] public string $token) {}
 
     /**
      * @return array<string, mixed>

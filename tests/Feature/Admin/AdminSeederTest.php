@@ -22,9 +22,7 @@ it('creates an admin when admin password is configured', function () {
 
     $this->seed(AdminSeeder::class);
 
-    $admin = User::query()
-        ->where('email', 'admin@mail.com')
-        ->firstOrFail();
+    $admin = User::query()->where('email', 'admin@mail.com')->firstOrFail();
 
     expect($admin->name)->toBe('admin');
     expect(Hash::check('secret-password', $admin->password))->toBeTrue();

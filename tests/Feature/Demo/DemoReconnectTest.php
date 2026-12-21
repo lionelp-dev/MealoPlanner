@@ -11,10 +11,15 @@ function makeDemoUser(array $demoAccountAttributes = []): User
 {
     $user = User::factory()->create();
 
-    $user->demoAccount()->create(array_merge([
-        'token' => (string) Str::uuid(),
-        'expires_at' => now()->addDays(30),
-    ], $demoAccountAttributes));
+    $user->demoAccount()->create(
+        array_merge(
+            [
+                'token' => (string) Str::uuid(),
+                'expires_at' => now()->addDays(30),
+            ],
+            $demoAccountAttributes,
+        ),
+    );
 
     return $user->load('demoAccount');
 }
@@ -50,7 +55,6 @@ describe('Demo reconnect via personal demo token', function () {
 
         get(route('demo.reconnect', ['demoToken' => 'whatever']))->assertNotFound();
 
-        expect($user->fresh())->not->toBeNull()
-            ->and($user->isDemo())->toBeFalse();
+        expect($user->fresh())->not->toBeNull()->and($user->isDemo())->toBeFalse();
     });
 });

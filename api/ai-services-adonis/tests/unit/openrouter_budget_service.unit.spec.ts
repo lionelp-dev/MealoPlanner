@@ -17,11 +17,11 @@ test.group('Budget OpenRouter', (group) => {
   })
 
   test('refuse la génération sans clé API', async ({ assert }) => {
-    const openrouterBudgetService = await app.container.make(OpenRouterBudgetService)
+    const openRouterBudgetService = await app.container.make(OpenRouterBudgetService)
 
     env.set('OPENROUTER_API_KEY', '')
 
-    assert.isFalse(await openrouterBudgetService.hasEnoughBudget())
+    assert.isFalse(await openRouterBudgetService.hasEnoughBudget())
   })
 
   const budgetCases = [
@@ -54,7 +54,7 @@ test.group('Budget OpenRouter', (group) => {
 
   for (const { description, limit, remaining, expected } of budgetCases) {
     test(description, async ({ assert }) => {
-      const openrouterBudgetService = await app.container.make(OpenRouterBudgetService)
+      const openRouterBudgetService = await app.container.make(OpenRouterBudgetService)
 
       let requestUrl: string | undefined
       let requestOptions: RequestInit | undefined
@@ -66,7 +66,7 @@ test.group('Budget OpenRouter', (group) => {
         return Response.json({ data: { limit, limit_remaining: remaining } })
       }
 
-      const result = await openrouterBudgetService.hasEnoughBudget()
+      const result = await openRouterBudgetService.hasEnoughBudget()
 
       assert.exists(requestUrl)
       assert.match(requestUrl ?? '', /\/key$/)
@@ -82,18 +82,18 @@ test.group('Budget OpenRouter', (group) => {
   test('renvoie false en cas d’erreur HTTP, de réponse invalide ou de délai dépassé', async ({
     assert,
   }) => {
-    const openrouterBudgetService = await app.container.make(OpenRouterBudgetService)
+    const openRouterBudgetService = await app.container.make(OpenRouterBudgetService)
 
     const invalidResponses = [new Response('', { status: 500 }), new Response('invalid')]
 
     for (const response of invalidResponses) {
       globalThis.fetch = async () => response
-      assert.isFalse(await openrouterBudgetService.hasEnoughBudget())
+      assert.isFalse(await openRouterBudgetService.hasEnoughBudget())
     }
 
     globalThis.fetch = async () => {
       throw new DOMException('timeout', 'TimeoutError')
     }
-    assert.isFalse(await openrouterBudgetService.hasEnoughBudget())
+    assert.isFalse(await openRouterBudgetService.hasEnoughBudget())
   })
 })

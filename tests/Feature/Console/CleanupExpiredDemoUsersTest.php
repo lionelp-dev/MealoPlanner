@@ -51,8 +51,6 @@ describe('demo:cleanup-expired', function () {
 
     test('does nothing when there are no expired demo users', function () {
         /** @var \Tests\TestCase $this */
-        artisan('demo:cleanup-expired')
-            ->expectsOutputToContain('No expired demo users found.')
-            ->assertSuccessful();
+        artisan('demo:cleanup-expired')->expectsOutputToContain('No expired demo users found.')->assertSuccessful();
     });
 });

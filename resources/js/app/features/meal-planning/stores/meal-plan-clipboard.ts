@@ -1,12 +1,13 @@
-import { DayPlannedMeals } from '@/types';
 import { create } from 'zustand';
 
+type CopiedDay = { workspaceId: number; ids: number[] };
+
 export interface MealPlanClipboardState {
-  copiedDayPlannedMeals: DayPlannedMeals | null;
+  copiedDayPlannedMeals: CopiedDay | null;
 }
 
 export interface MealPlanClipboardActions {
-  setCopiedDayPlannedMeals: (dayPlannedMeals: DayPlannedMeals | null) => void;
+  setCopiedDayPlannedMeals: (dayPlannedMeals: CopiedDay | null) => void;
   clearCopiedDayPlannedMeals: () => void;
 }
 

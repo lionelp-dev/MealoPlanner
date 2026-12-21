@@ -9,41 +9,49 @@ use App\Exceptions\WorkspaceInvitation\WorkspaceInvitationRespondAuthorizationEx
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceInvitation;
+use Illuminate\Support\Facades\DB;
 
 class WorkspaceInvitationAcceptAction
 {
     /**
-     * Accept  a workspace invitation.
+     * Accept a workspace invitation.
      */
     public function execute(
         User $user,
-        WorkspaceInvitationAcceptRequestData $requestData,
+        WorkspaceInvitationAcceptRequestData $workspaceInvitationAcceptRequestData,
     ): bool {
-        $workspaceInvitation = WorkspaceInvitation::where('token', $requestData->token)->first();
+        return DB::transaction(function () use ($user, $workspaceInvitationAcceptRequestData) {
+            $workspaceInvitation = WorkspaceInvitation::where('token', $workspaceInvitationAcceptRequestData->token)
+                ->lockForUpdate()
+                ->first();
 
-        if (! $workspaceInvitation) {
-            throw new WorkspaceInvitationNotFoundException;
-        }
+            if (! $workspaceInvitation) {
+                throw new WorkspaceInvitationNotFoundException;
+            }
 
-        if ($user->email !== $workspaceInvitation->email) {
-            throw new WorkspaceInvitationRespondAuthorizationException;
-        }
+            if (! $user->can('view', $workspaceInvitation)) {
+                throw new WorkspaceInvitationRespondAuthorizationException;
+            }
 
-        if ($workspaceInvitation->isExpired()) {
-            throw new WorkspaceInvitationExpiredException;
-        }
+            if ($workspaceInvitation->isExpired()) {
+                throw new WorkspaceInvitationExpiredException;
+            }
 
-        $workspaceInvitation->workspace?->users()->attach($user->id, [
-            'joined_at' => now(),
-        ]);
+            if (! $user->can('accept', $workspaceInvitation)) {
+                throw new WorkspaceInvitationRespondAuthorizationException;
+            }
+            $workspaceInvitation->workspace?->users()->attach($user->id, [
+                'joined_at' => now(),
+            ]);
 
-        match ($workspaceInvitation->role) {
-            'editor' => $workspaceInvitation->workspace?->giveEditorPermissions($user),
-            'viewer' => $workspaceInvitation->workspace?->giveViewerPermissions($user),
-        };
+            match ($workspaceInvitation->role) {
+                'editor' => $workspaceInvitation->workspace?->giveEditorPermissions($user),
+                'viewer' => $workspaceInvitation->workspace?->giveViewerPermissions($user),
+            };
 
-        $workspaceInvitation->delete();
+            $workspaceInvitation->delete();
 
-        return true;
+            return true;
+        });
     }
 }

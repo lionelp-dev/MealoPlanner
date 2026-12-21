@@ -18,7 +18,7 @@ beforeEach(function () {
 describe('WorkspaceDeleteAction', function () {
     test('can delete workspace successfully', function () {
         /** @var \Tests\TestCase $this */
-        app(WorkspaceDeleteAction::class)->execute($this->sharedWorkspace);
+        app(WorkspaceDeleteAction::class)->execute($this->user, $this->sharedWorkspace);
 
         expect(Workspace::find($this->sharedWorkspace->id))->toBeNull();
     });
@@ -32,7 +32,7 @@ describe('WorkspaceDeleteAction', function () {
 
         $deleteSharedWorkspaceID = $this->sharedWorkspace->id;
 
-        app(WorkspaceDeleteAction::class)->execute($this->sharedWorkspace);
+        app(WorkspaceDeleteAction::class)->execute($this->user, $this->sharedWorkspace);
 
         setPermissionsTeamId($deleteSharedWorkspaceID);
         expect(Workspace::find($deleteSharedWorkspaceID))->toBeNull();
@@ -48,7 +48,7 @@ describe('WorkspaceDeleteAction', function () {
 
         $deleteSharedWorkspaceID = $this->sharedWorkspace->id;
 
-        app(WorkspaceDeleteAction::class)->execute($this->sharedWorkspace);
+        app(WorkspaceDeleteAction::class)->execute($this->user, $this->sharedWorkspace);
 
         assertDatabaseMissing('workspace_users', [
             'workspace_id' => $deleteSharedWorkspaceID,
@@ -58,21 +58,17 @@ describe('WorkspaceDeleteAction', function () {
     test('cascade delete workspace invitations via database constraints', function () {
         /** @var \Tests\TestCase $this */
         $deleteSharedWorkspaceID = $this->sharedWorkspaceInvitation->id;
-        app(WorkspaceDeleteAction::class)->execute($this->sharedWorkspace);
+        app(WorkspaceDeleteAction::class)->execute($this->user, $this->sharedWorkspace);
 
         expect(WorkspaceInvitation::find($deleteSharedWorkspaceID))->toBeNull();
     });
 
     test('cascade delete planned meals via database constraints', function () {
         /** @var \Tests\TestCase $this */
-        $plannedMeal = PlannedMeal::factory()
-            ->for($this->user)
-            ->for($this->sharedWorkspace)
-            ->create();
+        $plannedMeal = PlannedMeal::factory()->for($this->user)->for($this->sharedWorkspace)->create();
 
-        app(WorkspaceDeleteAction::class)->execute($this->sharedWorkspace);
+        app(WorkspaceDeleteAction::class)->execute($this->user, $this->sharedWorkspace);
 
         expect(PlannedMeal::find($plannedMeal->id))->toBeNull();
     });
-
 });

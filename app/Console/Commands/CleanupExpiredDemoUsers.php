@@ -29,10 +29,7 @@ class CleanupExpiredDemoUsers extends Command
     {
         $this->info('🔍 Searching for expired demo users...');
 
-        $expiredAccounts = DemoAccount::query()
-            ->where('expires_at', '<', now())
-            ->with('user')
-            ->get();
+        $expiredAccounts = DemoAccount::query()->where('expires_at', '<', now())->with('user')->get();
 
         if ($expiredAccounts->isEmpty()) {
             $this->info('✅ No expired demo users found.');

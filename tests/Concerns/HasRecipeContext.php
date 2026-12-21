@@ -74,7 +74,10 @@ trait HasRecipeContext
 
         $this->setUpOtherUserContext();
 
-        $this->otherUserRecipe = app(RecipeStoreAction::class)->execute($this->otherUser, $this->otherRecipeStoreRequestData);
+        $this->otherUserRecipe = app(RecipeStoreAction::class)->execute(
+            $this->otherUser,
+            $this->otherRecipeStoreRequestData,
+        );
     }
 
     public function setUpEditorRecipeContext(): void
@@ -107,7 +110,10 @@ trait HasRecipeContext
 
         $this->setUpInviteeUserContext();
 
-        $this->inviteeRecipe = app(RecipeStoreAction::class)->execute($this->inviteeUser, $this->recipeStoreRequestData);
+        $this->inviteeRecipe = app(RecipeStoreAction::class)->execute(
+            $this->inviteeUser,
+            $this->recipeStoreRequestData,
+        );
     }
 
     public function setUpRecipeUpdateRequestDataContext(): void
@@ -141,18 +147,17 @@ trait HasRecipeContext
         $this->setUpRecipeContext();
         $this->setUpRecipeImageContext();
 
-        $this->recipeImagePath = (app(RecipeUploadImageAction::class))($this->recipe, $this->recipeImage);
+        $this->recipeImagePath = app(RecipeUploadImageAction::class)($this->recipe, $this->recipeImage);
     }
 
-    public function makeRecipeUpdateRequestDataFor(
-        User $user,
-    ): RecipeUpdateRequestData {
+    public function makeRecipeUpdateRequestDataFor(User $user): RecipeUpdateRequestData
+    {
         $recipeResourceData = RecipeResourceData::fromModel(
-            $this->recipe->load('ingredients', 'mealTimes', 'tags', 'steps')
+            $this->recipe->load('ingredients', 'mealTimes', 'tags', 'steps'),
         )->include('ingredients');
 
         $otherRecipeResourceData = RecipeResourceData::fromModel(
-            $this->otherRecipe->load('ingredients', 'mealTimes', 'tags', 'steps')
+            $this->otherRecipe->load('ingredients', 'mealTimes', 'tags', 'steps'),
         )->include('ingredients');
 
         return RecipeUpdateRequestData::from([

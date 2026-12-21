@@ -8,12 +8,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Development
 composer run dev                     # Start Laravel server, queue, Pail logs, and Vite concurrently
 
-# PHP tests (SQLite in-memory, RefreshDatabase on every test)
+# PHP tests (SQLite in-memory for Feature and Integration only)
 composer run test                    # All tests (clears config cache first)
 composer run test:feature            # Feature suite only (parallel)
 composer run test:integration        # Integration suite only (parallel)
-composer run test:unit               # Unit suite only (parallel)
-composer run test:types              # PHPStan level 10 (covers app/ + tests/)
+composer run test:unit               # Unit suite only, no SQL
+composer run test:types              # PHPStan level 10 (covers app/)
 php artisan test tests/Feature/PlannedMeal/PlannedMealStoreTest.php
 php artisan test --filter "stores a planned meal"
 
@@ -23,7 +23,9 @@ pnpm lint         # ESLint with auto-fix
 pnpm format       # Prettier
 
 # Code quality
-composer run lint                    # Laravel Pint (PHP auto-formatter)
+composer lint                        # Prettier PHP (120 columns), then Laravel Pint
+composer lint:check                  # Check Pint only without writing files
+pnpm format:php                      # Prettier PHP only, run composer lint before committing
 
 # Code generation — run after changes
 php artisan wayfinder:generate       # Regenerate resources/js/actions/ after route changes
@@ -85,8 +87,8 @@ app/
                    # PlannedMealObserver (syncs shopping lists)
   Policies/        # Bound via #[UsePolicy] attribute on models
   Services/
-    AIMealPlanningService   # Generates weekly meal plans via AI function calling
-    ShoppingListService
+    TraceExternalCall
+    WorkspacePermissionContext      # Manages Spatie permission scopes
 ```
 
 ### Models & domain
@@ -107,6 +109,12 @@ PlannedMeal ──< ShoppingListPlannedMealIngredient
 Workspace ──< WorkspaceInvitation (expires_at, token)
 ```
 
+**Backend naming (Laravel and AdonisJS)**
+
+- Use the complete class name with a lowercase first letter for parameters, injected properties, callbacks and local objects. Keep the original word order. Write `WorkspaceMemberDeleteRequestData $workspaceMemberDeleteRequestData` and `recipeRepository: RecipeRepository`. Avoid `$deleteWorkspaceMemberRequestData`, `$data` and `repository` for these types.
+- Use `User $user` for the authenticated user, including closure captures. Use `$targetUser` for the affected user and `$member` for the member being mapped. Give concurrent workspaces explicit roles such as `$currentWorkspace` and `$destinationWorkspace`.
+- Retain framework names such as `Builder $query`, `Closure $next` and `ctx: HttpContext`. Use meaningful names for dates and collections. Preserve route bindings, public DTO fields, serialized jobs and mail properties. Check named arguments when changing PHP signatures.
+
 **Conventions:**
 
 - `Recipe` uses `HasUuids` (UUID primary key); all other models use auto-increment int IDs.
@@ -118,9 +126,11 @@ A `PlannedMeal` stores **both** `user_id` (who planned it) and `workspace_id` (t
 
 ### Workspaces & permissions
 
-The active workspace is stored in session (`current_workspace_id`). `WorkspaceGetCurrentAction` reads it and falls back to the user's personal default workspace.
+The session stores `current_workspace_id`. `WorkspaceGetCurrentAction` verifies membership and falls back only to the user's default personal workspace. Without that fallback it returns 403. The `workspace.context` middleware runs after authentication and before bindings for planning and shopping. Use `HasCurrentWorkspace` in controllers to access `$this->currentWorkspace()`. Send `X-Workspace-Id` on mutations to reject stale forms after a switch.
 
-**Always call `setPermissionsTeamId($workspace->id)` before any Spatie permission check** — roles are team-scoped. Every new user gets a personal workspace via `Workspace::createPersonalWorkspace()`. The `Workspace::booted()` hook auto-assigns the `owner` role to the creator.
+Use `WorkspacePermissionContext::run($user, $workspaceId, $operation)` for temporary scopes and `global.permissions` for administration. The service clears Spatie's `roles` and `permissions` relations on entry and restores the previous team in `finally`, clearing both relations again. `Workspace::readPermissions()` shares checks during a read-only batch. Never reuse that batch across a mutation. Workspace creation attaches the creator and grants the owner role.
+
+Mutation Actions take the actor and target explicitly and authorize through `Gate::forUser()` or the actor's policy checks before writing. Keep each operation transactional. Controllers pass business messages through `flash.success` or `flash.error`. Handle validation separately and inspect `flash.error` before running success callbacks.
 
 | Permission                        | owner | editor | viewer |
 |-----------------------------------|-------|--------|--------|
@@ -133,6 +143,22 @@ The active workspace is stored in session (`current_workspace_id`). `WorkspaceGe
 | `workspace.planned-meal.destroy`  | ✓     | ✓      |        |
 | `planning.edit`                   | ✓     | ✓      |        |
 
+Viewers read planning and shopping through `workspace.view`. They lack `workspace.planned-meal.view`. Generation and shopping changes use `planning.edit`. Default workspaces are protected. Only shared workspaces support invitations and member management. Owners cannot leave or be removed or demoted.
+
+Direct scheduling and generation use only the actor's recipes. `POST /meal-planning/copy` takes source meal IDs and a destination date. The server verifies all sources and authors, preserves recipes, slots and portions, and attributes copies to the actor. A scheduled recipe and its image are readable while a common workspace still schedules it. Editing the recipe remains exclusive to its author. A meal's recipe is immutable. Changing portions, including by merging, requires ownership of both meal and recipe.
+
+Use `eachById()` and individual model deletes when removing meals during generation, recipe deletion, departure, exclusion or conversion. Remove meals made by the departing member and meals using their recipes in that workspace. `PlannedMealObserver` owns shopping synchronization. Moving across weeks updates both lists. An empty list retains its weekly identity.
+
+`workspace_data.workspaces_invitations` contains invitations received by email. Only recipients receive tokens. `workspace.pending_invitations` contains cancellable invitations without tokens for authorized owners. The authenticated email GET opens confirmation. Only POST accepts. Recipients can decline expired invitations.
+
+Use `#[TypeScript]` Laravel Data permission DTOs with required snake_case booleans. Pass the actor to factories. Put shared decisions in `can.action_resource` and variable decisions in `resource.can.action`, such as `plannedMeal.can.update_serving_size`. Consume the whole `can` object through the feature's Inertia adapter. Keep permissions out of browser storage and Zustand. Roles are for badges and selection. Avoid deriving rights from roles or IDs in React.
+
+Place `can` last in resource constructors, named arguments, Inertia props, frontend types, schemas, destructuring, JSX props and partial reload lists.
+
+Each permission DTO builds its own flags in `fromModel()`. Controllers and resources call these factories. Keep authorization rules in policies and visibility filters where data is selected. Compute shared permissions once per collection and reuse the enclosing `readPermissions()` scope.
+
+Use Pest `describe`, `beforeEach` and English `test` names with folder namespaces, `/** @var \Tests\TestCase $this */` and existing `setUp...Context()` helpers. Build DTOs with `::from()` and `->transform()`. Exercise Actions directly with `app(Action::class)->execute(...)`, assert rollback after refusals and verify full and partial Inertia responses.
+
 ### Spatie Laravel Data (DTOs)
 
 - **Request DTOs** (`app/Data/Requests/`): extend `Data`, validate in `static rules(): array`.
@@ -144,11 +170,11 @@ The active workspace is stored in session (`current_workspace_id`). `WorkspaceGe
 
 `StarterRecipesGenerationAction` sends the starter payload through `StarterRecipesClient` and validates each generated recipe with `RecipeAIGeneratedStoreRequestData`. `RecipesGenerationAction` handles user-requested batches and `RecipePrefillAction` handles form previews.
 
-`AIMealPlanningService` / `PlannedMealGeneratePlanAction` calls `gemini-3-flash-preview` with function calling. It samples up to 25 random recipes, groups them by meal time (breakfast/lunch/dinner/snack), and asks the AI to produce a plan for N days. The action deletes existing planned meals for the period inside a DB transaction before inserting the new ones.
+The generation Action samples personal recipes and replaces only the actor’s meals in the requested workspace and date range.
 
 ### File storage
 
-Recipe images use the `recipe_images` disk (`storage/app/private/recipe_images/`, local driver, served via `RecipeController::image()`). Image URLs include `?v={timestamp}` for cache-busting. Use `Storage::fake('recipe_images')` in tests.
+Recipe images use the `recipe_images` disk (`storage/app/private/recipe_images/`, local driver, served via `RecipeController::image()`). Image URLs include `?v={timestamp}` for cache-busting. Use `Storage::fake('recipe_images')` only in Feature or Integration tests.
 
 ---
 
@@ -205,7 +231,7 @@ Forms use **TanStack Form** via the custom `useAppForm` hook (`app/hooks/form-ho
 
 ### State, routing & i18n
 
-- **State**: Zustand stores. Feature stores in `features/{domain}/stores/`, shared stores in `app/stores/`. The meal-planning page polls with `usePoll(3000, { only: ['plannedMeals'] })`.
+- **State**: Zustand stores. Feature stores in `features/{domain}/stores/`, shared stores in `app/stores/`. Planning polls every three seconds for `plannedMeals`, `plannedMealImages`, `can` and `active_workspace_id`. Workspace details load lazily on full requests or explicit refresh.
 - **Routing**: Import from `resources/js/routes/` (e.g. `import recipesRoute from '@/routes/recipes'`). Never hardcode URLs.
 - **i18n**: `react-i18next` — use `useTranslation()` + `t('key')`. Translations in `app/locales/`.
 - **Pagination**: Backend sends `Inertia::scroll()` responses; frontend uses Inertia's `<InfiniteScroll>` with `PaginatedCollection<T>` props.
@@ -217,13 +243,19 @@ Forms use **TanStack Form** via the custom `useAppForm` hook (`app/hooks/form-ho
 
 ### Test types
 
-All suites extend `Tests\TestCase` (SQLite in-memory, `RefreshDatabase`, seeds `RolesAndPermissionsSeeder` + `MealTimeSeeder` before every test).
+Feature and Integration extend `Tests\TestCase` (SQLite in-memory, `RefreshDatabase`, seeds `RolesAndPermissionsSeeder` + `MealTimeSeeder` before every test).
 
 | Suite | Layer | How to assert |
 |---|---|---|
 | `tests/Feature/` | HTTP | `actingAs($user)->post(route(...), $dto->transform())` → `assertSessionHas('success', ...)` |
 | `tests/Integration/` | Action | `app(XxxAction::class)->execute(...)` → `assertDatabaseHas()` |
-| `tests/Unit/` | Pure logic | No DB |
+| `tests/Unit/` | In-memory models and services | No SQL or test doubles |
+
+### Unit test rules
+
+Use `Tests\UnitTestCase` for Unit. Never use mocks, partial mocks, fakes, stubs, spies, SQL, migrations, seeders, persistence or network calls. Use real objects, in-memory Eloquent collections and real callbacks. Freeze the clock for time boundaries. Avoid helpers that create database records.
+
+Match the folder namespace. Group model and service tests with `describe('ClassName', ...)` and use independent English `test()` names, separate `expect()` assertions and no datasets. Use `beforeEach()` for shared setup and annotate `$this` with `/** @var \Tests\UnitTestCase $this */` when needed. Format PHP with Prettier then Pint.
 
 For workspace-scoped Feature tests, pass `->withSession(['current_workspace_id' => $workspace->id])`.
 

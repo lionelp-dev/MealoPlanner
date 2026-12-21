@@ -10,8 +10,10 @@ use App\Models\Recipe;
 use App\Models\User;
 use App\Models\Workspace;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
 /**
@@ -38,14 +40,15 @@ class PlannedMealGeneratePlanAction
     public function execute(
         User $user,
         Workspace $workspace,
-        PlannedMealGeneratePlanRequestData $requestData,
+        PlannedMealGeneratePlanRequestData $plannedMealGeneratePlanRequestData,
     ): int {
-        $dateRange = $this->parseAndValidateDateRange($requestData);
+        Gate::forUser($user)->authorize('editPlanning', $workspace);
+        $dateRange = $this->parseAndValidateDateRange($plannedMealGeneratePlanRequestData);
         $recipes = $this->sampleUserRecipes(
             $user,
             $workspace,
             $dateRange['start'],
-            $requestData->variant,
+            $plannedMealGeneratePlanRequestData->variant,
         );
 
         if ($recipes === []) {
@@ -55,15 +58,15 @@ class PlannedMealGeneratePlanAction
         $candidatePlans = $this->generateMealTimePlanCandidates(
             $recipes,
             $this->loadMealTimeIds(),
-            $this->resolveMealTimeConfigurations($requestData),
-            $requestData->maxSimilarity,
+            $this->resolveMealTimeConfigurations($plannedMealGeneratePlanRequestData),
+            $plannedMealGeneratePlanRequestData->maxSimilarity,
             $dateRange['numberOfDays'],
         );
         $mealPlans = $this->selectMealPlansWithFewestGlobalIngredients($candidatePlans);
         $entries = $this->mapMealPlansToPlannedMealEntries(
             $dateRange['start'],
             $mealPlans,
-            $requestData->serving_size,
+            $plannedMealGeneratePlanRequestData->serving_size,
         );
 
         return $this->replacePlannedMealsInDateRange($user, $workspace, $dateRange, $entries);
@@ -76,10 +79,11 @@ class PlannedMealGeneratePlanAction
      *
      * @return DateRange
      */
-    private function parseAndValidateDateRange(PlannedMealGeneratePlanRequestData $requestData): array
-    {
-        $startDate = Carbon::parse($requestData->startDate)->startOfDay();
-        $endDate = Carbon::parse($requestData->endDate)->startOfDay();
+    private function parseAndValidateDateRange(
+        PlannedMealGeneratePlanRequestData $plannedMealGeneratePlanRequestData,
+    ): array {
+        $startDate = Carbon::parse($plannedMealGeneratePlanRequestData->startDate)->startOfDay();
+        $endDate = Carbon::parse($plannedMealGeneratePlanRequestData->endDate)->startOfDay();
 
         if ($endDate->lt($startDate)) {
             throw new InvalidArgumentException('The end date must be on or after the start date.');
@@ -97,21 +101,26 @@ class PlannedMealGeneratePlanAction
      *
      * @return list<MealTimeConfiguration>
      */
-    private function resolveMealTimeConfigurations(PlannedMealGeneratePlanRequestData $requestData): array
-    {
-        if ($requestData->meal_times === []) {
+    private function resolveMealTimeConfigurations(
+        PlannedMealGeneratePlanRequestData $plannedMealGeneratePlanRequestData,
+    ): array {
+        if ($plannedMealGeneratePlanRequestData->meal_times === []) {
             return array_map(
                 fn (string $name): array => ['name' => $name, 'distribution' => self::DEFAULT_DISTRIBUTION],
                 MealTimeEnum::values(),
             );
         }
 
-        return array_values(array_filter(array_map(
-            fn ($meal): ?array => $meal->name !== '' && $meal->distribution !== []
-                ? ['name' => $meal->name, 'distribution' => array_values($meal->distribution)]
-                : null,
-            $requestData->meal_times,
-        )));
+        return array_values(
+            array_filter(
+                array_map(
+                    fn ($meal): ?array => $meal->name !== '' && $meal->distribution !== []
+                        ? ['name' => $meal->name, 'distribution' => array_values($meal->distribution)]
+                        : null,
+                    $plannedMealGeneratePlanRequestData->meal_times,
+                ),
+            ),
+        );
     }
 
     // Recipe preparation
@@ -121,12 +130,8 @@ class PlannedMealGeneratePlanAction
      *
      * @return list<FormattedRecipe>
      */
-    private function sampleUserRecipes(
-        User $user,
-        Workspace $workspace,
-        Carbon $startDate,
-        ?int $variant,
-    ): array {
+    private function sampleUserRecipes(User $user, Workspace $workspace, Carbon $startDate, ?int $variant): array
+    {
         // Random variant by default -> a different plan on every call; an explicit
         // variant makes the result fully reproducible.
         $variant ??= random_int(0, 2147483647);
@@ -149,17 +154,17 @@ class PlannedMealGeneratePlanAction
                 ->with(['ingredients', 'steps', 'tags', 'mealTimes'])
                 ->orderByRaw($randomOrder, [$seedHash])
                 ->limit(self::RECIPE_BATCH_SIZE)
-                ->get()
+                ->get(),
         );
     }
 
     /**
      * Convertit les modèles de recettes en données minimales utilisables par l'algorithme.
      *
-     * @param  \Illuminate\Support\Collection<int, Recipe>  $recipes
+     * @param  Collection<int, Recipe>  $recipes
      * @return list<FormattedRecipe>
      */
-    private function mapRecipesToPlanningData(\Illuminate\Support\Collection $recipes): array
+    private function mapRecipesToPlanningData(Collection $recipes): array
     {
         $formatted = [];
         foreach ($recipes as $recipe) {
@@ -221,10 +226,9 @@ class PlannedMealGeneratePlanAction
      */
     private function filterRecipesForMealTime(array $recipes, int $mealTimeId): array
     {
-        return array_values(array_filter(
-            $recipes,
-            fn (array $recipe): bool => in_array($mealTimeId, $recipe['mealTimeIds'], true),
-        ));
+        return array_values(
+            array_filter($recipes, fn (array $recipe): bool => in_array($mealTimeId, $recipe['mealTimeIds'], true)),
+        );
     }
 
     // Candidate plan generation
@@ -406,14 +410,7 @@ class PlannedMealGeneratePlanAction
         $bestPlans = [];
         $bestScore = PHP_INT_MAX;
 
-        $this->evaluateMealPlanCombinations(
-            $candidatePlans,
-            $mealTimeIds,
-            0,
-            [],
-            $bestPlans,
-            $bestScore,
-        );
+        $this->evaluateMealPlanCombinations($candidatePlans, $mealTimeIds, 0, [], $bestPlans, $bestScore);
 
         return $bestPlans;
     }
@@ -499,7 +496,13 @@ class PlannedMealGeneratePlanAction
             }
         }
 
-        usort($entries, fn (array $a, array $b): int => [$a['planned_date'], $a['meal_time_id']] <=> [$b['planned_date'], $b['meal_time_id']]);
+        usort(
+            $entries,
+            fn (array $a, array $b): int => [$a['planned_date'], $a['meal_time_id']] <=> [
+                $b['planned_date'],
+                $b['meal_time_id'],
+            ],
+        );
 
         return $entries;
     }
@@ -522,7 +525,7 @@ class PlannedMealGeneratePlanAction
                 ->where('workspace_id', $workspace->id)
                 ->whereDate('planned_date', '>=', $dateRange['start']->toDateString())
                 ->whereDate('planned_date', '<=', $dateRange['end']->toDateString())
-                ->delete();
+                ->eachById(fn (PlannedMeal $plannedMeal) => $plannedMeal->delete());
 
             foreach ($entries as $entry) {
                 PlannedMeal::query()->create([

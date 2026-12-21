@@ -12,10 +12,7 @@ class Tag extends Model
     /** @use HasFactory<\Database\Factories\TagFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'user_id',
-        'name',
-    ];
+    protected $fillable = ['user_id', 'name'];
 
     /**
      * @return BelongsTo<User, $this>
@@ -30,7 +27,6 @@ class Tag extends Model
      */
     public function recipes(): BelongsToMany
     {
-        return $this->belongsToMany(Recipe::class, 'recipe_tag')
-            ->using(RecipeTag::class);
+        return $this->belongsToMany(Recipe::class, 'recipe_tag')->using(RecipeTag::class);
     }
 }

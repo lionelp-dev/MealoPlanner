@@ -39,21 +39,22 @@ it('lists demo links for admins', function () {
         'is_active' => true,
     ]);
 
-    actingAs($this->admin)->get(route('admin.demo-invites.index'))
+    actingAs($this->admin)
+        ->get(route('admin.demo-invites.index'))
         ->assertSuccessful()
-        ->assertInertia(fn ($page) => $page
-            ->component('admin/demo-invites')
-            ->has('demoInvites', 1));
+        ->assertInertia(fn ($page) => $page->component('admin/demo-invites')->has('demoInvites', 1));
 });
 
 it('creates a demo link with a generated token', function () {
     /** @var \Tests\TestCase $this */
-    actingAs($this->admin)->post(route('admin.demo-invites.store'), [
-        'label' => 'New link',
-        'max_uses' => 25,
-        'expires_at' => null,
-        'is_active' => true,
-    ])->assertSessionHas('success');
+    actingAs($this->admin)
+        ->post(route('admin.demo-invites.store'), [
+            'label' => 'New link',
+            'max_uses' => 25,
+            'expires_at' => null,
+            'is_active' => true,
+        ])
+        ->assertSessionHas('success');
 
     assertDatabaseHas('demo_invites', [
         'label' => 'New link',
@@ -66,32 +67,36 @@ it('creates a demo link with a generated token', function () {
 
 it('validates that max_uses is at least 1', function () {
     /** @var \Tests\TestCase $this */
-    actingAs($this->admin)->post(route('admin.demo-invites.store'), [
-        'label' => 'Bad',
-        'max_uses' => 0,
-        'expires_at' => null,
-        'is_active' => true,
-    ])->assertSessionHasErrors('max_uses');
+    actingAs($this->admin)
+        ->post(route('admin.demo-invites.store'), [
+            'label' => 'Bad',
+            'max_uses' => 0,
+            'expires_at' => null,
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('max_uses');
 });
 
 it('updates a demo link', function () {
     /** @var \Tests\TestCase $this */
-    $invite = DemoInvite::create([
+    $demoInvite = DemoInvite::create([
         'token' => 'tok',
         'label' => 'Old',
         'max_uses' => 5,
         'is_active' => true,
     ]);
 
-    actingAs($this->admin)->put(route('admin.demo-invites.update', $invite), [
-        'label' => 'Updated',
-        'max_uses' => 99,
-        'expires_at' => null,
-        'is_active' => false,
-    ])->assertSessionHas('success');
+    actingAs($this->admin)
+        ->put(route('admin.demo-invites.update', $demoInvite), [
+            'label' => 'Updated',
+            'max_uses' => 99,
+            'expires_at' => null,
+            'is_active' => false,
+        ])
+        ->assertSessionHas('success');
 
     assertDatabaseHas('demo_invites', [
-        'id' => $invite->id,
+        'id' => $demoInvite->id,
         'label' => 'Updated',
         'max_uses' => 99,
         'is_active' => false,
@@ -100,32 +105,30 @@ it('updates a demo link', function () {
 
 it('toggles the active state of a demo link', function () {
     /** @var \Tests\TestCase $this */
-    $invite = DemoInvite::create([
+    $demoInvite = DemoInvite::create([
         'token' => 'tok',
         'max_uses' => 5,
         'is_active' => true,
     ]);
 
-    actingAs($this->admin)->post(route('admin.demo-invites.toggle', $invite))
-        ->assertSessionHas('success');
+    actingAs($this->admin)->post(route('admin.demo-invites.toggle', $demoInvite))->assertSessionHas('success');
 
-    expect($invite->fresh()->is_active)->toBeFalse();
+    expect($demoInvite->fresh()->is_active)->toBeFalse();
 });
 
 it('deletes a demo link but keeps its demo accounts', function () {
     /** @var \Tests\TestCase $this */
-    $invite = DemoInvite::create([
+    $demoInvite = DemoInvite::create([
         'token' => 'tok',
         'max_uses' => 5,
         'is_active' => true,
     ]);
     Bus::fake();
-    $demoUser = app(DemoAccountCreateAction::class)->execute($invite);
+    $demoUser = app(DemoAccountCreateAction::class)->execute($demoInvite);
 
-    actingAs($this->admin)->delete(route('admin.demo-invites.destroy', $invite))
-        ->assertSessionHas('success');
+    actingAs($this->admin)->delete(route('admin.demo-invites.destroy', $demoInvite))->assertSessionHas('success');
 
-    assertDatabaseMissing('demo_invites', ['id' => $invite->id]);
+    assertDatabaseMissing('demo_invites', ['id' => $demoInvite->id]);
     assertDatabaseHas('demo_accounts', [
         'user_id' => $demoUser->id,
         'demo_invite_id' => null,

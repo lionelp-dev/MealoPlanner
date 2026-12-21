@@ -3,14 +3,22 @@
 namespace Tests\Concerns;
 
 use App\Data\Requests\PlannedMeal\Entities\PlannedMealRequestData;
+use App\Data\Requests\PlannedMeal\PlannedMealCopyRequestData;
 use App\Data\Requests\PlannedMeal\PlannedMealStoreRequestData;
 use App\Data\Requests\PlannedMeal\PlannedMealUpdateRequestData;
 use App\Models\MealTime;
+use App\Models\PlannedMeal;
 use Symfony\Component\Uid\UuidV7 as SymfonyUuidV7;
 
 trait HasPlannedMealContext
 {
     public MealTime $mealTime;
+
+    public PlannedMeal $ownerMeal;
+
+    public PlannedMeal $editorMeal;
+
+    public PlannedMealCopyRequestData $copyRequest;
 
     public PlannedMealRequestData $userPlannedMealRequestData;
 
@@ -91,7 +99,7 @@ trait HasPlannedMealContext
 
         $this->userInvalidPlannedMealRequestData = PlannedMealRequestData::from([
             'meal_time_id' => 999999999,
-            'recipe_id' => new SymfonyUuidV7()->v7(),
+            'recipe_id' => (new SymfonyUuidV7)->v7(),
             'planned_date' => '',
             'serving_size' => 1,
         ]);
@@ -154,9 +162,7 @@ trait HasPlannedMealContext
         $this->setUpUserPlannedMealRequestDataContext();
 
         $this->userPlannedMealStoreRequestData = PlannedMealStoreRequestData::from([
-            'planned_meals' => [
-                PlannedMealRequestData::from($this->userPlannedMealRequestData)->toArray(),
-            ],
+            'planned_meals' => [PlannedMealRequestData::from($this->userPlannedMealRequestData)->toArray()],
         ]);
     }
 
@@ -202,9 +208,7 @@ trait HasPlannedMealContext
         $this->setUpUserInvalidPlannedMealRequestDataContext();
 
         $this->userInvalidPlannedMealStoreRequestData = PlannedMealStoreRequestData::from([
-            'planned_meals' => [
-                PlannedMealRequestData::from($this->userInvalidPlannedMealRequestData)->toArray(),
-            ],
+            'planned_meals' => [PlannedMealRequestData::from($this->userInvalidPlannedMealRequestData)->toArray()],
         ]);
     }
 
@@ -217,9 +221,7 @@ trait HasPlannedMealContext
         $this->setUpEditorPlannedMealRequestDataContext();
 
         $this->editorPlannedMealStoreRequestData = PlannedMealStoreRequestData::from([
-            'planned_meals' => [
-                PlannedMealRequestData::from($this->editorPlannedMealRequestData)->toArray(),
-            ],
+            'planned_meals' => [PlannedMealRequestData::from($this->editorPlannedMealRequestData)->toArray()],
         ]);
     }
 
@@ -232,9 +234,7 @@ trait HasPlannedMealContext
         $this->setUpViewerPlannedMealRequestDataContext();
 
         $this->viewerPlannedMealStoreRequestData = PlannedMealStoreRequestData::from([
-            'planned_meals' => [
-                PlannedMealRequestData::from($this->viewerPlannedMealRequestData)->toArray(),
-            ],
+            'planned_meals' => [PlannedMealRequestData::from($this->viewerPlannedMealRequestData)->toArray()],
         ]);
     }
 
@@ -247,9 +247,7 @@ trait HasPlannedMealContext
         $this->setUpOtherUserPlannedMealRequestDataContext();
 
         $this->otherUserPlannedMealStoreRequestData = PlannedMealStoreRequestData::from([
-            'planned_meals' => [
-                PlannedMealRequestData::from($this->otherUserPlannedMealRequestData)->toArray(),
-            ],
+            'planned_meals' => [PlannedMealRequestData::from($this->otherUserPlannedMealRequestData)->toArray()],
         ]);
     }
 

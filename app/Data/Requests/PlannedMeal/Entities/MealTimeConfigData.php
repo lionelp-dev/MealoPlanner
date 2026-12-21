@@ -11,10 +11,7 @@ class MealTimeConfigData extends Data
     /**
      * @param  int[]  $distribution
      */
-    public function __construct(
-        public string $name,
-        public array $distribution,
-    ) {}
+    public function __construct(public string $name, public array $distribution) {}
 
     /**
      * @return array<string, array<string>>

@@ -5,10 +5,10 @@ import { inject } from '@adonisjs/core'
 
 @inject()
 export class RecipeGenerateNode {
-  constructor(private readonly recipeGenerator: RecipeOpenRouterGenerator) {}
+  constructor(private readonly recipeOpenRouterGenerator: RecipeOpenRouterGenerator) {}
 
   execute: GraphNode<typeof RecipeGenerationState> = async (state) => {
-    const recipe = await this.recipeGenerator.generate(state.input)
+    const recipe = await this.recipeOpenRouterGenerator.generate(state.input)
 
     return { output: { ...state.output, recipe } }
   }

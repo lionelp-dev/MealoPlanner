@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Data\Requests\PlannedMeal\PlannedMealUpdateRequestData;
 use App\Exceptions\PlannedMeal\PlannedMealDeleteAuthorizationException;
 use App\Exceptions\PlannedMeal\PlannedMealStoreAuthorizationException;
 use App\Exceptions\PlannedMeal\PlannedMealUpdateAuthorizationException;
@@ -13,91 +14,76 @@ use Illuminate\Auth\Access\Response;
 
 class PlannedMealPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, PlannedMeal $plannedMeal): bool
     {
-        return $user->id === $plannedMeal->user_id;
+        return $plannedMeal->workspace && $user->can('view', $plannedMeal->workspace);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
+    public function create(User $user, Workspace $workspace): bool
+    {
+        return $workspace->permits($user, 'workspace.planned-meal.store');
+    }
+
     public function store(User $user, Workspace $workspace, Recipe $recipe): Response
     {
-        setPermissionsTeamId($workspace->id);
-
-        $recipe_user = $recipe->user()->first();
-
-        if (
-            $recipe_user
-            && $workspace->hasUser($recipe_user)
-            && $workspace->hasUser($user)
-            && $user->hasPermissionTo('workspace.planned-meal.store')
-        ) {
-            return Response::allow();
-        }
-
-        return Response::deny(PlannedMealStoreAuthorizationException::message());
+        return $recipe->user_id === $user->id && $this->create($user, $workspace)
+            ? Response::allow()
+            : Response::deny(PlannedMealStoreAuthorizationException::message());
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, PlannedMeal $plannedMeal): Response
+    public function copy(User $user, Workspace $workspace): Response
     {
-        if (
-            ! $plannedMeal->workspace
-            || ! $plannedMeal->workspace->hasUser($user)) {
-            return Response::deny(PlannedMealUpdateAuthorizationException::message());
-        }
+        return $this->create($user, $workspace)
+            ? Response::allow()
+            : Response::deny(PlannedMealStoreAuthorizationException::message());
+    }
 
-        setPermissionsTeamId($plannedMeal->workspace->id);
+    public function move(User $user, Workspace $workspace): bool
+    {
+        return $workspace->permits($user, 'workspace.planned-meal.update');
+    }
 
-        return $user->hasPermissionTo('workspace.planned-meal.update')
+    public function ownsPortions(User $user, PlannedMeal $plannedMeal): bool
+    {
+        return $plannedMeal->user_id === $user->id && $plannedMeal->recipe?->user_id === $user->id;
+    }
+
+    public function updateServingSize(User $user, PlannedMeal $plannedMeal): Response
+    {
+        return $this->ownsPortions($user, $plannedMeal) &&
+            $plannedMeal->workspace &&
+            $this->move($user, $plannedMeal->workspace)
             ? Response::allow()
             : Response::deny(PlannedMealUpdateAuthorizationException::message());
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Workspace $workspace): Response
-    {
-        setPermissionsTeamId($workspace->id);
+    public function update(
+        User $user,
+        PlannedMeal $plannedMeal,
+        Workspace $workspace,
+        PlannedMealUpdateRequestData $plannedMealUpdateRequestData,
+    ): Response {
+        $changesPortions =
+            $plannedMealUpdateRequestData->serving_size !== null &&
+            $plannedMealUpdateRequestData->serving_size !== $plannedMeal->serving_size;
 
         if (
-            $workspace->hasUser($user)
-            && $user->hasPermissionTo('workspace.planned-meal.destroy')
+            $plannedMeal->workspace_id !== $workspace->id ||
+            ! $this->move($user, $workspace) ||
+            ($plannedMealUpdateRequestData->recipe_id !== null &&
+                $plannedMealUpdateRequestData->recipe_id !== $plannedMeal->recipe_id) ||
+            ($changesPortions && ! $this->ownsPortions($user, $plannedMeal))
         ) {
-            return Response::allow();
+            return Response::deny(PlannedMealUpdateAuthorizationException::message());
         }
 
-        return Response::deny(PlannedMealDeleteAuthorizationException::message());
+        return Response::allow();
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, PlannedMeal $plannedMeal): bool
+    public function delete(User $user, Workspace $workspace): Response
     {
-        return $user->id === $plannedMeal->user_id;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, PlannedMeal $plannedMeal): bool
-    {
-        return $user->id === $plannedMeal->user_id;
+        return $workspace->permits($user, 'workspace.planned-meal.destroy')
+            ? Response::allow()
+            : Response::deny(PlannedMealDeleteAuthorizationException::message());
     }
 }

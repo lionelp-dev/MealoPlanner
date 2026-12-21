@@ -1,4 +1,5 @@
 import { useMealPlanDayActions } from '../hooks/use-meal-plan-day-actions';
+import { usePlannedMealsContextValue } from '../inertia.adapter';
 import { Typography } from '@/app/components/Typography';
 import {
   DropdownMenu,
@@ -6,7 +7,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/app/components/ui/dropdown-menu';
-import { useWorkspacePermissions } from '@/app/hooks/use-workspace-permissions';
 import { DayPlannedMeals } from '@/types';
 import {
   ClipboardPasteIcon,
@@ -62,7 +62,7 @@ export default function MealPlanDayHeader({
 export function MealPlanDayHeaderMenu({
   dayPlannedMeals,
 }: MealPlanDayHeaderProps) {
-  const { canEditMealPlan } = useWorkspacePermissions();
+  const { can } = usePlannedMealsContextValue();
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -78,7 +78,8 @@ export function MealPlanDayHeaderMenu({
 
   return (
     <>
-      {canEditMealPlan && (hasPlannedMeals || copiedDayPlannedMeals) && (
+      {((can.copy_planned_meal && (hasPlannedMeals || copiedDayPlannedMeals)) ||
+        (hasPlannedMeals && can.delete_planned_meal)) && (
         <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
           <DropdownMenuTrigger asChild>
             <button className="btn btn-circle btn-ghost btn-sm hover:bg-base-200">
@@ -94,19 +95,19 @@ export function MealPlanDayHeaderMenu({
             sideOffset={4}
             onMouseLeave={() => setIsOpen(false)}
           >
-            {hasPlannedMeals && (
+            {can.copy_planned_meal && hasPlannedMeals && (
               <DropdownMenuItem onClick={handleCopy}>
                 <CopyIcon size={14} />
                 {t('mealPlanning.actions.copy', 'Copy')}
               </DropdownMenuItem>
             )}
-            {copiedDayPlannedMeals && (
+            {can.copy_planned_meal && copiedDayPlannedMeals && (
               <DropdownMenuItem onClick={handlePaste}>
                 <ClipboardPasteIcon size={14} />
                 {t('mealPlanning.actions.paste', 'Paste')}
               </DropdownMenuItem>
             )}
-            {hasPlannedMeals && (
+            {can.delete_planned_meal && hasPlannedMeals && (
               <DropdownMenuItem variant="destructive" onClick={handleDeleteAll}>
                 <Trash2Icon size={14} />
                 {t('mealPlanning.actions.deleteAll', 'Delete all')}

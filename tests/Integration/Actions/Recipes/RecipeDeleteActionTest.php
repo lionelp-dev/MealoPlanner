@@ -16,13 +16,19 @@ beforeEach(function () {
 describe('RecipeDeleteAction', function () {
     test('can delete a recipe', function () {
         /** @var \Tests\TestCase $this */
-        app(RecipeDestroyAction::class)->execute($this->user, RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]]));
+        app(RecipeDestroyAction::class)->execute(
+            $this->user,
+            RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]]),
+        );
         assertDatabaseMissing('recipes', ['id' => $this->recipe->id]);
     });
 
     test('deleting recipe removes associated image', function () {
         /** @var \Tests\TestCase $this */
-        app(RecipeDestroyAction::class)->execute($this->user, RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]]));
+        app(RecipeDestroyAction::class)->execute(
+            $this->user,
+            RecipeDestroyRequestData::from(['ids' => [$this->recipe->id]]),
+        );
         Storage::disk('recipe_images')->assertMissing($this->recipeImagePath);
     });
 });

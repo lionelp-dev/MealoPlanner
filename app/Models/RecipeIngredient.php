@@ -17,12 +17,7 @@ class RecipeIngredient extends Pivot
 
     use HasUuids;
 
-    protected $fillable = [
-        'recipe_id',
-        'ingredient_id',
-        'quantity',
-        'unit',
-    ];
+    protected $fillable = ['recipe_id', 'ingredient_id', 'quantity', 'unit'];
 
     /**
      * @return BelongsTo<Recipe, $this>

@@ -16,8 +16,7 @@ class RecipeSearchIngredientsAction
         $query = Ingredient::query()->where('user_id', $user->id);
 
         if (! empty($search)) {
-            $query->where('name', 'like', '%'.$search.'%')
-                ->orderBy('name');
+            $query->where('name', 'like', '%'.$search.'%')->orderBy('name');
         }
 
         return $query;

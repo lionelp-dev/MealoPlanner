@@ -14,7 +14,7 @@ trait HasAuthenticatedUser
     {
         $user = auth()->user();
 
-        if (! $user instanceof User) {
+        if (! ($user instanceof User)) {
             throw new AuthenticationException;
         }
 

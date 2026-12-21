@@ -20,11 +20,11 @@ class RecipeIngredientResourceData extends Data
     public static function fromModel(Ingredient $ingredient): self
     {
         return new self(
-            $ingredient->id,
-            $ingredient->name,
-            $ingredient->pivot->quantity,
-            $ingredient->pivot->unit,
-            $ingredient->category_id,
+            id: $ingredient->id,
+            name: $ingredient->name,
+            quantity: $ingredient->pivot->quantity,
+            unit: $ingredient->pivot->unit,
+            category_id: $ingredient->category_id,
         );
     }
 }

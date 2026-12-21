@@ -16,11 +16,9 @@ class ShoppingListAggregateByIngredientAction
         /** @var array{checked: array<string, array<string, mixed>>, unchecked: array<string, array<string, mixed>>} $result */
         $result = ['checked' => [], 'unchecked' => []];
 
-        $plannedMealIngredients = $shoppingList->plannedMealIngredients()
-            ->with([
-                'plannedMeal.recipe',
-                'ingredient.category',
-            ])
+        $plannedMealIngredients = $shoppingList
+            ->plannedMealIngredients()
+            ->with(['plannedMeal.recipe', 'ingredient.category'])
             ->get();
 
         foreach ($plannedMealIngredients as $plannedMealIngredient) {

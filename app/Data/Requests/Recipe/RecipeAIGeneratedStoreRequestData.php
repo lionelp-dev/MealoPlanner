@@ -47,9 +47,6 @@ class RecipeAIGeneratedStoreRequestData extends RecipeStoreRequestData
 
     public static function rules(): array
     {
-        return [
-            ...parent::rules(),
-            'image_data_url' => 'nullable|string|max:7000000',
-        ];
+        return [...parent::rules(), 'image_data_url' => 'nullable|string|max:7000000'];
     }
 }

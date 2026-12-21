@@ -16,10 +16,7 @@ class IngredientCategory extends Model
     /** @use HasFactory<\Database\Factories\IngredientCategoryFactory> */
     use HasFactory;
 
-    protected $fillable = [
-        'name',
-        'slug',
-    ];
+    protected $fillable = ['name', 'slug'];
 
     /**
      * @return HasMany<Ingredient, $this>

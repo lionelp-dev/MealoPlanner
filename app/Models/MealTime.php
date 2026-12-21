@@ -18,17 +18,13 @@ class MealTime extends Model
      */
     protected string $model = MealTime::class;
 
-    protected $fillable = [
-        'name',
-        'slug',
-    ];
+    protected $fillable = ['name', 'slug'];
 
     /**
      * @return BelongsToMany<Recipe, $this, RecipeMealTime>
      */
     public function recipes(): BelongsToMany
     {
-        return $this->belongsToMany(Recipe::class, 'recipe_meal_time')
-            ->using(RecipeMealTime::class);
+        return $this->belongsToMany(Recipe::class, 'recipe_meal_time')->using(RecipeMealTime::class);
     }
 }

@@ -8,10 +8,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class StepRequestData extends Data
 {
-    public function __construct(
-        public int $order,
-        public string $description,
-    ) {}
+    public function __construct(public int $order, public string $description) {}
 
     /**
      * @return array<string, string>

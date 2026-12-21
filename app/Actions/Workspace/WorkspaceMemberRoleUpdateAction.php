@@ -8,6 +8,7 @@ use App\Exceptions\Workspace\WorkspaceOwnerRoleChangeAuthorizationException;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
 class WorkspaceMemberRoleUpdateAction
@@ -16,27 +17,30 @@ class WorkspaceMemberRoleUpdateAction
      * Update a member's role in a workspace.
      */
     public function execute(
+        User $user,
         Workspace $workspace,
-        WorkspaceMemberRoleUpdateRequestData $updateWorkspaceMemberRoleData
+        WorkspaceMemberRoleUpdateRequestData $workspaceMemberRoleUpdateRequestData,
     ): void {
-        /** @var User $user */
-        $user = User::query()->findOrFail($updateWorkspaceMemberRoleData->user_id);
+        /** @var User $targetUser */
+        $targetUser = User::query()->findOrFail($workspaceMemberRoleUpdateRequestData->user_id);
 
-        if ($workspace->owner_id === $user->id) {
+        if ($workspace->owner_id === $targetUser->id) {
             throw new WorkspaceOwnerRoleChangeAuthorizationException;
         }
 
-        if (! $workspace->hasUser($user)) {
+        if (! $workspace->hasUser($targetUser)) {
             throw new WorkspaceMemberNotFoundException;
         }
 
-        DB::transaction(function () use ($workspace, $user, $updateWorkspaceMemberRoleData): void {
-            $workspace->removeUserPermissions($user);
+        Gate::forUser($user)->authorize('manageMember', [$workspace, $targetUser]);
 
-            match ($updateWorkspaceMemberRoleData->role) {
-                'editor' => $workspace->giveEditorPermissions($user),
-                'viewer' => $workspace->giveViewerPermissions($user),
-                default => throw new InvalidArgumentException('Invalid role: '.$updateWorkspaceMemberRoleData->role),
+        DB::transaction(function () use ($workspace, $targetUser, $workspaceMemberRoleUpdateRequestData): void {
+            match ($workspaceMemberRoleUpdateRequestData->role) {
+                'editor' => $workspace->giveEditorPermissions($targetUser),
+                'viewer' => $workspace->giveViewerPermissions($targetUser),
+                default => throw new InvalidArgumentException(
+                    'Invalid role: '.$workspaceMemberRoleUpdateRequestData->role,
+                ),
             };
         });
     }

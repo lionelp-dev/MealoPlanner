@@ -17,26 +17,29 @@ class RecipeSyncIngredientsAction
             throw new \RuntimeException('Recipe must have a user to sync ingredients');
         }
 
-        $recipeIngredient = collect($ingredientsData)->flatMap(function (IngredientRequestData $ingredientData) use ($recipe) {
+        $recipeIngredient = collect($ingredientsData)->flatMap(function (
+            IngredientRequestData $ingredientRequestData,
+        ) use ($recipe) {
+            $ingredient = Ingredient::query()->firstOrCreate(
+                [
+                    'name' => $ingredientRequestData->name,
+                    'user_id' => $recipe->user->id,
+                ],
+                [
+                    'category_id' => $ingredientRequestData->category_id,
+                ],
+            );
 
-            $ingredient = Ingredient::query()->firstOrCreate([
-                'name' => $ingredientData->name,
-                'user_id' => $recipe->user->id,
-            ], [
-                'category_id' => $ingredientData->category_id,
-            ]);
-
-            if ($ingredient->category_id !== $ingredientData->category_id) {
-                $ingredient->update(['category_id' => $ingredientData->category_id]);
+            if ($ingredient->category_id !== $ingredientRequestData->category_id) {
+                $ingredient->update(['category_id' => $ingredientRequestData->category_id]);
             }
 
             return [
                 $ingredient->id => [
-                    'quantity' => $ingredientData->quantity,
-                    'unit' => $ingredientData->unit,
+                    'quantity' => $ingredientRequestData->quantity,
+                    'unit' => $ingredientRequestData->unit,
                 ],
             ];
-
         });
 
         $recipe->ingredients()->sync($recipeIngredient);

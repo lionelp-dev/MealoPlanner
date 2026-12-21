@@ -10,6 +10,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('workspaces/{workspace}', [WorkspaceController::class, 'destroy'])->name('workspaces.destroy');
     Route::post('workspaces/{workspace}/switch', [WorkspaceController::class, 'switch'])->name('workspaces.switch');
     Route::post('workspaces/{workspace}/leave', [WorkspaceController::class, 'leave'])->name('workspaces.leave');
-    Route::delete('workspaces/{workspace}/members', [WorkspaceController::class, 'removeMember'])->name('workspaces.remove-member');
-    Route::put('workspaces/{workspace}/members/role', [WorkspaceController::class, 'updateMemberRole'])->name('workspaces.update-member-role');
+    Route::delete('workspaces/{workspace}/members', [WorkspaceController::class, 'removeMember'])->name(
+        'workspaces.remove-member',
+    );
+    Route::put('workspaces/{workspace}/members/role', [WorkspaceController::class, 'updateMemberRole'])->name(
+        'workspaces.update-member-role',
+    );
 });

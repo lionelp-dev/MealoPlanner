@@ -87,9 +87,7 @@ class Recipe extends Model
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class, 'recipe_tag')
-            ->using(RecipeTag::class)
-            ->withTimestamps();
+        return $this->belongsToMany(Tag::class, 'recipe_tag')->using(RecipeTag::class)->withTimestamps();
     }
 
     /**

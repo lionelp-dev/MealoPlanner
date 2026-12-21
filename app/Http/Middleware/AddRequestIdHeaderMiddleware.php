@@ -11,8 +11,6 @@ class AddRequestIdHeaderMiddleware
     {
         $requestId = Context::get('request_id');
 
-        return is_string($requestId) && $requestId !== ''
-            ? $request->withHeader('X-Request-ID', $requestId)
-            : $request;
+        return is_string($requestId) && $requestId !== '' ? $request->withHeader('X-Request-ID', $requestId) : $request;
     }
 }

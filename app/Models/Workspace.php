@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Policies\WorkspacePolicy;
+use App\Services\WorkspacePermissionContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -22,12 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[UsePolicy(WorkspacePolicy::class)]
 class Workspace extends Model
 {
-    protected $fillable = [
-        'name',
-        'owner_id',
-        'is_personal',
-        'is_default',
-    ];
+    protected $fillable = ['name', 'owner_id', 'is_personal', 'is_default'];
 
     protected $casts = [
         'is_personal' => 'boolean',
@@ -97,113 +94,112 @@ class Workspace extends Model
         });
     }
 
-    /**
-     * Give owner permissions to a user
+    private ?User $permissionReader = null;
+
+    private ?bool $readerIsMember = null;
+
+    /** @template T
+     * @param  callable():T  $read
+     * @return T
      */
+    public function readPermissions(User $user, callable $read): mixed
+    {
+        return WorkspacePermissionContext::run($user, $this->id, function () use ($user, $read) {
+            $this->unsetRelation('users');
+            $this->readerIsMember = null;
+            $this->permissionReader = $user;
+            try {
+                return $read();
+            } finally {
+                $this->permissionReader = null;
+                $this->readerIsMember = null;
+            }
+        });
+    }
+
+    public function permits(User $user, string $permission): bool
+    {
+        if ($this->permissionReader === $user && getPermissionsTeamId() === $this->id) {
+            return ($this->readerIsMember ??= $this->hasUser($user)) && $user->hasPermissionTo($permission);
+        }
+
+        return $this->hasUser($user) &&
+            WorkspacePermissionContext::run($user, $this->id, fn () => $user->hasPermissionTo($permission));
+    }
+
     public function giveOwnerPermissions(User $user): void
     {
-        setPermissionsTeamId($this->id);
-        $user->removeRole(['editor', 'viewer']);
-        $user->assignRole('owner');
+        WorkspacePermissionContext::run($user, $this->id, function () use ($user) {
+            $user->removeRole(['owner', 'editor', 'viewer']);
+            $user->assignRole('owner');
+        });
     }
 
-    /**
-     * Give editor permissions to a user
-     */
     public function giveEditorPermissions(User $user): void
     {
-        setPermissionsTeamId($this->id);
-        $user->removeRole(['owner', 'viewer']);
-        $user->assignRole('editor');
+        WorkspacePermissionContext::run($user, $this->id, function () use ($user) {
+            $user->removeRole(['owner', 'editor', 'viewer']);
+            $user->assignRole('editor');
+        });
     }
 
-    /**
-     * Give viewer permissions to a user
-     */
     public function giveViewerPermissions(User $user): void
     {
-        setPermissionsTeamId($this->id);
-        $user->removeRole(['owner', 'editor']);
-        $user->assignRole('viewer');
+        WorkspacePermissionContext::run($user, $this->id, function () use ($user) {
+            $user->removeRole(['owner', 'editor', 'viewer']);
+            $user->assignRole('viewer');
+        });
     }
 
-    /**
-     * Remove all workspace permissions from a user
-     */
     public function removeUserPermissions(User $user): void
     {
-        $user->removeRole(['owner', 'editor', 'viewer']);
+        WorkspacePermissionContext::run($user, $this->id, function () use ($user) {
+            $user->removeRole(['owner', 'editor', 'viewer']);
+        });
     }
 
-    /**
-     * Remove all non-owner members and their permissions from this workspace
-     */
+    public function removeMember(User $user): void
+    {
+        $this->plannedMeals()
+            ->where(
+                fn (Builder $query) => $query
+                    ->where('user_id', $user->id)
+                    ->orWhereHas('recipe', fn (Builder $recipeQuery) => $recipeQuery->where('user_id', $user->id)),
+            )
+            ->eachById(fn (PlannedMeal $plannedMeal) => $plannedMeal->delete());
+        $this->removeUserPermissions($user);
+        $this->users()->detach($user->id);
+        $this->unsetRelation('users');
+    }
+
     public function removeAllNonOwnerMembers(): void
     {
-        $nonOwners = $this->users()->where('user_id', '!=', $this->owner_id)->get();
-
-        /** @var User $user */
-        foreach ($nonOwners as $user) {
-            setPermissionsTeamId($this->id);
-            $this->removeUserPermissions($user);
-            $this->plannedMeals()->where('user_id', $user->id)->delete();
-            $this->users()->detach($user->id);
+        foreach ($this->users()->where('user_id', '!=', $this->owner_id)->get() as $user) {
+            $this->removeMember($user);
         }
     }
 
-    /**
-     * Check if user can edit planning (Spatie version)
-     */
-    public function canUserEditPlanning(User $user): bool
-    {
-        setPermissionsTeamId($this->id);
-
-        return $user->hasPermissionTo('planning.edit');
-    }
-
-    /**
-     * Check if user can manage workspace (Spatie version)
-     */
-    public function canUserManageWorkspace(User $user): bool
-    {
-        setPermissionsTeamId($this->id);
-
-        return $user->hasPermissionTo('workspace.manage');
-    }
-
-    /**
-     * Check if user is a member of this workspace
-     */
     public function hasUser(User $user): bool
     {
+        if ($this->permissionReader && $this->relationLoaded('users')) {
+            return $this->users->contains($user);
+        }
+
         return $this->users()->where('user_id', $user->id)->exists();
     }
 
-    /**
-     * Get user role in this workspace
-     */
     public function getUserRole(User $user): ?string
     {
-        setPermissionsTeamId($this->id);
-
-        if ($user->hasRole('owner')) {
-            return 'owner';
-        }
-
-        if ($user->hasRole('editor')) {
-            return 'editor';
-        }
-
-        if ($user->hasRole('viewer')) {
-            return 'viewer';
-        }
-
-        return null;
+        return WorkspacePermissionContext::run($user, $this->id, fn () => self::loadedRole($user));
     }
 
-    /**
-     * Check if user has a specific role in this workspace
-     */
+    public static function loadedRole(User $user): ?string
+    {
+        $role = $user->getRoleNames()->first();
+
+        return is_string($role) ? $role : null;
+    }
+
     public function userHasRole(User $user, string $role): bool
     {
         return $this->getUserRole($user) === $role;

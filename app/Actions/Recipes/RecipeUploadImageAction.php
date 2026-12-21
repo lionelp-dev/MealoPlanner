@@ -12,9 +12,7 @@ class RecipeUploadImageAction
 {
     use DecodesRecipeImages;
 
-    public function __construct(
-        private RecipeImageDeleteAction $recipeImageDeleteAction
-    ) {}
+    public function __construct(private RecipeImageDeleteAction $recipeImageDeleteAction) {}
 
     /**
      * Upload and store a recipe image.
@@ -63,7 +61,15 @@ class RecipeUploadImageAction
             default => throw new RuntimeException('Generated image has an unsupported mime type.'),
         };
 
-        $path = 'user_'.$recipe->user_id.'/recipe_'.$recipe->id.'_generated_'.bin2hex(random_bytes(8)).'.'.$extension;
+        $path =
+            'user_'.
+            $recipe->user_id.
+            '/recipe_'.
+            $recipe->id.
+            '_generated_'.
+            bin2hex(random_bytes(8)).
+            '.'.
+            $extension;
 
         if (! Storage::disk('recipe_images')->put($path, $contents)) {
             throw new RuntimeException('Failed to store generated recipe image');

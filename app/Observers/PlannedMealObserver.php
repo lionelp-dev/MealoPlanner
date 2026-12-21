@@ -4,17 +4,18 @@ namespace App\Observers;
 
 use App\Actions\ShoppingList\ShoppingListSyncAction;
 use App\Models\PlannedMeal;
+use Carbon\Carbon;
 
 class PlannedMealObserver
 {
-    public function __construct(private ShoppingListSyncAction $syncShoppingList) {}
+    public function __construct(private ShoppingListSyncAction $shoppingListSyncAction) {}
 
     /**
      * Handle the PlannedMeal "created" event.
      */
     public function created(PlannedMeal $plannedMeal): void
     {
-        ($this->syncShoppingList)($plannedMeal);
+        ($this->shoppingListSyncAction)($plannedMeal);
     }
 
     /**
@@ -22,7 +23,15 @@ class PlannedMealObserver
      */
     public function updated(PlannedMeal $plannedMeal): void
     {
-        ($this->syncShoppingList)($plannedMeal);
+        if ($plannedMeal->wasChanged('planned_date')) {
+            /** @var Carbon $original */
+            $original = $plannedMeal->getOriginal('planned_date');
+            $previous = $original->copy()->startOfWeek();
+            if (! $previous->equalTo($plannedMeal->planned_date->copy()->startOfWeek())) {
+                ($this->shoppingListSyncAction)($plannedMeal, $previous);
+            }
+        }
+        ($this->shoppingListSyncAction)($plannedMeal);
     }
 
     /**
@@ -30,6 +39,6 @@ class PlannedMealObserver
      */
     public function deleted(PlannedMeal $plannedMeal): void
     {
-        ($this->syncShoppingList)($plannedMeal);
+        ($this->shoppingListSyncAction)($plannedMeal);
     }
 }

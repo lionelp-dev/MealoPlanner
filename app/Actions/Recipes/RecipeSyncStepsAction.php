@@ -17,11 +17,11 @@ class RecipeSyncStepsAction
         $recipe->steps()->delete();
 
         $steps = collect($stepsData)
-            ->map(function (StepRequestData $stepData) use ($recipe): array {
+            ->map(function (StepRequestData $stepRequestData) use ($recipe): array {
                 return [
                     'recipe_id' => $recipe->id,
-                    'order' => $stepData->order,
-                    'description' => $stepData->description,
+                    'order' => $stepRequestData->order,
+                    'description' => $stepRequestData->description,
                 ];
             })
             ->all();

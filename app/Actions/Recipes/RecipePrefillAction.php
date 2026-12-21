@@ -14,15 +14,20 @@ class RecipePrefillAction
 {
     public function execute(string $prompt): RecipeAIGeneratedStoreRequestData
     {
-        $categories = IngredientCategory::query()->orderBy('id')->get(['id', 'name', 'slug']);
-        $mealTimes = MealTime::query()->orderBy('id')->get(['id', 'name', 'slug']);
+        $categories = IngredientCategory::query()
+            ->orderBy('id')
+            ->get(['id', 'name', 'slug']);
+        $mealTimes = MealTime::query()
+            ->orderBy('id')
+            ->get(['id', 'name', 'slug']);
 
-        $response = (new RecipePrefillAgent(
-            $categories->toJson(),
-            $mealTimes->toJson(),
-        ))->prompt($prompt, provider: 'openrouter', timeout: 90);
+        $response = (new RecipePrefillAgent($categories->toJson(), $mealTimes->toJson()))->prompt(
+            $prompt,
+            provider: 'openrouter',
+            timeout: 90,
+        );
 
-        if (! $response instanceof StructuredAgentResponse) {
+        if (! ($response instanceof StructuredAgentResponse)) {
             throw new RuntimeException('Invalid structured recipe response.');
         }
 
@@ -40,14 +45,16 @@ class RecipePrefillAction
 
         /** @var list<string> $validatedMealTimes */
         $validatedMealTimes = $recipe['meal_times'];
-        $recipe['meal_times'] = collect($validatedMealTimes)->map(function (string $slug) use ($mealTimes): array {
-            $mealTime = $mealTimes->firstWhere('slug', $slug);
-            if ($mealTime === null) {
-                throw new RuntimeException('Unknown meal time.');
-            }
+        $recipe['meal_times'] = collect($validatedMealTimes)
+            ->map(function (string $slug) use ($mealTimes): array {
+                $mealTime = $mealTimes->firstWhere('slug', $slug);
+                if ($mealTime === null) {
+                    throw new RuntimeException('Unknown meal time.');
+                }
 
-            return ['id' => $mealTime->id, 'slug' => $mealTime->slug];
-        })->all();
+                return ['id' => $mealTime->id, 'slug' => $mealTime->slug];
+            })
+            ->all();
 
         return RecipeAIGeneratedStoreRequestData::validateAndCreate($recipe);
     }

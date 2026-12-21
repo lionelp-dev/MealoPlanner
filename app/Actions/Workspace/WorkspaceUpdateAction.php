@@ -4,31 +4,47 @@ namespace App\Actions\Workspace;
 
 use App\Data\Requests\Workspace\WorkspaceUpdateRequestData;
 use App\Exceptions\Workspace\WorkspaceUpdateAuthorizationException;
+use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class WorkspaceUpdateAction
 {
     /**
      * Update a workspace.
      */
-    public function execute(Workspace $workspace, WorkspaceUpdateRequestData $workspaceData): Workspace
-    {
+    public function execute(
+        User $user,
+        Workspace $workspace,
+        WorkspaceUpdateRequestData $workspaceUpdateRequestData,
+    ): Workspace {
         if (
-            $workspaceData->is_personal !== null
-            && $workspaceData->is_personal !== $workspace->is_personal
-            && $workspace->is_default
+            $workspaceUpdateRequestData->is_personal !== null &&
+            $workspaceUpdateRequestData->is_personal !== $workspace->is_personal &&
+            $workspace->is_default
         ) {
             throw new WorkspaceUpdateAuthorizationException;
         }
 
-        $convertingToPersonal = $workspaceData->is_personal === true;
+        $convertingToPersonal = ! $workspace->is_personal && $workspaceUpdateRequestData->is_personal === true;
 
-        return DB::transaction(function () use ($workspace, $workspaceData, $convertingToPersonal): Workspace {
-            $workspace->update(array_filter([
-                'name' => $workspaceData->name,
-                'is_personal' => $workspaceData->is_personal,
-            ], fn (mixed $value) => $value !== null));
+        Gate::forUser($user)->authorize('update', $workspace);
+
+        return DB::transaction(function () use (
+            $workspace,
+            $workspaceUpdateRequestData,
+            $convertingToPersonal,
+        ): Workspace {
+            $workspace->update(
+                array_filter(
+                    [
+                        'name' => $workspaceUpdateRequestData->name,
+                        'is_personal' => $workspaceUpdateRequestData->is_personal,
+                    ],
+                    fn (mixed $value) => $value !== null,
+                ),
+            );
 
             if ($convertingToPersonal) {
                 $workspace->removeAllNonOwnerMembers();

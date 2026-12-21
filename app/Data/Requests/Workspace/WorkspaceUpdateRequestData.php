@@ -8,10 +8,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class WorkspaceUpdateRequestData extends Data
 {
-    public function __construct(
-        public ?string $name = null,
-        public ?bool $is_personal = null,
-    ) {}
+    public function __construct(public ?string $name = null, public ?bool $is_personal = null) {}
 
     /**
      * @return array<string, string>

@@ -17,10 +17,9 @@ class PlannedMealGeneratePlanRequestData extends Data
         public string $startDate,
         public string $endDate,
         public int $serving_size,
-        #[DataCollectionOf(MealTimeConfigData::class)]
-        public array $meal_times = [],
+        #[DataCollectionOf(MealTimeConfigData::class)] public array $meal_times = [],
         public ?int $variant = null,
-        public float $maxSimilarity = 1
+        public float $maxSimilarity = 1,
     ) {}
 
     /**

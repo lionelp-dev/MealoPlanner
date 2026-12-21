@@ -14,8 +14,7 @@ class IngredientRequestData extends Data
         public float $quantity,
         public string $unit,
         public int $category_id,
-        #[Optional]
-        public ?string $id = null,
+        #[Optional] public ?string $id = null,
     ) {}
 
     /**

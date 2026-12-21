@@ -20,7 +20,7 @@ class EmailVerificationPromptController extends Controller
         abort_unless($user instanceof User, 403);
 
         return $user->hasVerifiedEmail()
-                    ? redirect()->intended(route('dashboard', absolute: false))
-                    : Inertia::render('auth/verify-email', ['status' => $request->session()->get('status')]);
+            ? redirect()->intended(route('dashboard', absolute: false))
+            : Inertia::render('auth/verify-email', ['status' => $request->session()->get('status')]);
     }
 }

@@ -53,19 +53,18 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $user instanceof User ? array_merge(
-                    $user->loadMissing('demoAccount')->toArray(),
-                    [
-                        'is_demo' => $user->demoAccount !== null,
-                        'demo_expires_at' => $user->demoAccount?->expires_at?->toISOString(),
-                        'demo_token' => $user->demoAccount?->token,
-                        'locale' => $user->locale,
-                    ]
-                ) : null,
+                'user' => $user instanceof User
+                        ? array_merge($user->loadMissing('demoAccount')->attributesToArray(), [
+                            'is_demo' => $user->demoAccount !== null,
+                            'demo_expires_at' => $user->demoAccount?->expires_at?->toISOString(),
+                            'demo_token' => $user->demoAccount?->token,
+                            'locale' => $user->locale,
+                        ])
+                        : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'starterRecipes' => function () use ($request, $user): ?array {
-                if (! $user instanceof User) {
+                if (! ($user instanceof User)) {
                     return null;
                 }
 
@@ -75,8 +74,8 @@ class HandleInertiaRequests extends Middleware
                     return null;
                 }
 
-                $expectedStarterRecipesCount = MealTime::query()->count()
-                    * StarterRecipesDispatchAction::RECIPES_PER_MEAL_TIME;
+                $expectedStarterRecipesCount =
+                    MealTime::query()->count() * StarterRecipesDispatchAction::RECIPES_PER_MEAL_TIME;
                 $currentRecipeCount = $user->recipes()->count();
                 $remainingStarterRecipesCount = max(0, $expectedStarterRecipesCount - $currentRecipeCount);
 

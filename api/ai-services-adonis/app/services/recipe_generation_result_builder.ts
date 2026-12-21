@@ -10,13 +10,13 @@ type RecipeGenerationResults = Awaited<ReturnType<RecipeGenerationGraph['execute
 export class RecipeGenerationResultBuilder {
   build(
     recipeGenerationResults: RecipeGenerationResults,
-    costs: BatchCosts
+    batchCosts: BatchCosts
   ): RecipeGenerationResponse {
     const recipes = this.collectRecipes(recipeGenerationResults)
 
     return {
       recipes,
-      costs,
+      costs: batchCosts,
     }
   }
 

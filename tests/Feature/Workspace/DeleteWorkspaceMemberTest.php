@@ -15,10 +15,9 @@ beforeEach(function () {
 describe('DeleteWorkspaceMember', function () {
     test('cannot remove workspace owner', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->user)
-            ->delete(route('workspaces.remove-member', $this->sharedWorkspace), [
-                'user_id' => $this->user->id,
-            ]);
+        $response = $this->actingAs($this->user)->delete(route('workspaces.remove-member', $this->sharedWorkspace), [
+            'user_id' => $this->user->id,
+        ]);
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceOwnerRemoveAuthorizationException::message());
@@ -26,9 +25,12 @@ describe('DeleteWorkspaceMember', function () {
 
     test('non-owner cannot delete member', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->editorUser)->delete(route('workspaces.remove-member', $this->sharedWorkspace), [
-            'user_id' => $this->viewerUser->id,
-        ]);
+        $response = $this->actingAs($this->editorUser)->delete(
+            route('workspaces.remove-member', $this->sharedWorkspace),
+            [
+                'user_id' => $this->viewerUser->id,
+            ],
+        );
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceMemberDeleteAuthorizationException::message());
@@ -36,10 +38,13 @@ describe('DeleteWorkspaceMember', function () {
 
     test('non-owner cannot update member role', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->viewerUser)->put(route('workspaces.update-member-role', $this->sharedWorkspace), [
-            'user_id' => $this->editorUser->id,
-            'role' => 'viewer',
-        ]);
+        $response = $this->actingAs($this->viewerUser)->put(
+            route('workspaces.update-member-role', $this->sharedWorkspace),
+            [
+                'user_id' => $this->editorUser->id,
+                'role' => 'viewer',
+            ],
+        );
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceMemberUpdateAuthorizationException::message());

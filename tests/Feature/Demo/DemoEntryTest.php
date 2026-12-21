@@ -11,12 +11,17 @@ use function Pest\Laravel\get;
 
 function makeInvite(array $attributes = []): DemoInvite
 {
-    return DemoInvite::create(array_merge([
-        'token' => 'share-token',
-        'max_uses' => 5,
-        'used_count' => 0,
-        'is_active' => true,
-    ], $attributes));
+    return DemoInvite::create(
+        array_merge(
+            [
+                'token' => 'share-token',
+                'max_uses' => 5,
+                'used_count' => 0,
+                'is_active' => true,
+            ],
+            $attributes,
+        ),
+    );
 }
 
 describe('Demo entry via share link', function () {
@@ -26,27 +31,26 @@ describe('Demo entry via share link', function () {
 
     test('creates a demo account, logs in, redirects to dashboard and increments usage', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite();
+        $demoInvite = makeInvite();
 
-        $response = get(route('demo.enter', ['token' => $invite->token]));
+        $response = get(route('demo.enter', ['token' => $demoInvite->token]));
 
         $response->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticated();
 
         $user = User::query()->demo()->firstOrFail();
-        expect($user->demoAccount)->not->toBeNull()
-            ->and($user->demoAccount->token)->not->toBeNull();
+        expect($user->demoAccount)->not->toBeNull()->and($user->demoAccount->token)->not->toBeNull();
         $this->assertAuthenticatedAs($user);
 
-        expect($invite->fresh()->used_count)->toBe(1);
+        expect($demoInvite->fresh()->used_count)->toBe(1);
     });
 
     test('flags the session for starter recipes without flashing a toast', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite();
+        $demoInvite = makeInvite();
 
-        $response = get(route('demo.enter', ['token' => $invite->token]));
+        $response = get(route('demo.enter', ['token' => $demoInvite->token]));
 
         $response->assertSessionHas('starter_recipes_requested_at');
         $response->assertSessionMissing('message');
@@ -63,41 +67,41 @@ describe('Demo entry via share link', function () {
     test('returns 404 when demo is disabled', function () {
         /** @var \Tests\TestCase $this */
         config()->set('demo.enabled', false);
-        $invite = makeInvite();
+        $demoInvite = makeInvite();
 
-        get(route('demo.enter', ['token' => $invite->token]))->assertNotFound();
+        get(route('demo.enter', ['token' => $demoInvite->token]))->assertNotFound();
 
-        expect($invite->fresh()->used_count)->toBe(0);
+        expect($demoInvite->fresh()->used_count)->toBe(0);
     });
 
     test('returns 404 for an inactive invite', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite(['is_active' => false]);
+        $demoInvite = makeInvite(['is_active' => false]);
 
-        get(route('demo.enter', ['token' => $invite->token]))->assertNotFound();
+        get(route('demo.enter', ['token' => $demoInvite->token]))->assertNotFound();
     });
 
     test('returns 404 for an expired invite', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite(['expires_at' => now()->subDay()]);
+        $demoInvite = makeInvite(['expires_at' => now()->subDay()]);
 
-        get(route('demo.enter', ['token' => $invite->token]))->assertNotFound();
+        get(route('demo.enter', ['token' => $demoInvite->token]))->assertNotFound();
     });
 
     test('returns 404 when max uses is reached', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite(['max_uses' => 2, 'used_count' => 2]);
+        $demoInvite = makeInvite(['max_uses' => 2, 'used_count' => 2]);
 
-        get(route('demo.enter', ['token' => $invite->token]))->assertNotFound();
+        get(route('demo.enter', ['token' => $demoInvite->token]))->assertNotFound();
 
         expect(User::query()->demo()->count())->toBe(0);
     });
 
     test('entering the demo sets a persistent demo_session cookie', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite();
+        $demoInvite = makeInvite();
 
-        $response = get(route('demo.enter', ['token' => $invite->token]));
+        $response = get(route('demo.enter', ['token' => $demoInvite->token]));
 
         $token = User::query()->demo()->firstOrFail()->demoAccount->token;
         $response->assertCookie(DemoController::SESSION_COOKIE, $token, encrypted: false);
@@ -105,35 +109,40 @@ describe('Demo entry via share link', function () {
 
     test('two visits from the same browser reuse the same demo account', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite(['max_uses' => 5]);
+        $demoInvite = makeInvite(['max_uses' => 5]);
 
-        $first = get(route('demo.enter', ['token' => $invite->token]));
+        $first = get(route('demo.enter', ['token' => $demoInvite->token]));
         // Log out the first demo session before the second visit.
         auth()->logout();
 
         $token = User::query()->demo()->firstOrFail()->demoAccount->token;
 
-        $this->withUnencryptedCookie(DemoController::SESSION_COOKIE, $token)
-            ->get(route('demo.enter', ['token' => $invite->token]));
+        $this->withUnencryptedCookie(DemoController::SESSION_COOKIE, $token)->get(
+            route('demo.enter', ['token' => $demoInvite->token]),
+        );
 
-        expect(User::query()->demo()->count())->toBe(1)
-            ->and($invite->fresh()->used_count)->toBe(1);
+        expect(User::query()->demo()->count())
+            ->toBe(1)
+            ->and($demoInvite->fresh()->used_count)
+            ->toBe(1);
         $this->assertAuthenticatedAs(User::query()->demo()->firstOrFail());
     });
 
     test('two visits from different browsers create two distinct demo accounts', function () {
         /** @var \Tests\TestCase $this */
-        $invite = makeInvite(['max_uses' => 5]);
+        $demoInvite = makeInvite(['max_uses' => 5]);
 
         // No demo_session cookie carried over between the two visits.
-        get(route('demo.enter', ['token' => $invite->token]));
+        get(route('demo.enter', ['token' => $demoInvite->token]));
         auth()->logout();
-        get(route('demo.enter', ['token' => $invite->token]));
+        get(route('demo.enter', ['token' => $demoInvite->token]));
 
         $demoUsers = User::query()->demo()->with('demoAccount')->get();
-        expect($demoUsers)->toHaveCount(2)
-            ->and($demoUsers[0]->demoAccount->token)->not->toBe($demoUsers[1]->demoAccount->token);
+        expect($demoUsers)
+            ->toHaveCount(2)
+            ->and($demoUsers[0]->demoAccount->token)
+            ->not->toBe($demoUsers[1]->demoAccount->token);
 
-        expect($invite->fresh()->used_count)->toBe(2);
+        expect($demoInvite->fresh()->used_count)->toBe(2);
     });
 });

@@ -22,7 +22,7 @@ export const createRecipeNamesOutputSchema = (expectedCount: number) =>
 @inject()
 export class RecipeNameOpenRouterGenerator {
   constructor(
-    private readonly modelFactory: RecipeOpenRouterChatModelFactory,
+    private readonly recipeOpenRouterChatModelFactory: RecipeOpenRouterChatModelFactory,
     private readonly traceExternalCall: TraceExternalCall
   ) {}
 
@@ -35,7 +35,7 @@ export class RecipeNameOpenRouterGenerator {
       service: 'OpenRouter',
       operation: 'recipe names',
       execute: () =>
-        this.modelFactory
+        this.recipeOpenRouterChatModelFactory
           .create()
           .withStructuredOutput(schema, {
             method: 'jsonSchema',

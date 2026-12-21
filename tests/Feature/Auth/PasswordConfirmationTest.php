@@ -10,9 +10,7 @@ test('confirm password screen can be rendered', function () {
 
     $response->assertStatus(200);
 
-    $response->assertInertia(fn (Assert $page) => $page
-        ->component('auth/confirm-password')
-    );
+    $response->assertInertia(fn (Assert $page) => $page->component('auth/confirm-password'));
 });
 
 test('password confirmation requires authentication', function () {

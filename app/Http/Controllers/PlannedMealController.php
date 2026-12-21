@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\PlannedMeal\PlannedMealCopyAction;
 use App\Actions\PlannedMeal\PlannedMealDestroyAction;
 use App\Actions\PlannedMeal\PlannedMealGeneratePlanAction;
 use App\Actions\PlannedMeal\PlannedMealStoreAction;
@@ -9,7 +10,7 @@ use App\Actions\PlannedMeal\PlannedMealUpdateAction;
 use App\Actions\PlannedMeal\PlannedMealWeekQueryAction;
 use App\Actions\Recipes\RecipeFiltersAction;
 use App\Actions\Recipes\RecipeSearchAction;
-use App\Actions\Workspace\WorkspaceGetCurrentAction;
+use App\Data\Requests\PlannedMeal\PlannedMealCopyRequestData;
 use App\Data\Requests\PlannedMeal\PlannedMealDestroyRequestData;
 use App\Data\Requests\PlannedMeal\PlannedMealGeneratePlanRequestData;
 use App\Data\Requests\PlannedMeal\PlannedMealIndexRequestData;
@@ -17,11 +18,12 @@ use App\Data\Requests\PlannedMeal\PlannedMealStoreRequestData;
 use App\Data\Requests\PlannedMeal\PlannedMealUpdateRequestData;
 use App\Data\Requests\Recipe\RecipeFiltersRequestData;
 use App\Data\Requests\Recipe\RecipeSearchRequestData;
+use App\Data\Resources\PlannedMeal\PlannedMealPermissionsData;
 use App\Data\Resources\PlannedMeal\PlannedMealResourceData;
 use App\Data\Resources\Recipe\Entities\TagResourceData;
-use App\Data\Resources\Workspace\Entities\WorkspaceInvitationResourceData;
 use App\Data\Resources\Workspace\Entities\WorkspaceResourceData;
 use App\Http\Controllers\Concerns\HasAuthenticatedUser;
+use App\Http\Controllers\Concerns\HasCurrentWorkspace;
 use App\Http\Resources\RecipeCollection;
 use App\Messages\PlannedMeal\MealPlanGeneratedMessage;
 use App\Messages\PlannedMeal\PlannedMealStoredMessage;
@@ -33,39 +35,37 @@ use App\Models\PlannedMeal;
 use App\Models\Recipe;
 use App\Models\Tag;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PlannedMealController extends Controller
 {
     use HasAuthenticatedUser;
+    use HasCurrentWorkspace;
 
     public function index(
         PlannedMealIndexRequestData $plannedMealIndexRequestData,
-        WorkspaceGetCurrentAction $workspaceGetCurrentAction,
         PlannedMealWeekQueryAction $plannedMealWeekQueryAction,
         RecipeFiltersRequestData $recipeFiltersRequestData,
         RecipeFiltersAction $recipeFiltersAction,
         RecipeSearchRequestData $recipeSearchRequestData,
-        RecipeSearchAction $recipeSearchAction
+        RecipeSearchAction $recipeSearchAction,
     ): Response {
-        $currentWorkspace = $workspaceGetCurrentAction($this->authenticatedUser());
+        $user = $this->authenticatedUser();
+        $workspace = $this->currentWorkspace();
 
-        $plannedMeals = $plannedMealWeekQueryAction($currentWorkspace, $plannedMealIndexRequestData->week);
+        $plannedMealPermissionsData = PlannedMealPermissionsData::fromModel($workspace, $user);
+        $plannedMeals = $plannedMealWeekQueryAction($workspace, $plannedMealIndexRequestData->week);
 
         $recipeQuery = Recipe::query()
-            ->where('user_id', $this->authenticatedUser()->id)
+            ->where('user_id', $user->id)
             ->orderBy('created_at', 'desc')
             ->with(['mealTimes', 'ingredients', 'steps', 'tags']);
 
-        $recipeQuery = $recipeFiltersAction($this->authenticatedUser(), $recipeQuery, $recipeFiltersRequestData);
-        $recipeQuery = $recipeSearchAction($this->authenticatedUser(), $recipeQuery, $recipeSearchRequestData);
-
-        $tags = Tag::query()->where('user_id', $this->authenticatedUser()->id)->get();
+        $recipeQuery = $recipeFiltersAction($user, $recipeQuery, $recipeFiltersRequestData);
+        $recipeQuery = $recipeSearchAction($user, $recipeQuery, $recipeSearchRequestData);
 
         $weekStart = $plannedMealIndexRequestData->week
             ? Carbon::parse($plannedMealIndexRequestData->week)->startOf('week')
@@ -83,34 +83,51 @@ class PlannedMealController extends Controller
 
         return Inertia::render('meal-planning/index', [
             'weekStart' => $weekStart->toISOString(),
-            'mealTimes' => MealTime::all(),
-            'plannedMeals' => PlannedMealResourceData::collect($plannedMeals),
+            'mealTimes' => fn () => MealTime::all(),
+            'plannedMeals' => $plannedMeals->map(
+                fn (PlannedMeal $plannedMeal) => PlannedMealResourceData::fromModel(
+                    $plannedMeal,
+                    $user,
+                    $plannedMealPermissionsData->update_planned_meal,
+                ),
+            ),
             'plannedMealImages' => $plannedMealImages,
             'recipes' => Inertia::scroll(fn () => new RecipeCollection($recipeQuery->paginate(10))),
-            'tags' => TagResourceData::collect($tags),
-            'workspace_data' => [
-                'current_workspace' => WorkspaceResourceData::from($currentWorkspace),
-                'workspaces' => WorkspaceResourceData::collect($this->authenticatedUser()->workspaces),
-                'pending_invitations' => WorkspaceInvitationResourceData::collect($this->authenticatedUser()->workspacesInvitations()
-                    ->where('expires_at', '>', now())
-                    ->with(['workspace', 'invitedBy'])
-                    ->get()),
-            ],
+            'tags' => fn () => TagResourceData::collect(Tag::query()->where('user_id', $user->id)->get()),
+            'active_workspace_id' => $workspace->id,
+            'workspace_data' => fn () => WorkspaceResourceData::forPage($user, $workspace),
+            'can' => $plannedMealPermissionsData,
         ]);
     }
 
     public function store(
-        PlannedMealStoreRequestData $plannedMealStoreRequest,
-        WorkspaceGetCurrentAction $workspaceGetCurrentAction,
+        PlannedMealStoreRequestData $plannedMealStoreRequestData,
         PlannedMealStoreAction $plannedMealStoreAction,
     ): RedirectResponse {
         try {
-            $currentWorkspace = $workspaceGetCurrentAction($this->authenticatedUser());
+            $workspace = $this->currentWorkspace();
 
-            $plannedMealStoreAction->execute($this->authenticatedUser(), $currentWorkspace, $plannedMealStoreRequest);
+            $plannedMealStoreAction->execute($this->authenticatedUser(), $workspace, $plannedMealStoreRequestData);
 
             return back()->with('success', PlannedMealStoredMessage::message());
-        } catch (Exception $e) {
+        } catch (AuthorizationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function copy(
+        PlannedMealCopyRequestData $plannedMealCopyRequestData,
+        PlannedMealCopyAction $plannedMealCopyAction,
+    ): RedirectResponse {
+        try {
+            $plannedMealCopyAction->execute(
+                $this->authenticatedUser(),
+                $this->currentWorkspace(),
+                $plannedMealCopyRequestData,
+            );
+
+            return back()->with('success', PlannedMealStoredMessage::message());
+        } catch (AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
@@ -121,12 +138,11 @@ class PlannedMealController extends Controller
         PlannedMealUpdateAction $plannedMealUpdateAction,
     ): RedirectResponse {
         try {
-            Gate::authorize('update', $plannedMeal);
-
             $plannedMealUpdateAction->execute(
                 $this->authenticatedUser(),
+                $this->currentWorkspace(),
                 $plannedMeal,
-                $plannedMealUpdateRequestData
+                $plannedMealUpdateRequestData,
             );
 
             return back()->with('success', PlannedMealUpdatedMessage::message());
@@ -138,51 +154,41 @@ class PlannedMealController extends Controller
     public function destroy(
         PlannedMealDestroyRequestData $plannedMealDestroyRequestData,
         PlannedMealDestroyAction $plannedMealDestroyAction,
-        WorkspaceGetCurrentAction $workspaceGetCurrentAction,
     ): RedirectResponse {
         try {
-            $currentWorkspace = $workspaceGetCurrentAction($this->authenticatedUser());
+            $workspace = $this->currentWorkspace();
 
-            $deletedCount = $plannedMealDestroyAction->execute($this->authenticatedUser(), $currentWorkspace, $plannedMealDestroyRequestData);
+            $deletedCount = $plannedMealDestroyAction->execute(
+                $this->authenticatedUser(),
+                $workspace,
+                $plannedMealDestroyRequestData,
+            );
 
-            $successMessage = $deletedCount > 1
-                ? PlannedMealsUnplannedMessage::message()
-                : PlannedMealUnplannedMessage::message();
+            $successMessage =
+                $deletedCount > 1 ? PlannedMealsUnplannedMessage::message() : PlannedMealUnplannedMessage::message();
 
             return back()->with('success', $successMessage);
-        } catch (Exception $e) {
+        } catch (AuthorizationException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
     public function generatePlan(
-        WorkspaceGetCurrentAction $workspaceGetCurrentAction,
-        PlannedMealGeneratePlanRequestData $plannedMealPlanGenerationRequestData,
+        PlannedMealGeneratePlanRequestData $plannedMealGeneratePlanRequestData,
         PlannedMealGeneratePlanAction $plannedMealGeneratePlanAction,
     ): RedirectResponse {
         try {
-            $currentWorkspace = $workspaceGetCurrentAction($this->authenticatedUser());
-
-            Gate::authorize('editPlanning', $currentWorkspace);
+            $workspace = $this->currentWorkspace();
 
             $createdCount = $plannedMealGeneratePlanAction->execute(
                 $this->authenticatedUser(),
-                $currentWorkspace,
-                $plannedMealPlanGenerationRequestData,
+                $workspace,
+                $plannedMealGeneratePlanRequestData,
             );
 
-            return back()->with(
-                'success',
-                MealPlanGeneratedMessage::forCreatedCount($createdCount)
-            );
-        } catch (
-            Exception
-            |AuthorizationException $e
-        ) {
-            return back()->with(
-                'error',
-                $e->getMessage()
-            );
+            return back()->with('success', MealPlanGeneratedMessage::forCreatedCount($createdCount));
+        } catch (AuthorizationException $e) {
+            return back()->with('error', $e->getMessage());
         }
     }
 }

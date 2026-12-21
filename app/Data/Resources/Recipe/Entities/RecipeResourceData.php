@@ -22,20 +22,16 @@ class RecipeResourceData extends Data
         public int $preparation_time,
         public int $cooking_time,
         /** @var Collection<int, MealTimeResourceData> */
-        #[LiteralTypeScriptType('Array<MealTimeResourceData>')]
-        public Collection $meal_times,
+        #[LiteralTypeScriptType('Array<MealTimeResourceData>')] public Collection $meal_times,
 
         /** @var Lazy|Collection<int, RecipeIngredientResourceData> */
-        #[LiteralTypeScriptType('Array<RecipeIngredientResourceData>|undefined')]
-        public Lazy|Collection $ingredients,
+        #[LiteralTypeScriptType('Array<RecipeIngredientResourceData>|undefined')] public Lazy|Collection $ingredients,
 
         /** @var Collection<int, StepResourceData> */
-        #[LiteralTypeScriptType('Array<StepResourceData>')]
-        public Collection $steps,
+        #[LiteralTypeScriptType('Array<StepResourceData>')] public Collection $steps,
 
         /** @var Collection<int, TagResourceData> */
-        #[LiteralTypeScriptType('Array<TagResourceData>')]
-        public Collection $tags,
+        #[LiteralTypeScriptType('Array<TagResourceData>')] public Collection $tags,
         public ?string $image_url,
         public ?CarbonImmutable $created_at,
         public ?CarbonImmutable $updated_at,

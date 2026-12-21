@@ -1,7 +1,6 @@
 <?php
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Demo access
@@ -28,5 +27,4 @@ return [
     'link_expires_at' => env('DEMO_LINK_EXPIRES_AT'),
 
     'account_days' => (int) env('DEMO_ACCOUNT_DAYS', 30),
-
 ];

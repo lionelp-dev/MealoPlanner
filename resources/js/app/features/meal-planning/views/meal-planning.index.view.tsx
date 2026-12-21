@@ -14,7 +14,6 @@ import { usePlannedMealsContextValue } from '../inertia.adapter';
 import { NavWorkspaceSwitcher } from '@/app/components/nav-workspace-switcher';
 import { PageContainer } from '@/app/components/page-container';
 import WeekSelector from '@/app/components/week-selector';
-import { useWorkspacePermissions } from '@/app/hooks/use-workspace-permissions';
 import AppLayout from '@/app/layouts/app-layout';
 import { Head, InfiniteScroll } from '@inertiajs/react';
 import { type CSSProperties, useEffect, useState } from 'react';
@@ -23,13 +22,10 @@ import { useTranslation } from 'react-i18next';
 export function MealPlanningIndexView() {
   const { t } = useTranslation();
 
-  const { weekStart, workspace_data } = usePlannedMealsContextValue();
-
-  const { canGenerateMealPlan } = useWorkspacePermissions();
+  const { recipes, weekStart, workspace_data, can } =
+    usePlannedMealsContextValue();
 
   const { weekPlannedMeals } = useWeekPlannedMeals();
-
-  const { recipes } = usePlannedMealsContextValue();
 
   const {
     activeDayId,
@@ -106,8 +102,8 @@ export function MealPlanningIndexView() {
     ),
     headerRightContent: (
       <div className="flex items-end gap-2.5 max-lg:flex-col min-lg:flex-row-reverse">
-        <NavWorkspaceSwitcher workspace_data={workspace_data} />
-        {canGenerateMealPlan && <MealPlanGenerationPopover />}
+        <NavWorkspaceSwitcher workspace_data={workspace_data} can={can} />
+        {can.generate_meal_plan && <MealPlanGenerationPopover />}
       </div>
     ),
     children: (
@@ -171,19 +167,21 @@ export function MealPlanningIndexView() {
               )}
             </RecipeDetailPanelContainer>
 
-            <MealPlanDialog>
-              <div className="overflow-y-scroll">
-                <InfiniteScroll data="recipes">
-                  <div className="grid w-full min-w-0 grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-x-5.25 gap-y-5">
-                    {recipes.data.map((recipe) => {
-                      return (
-                        <MealPlanRecipeCard key={recipe.id} recipe={recipe} />
-                      );
-                    })}
-                  </div>
-                </InfiniteScroll>
-              </div>
-            </MealPlanDialog>
+            {can.create_planned_meal && (
+              <MealPlanDialog>
+                <div className="overflow-y-scroll">
+                  <InfiniteScroll data="recipes">
+                    <div className="grid w-full min-w-0 grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-x-5.25 gap-y-5">
+                      {recipes.data.map((recipe) => {
+                        return (
+                          <MealPlanRecipeCard key={recipe.id} recipe={recipe} />
+                        );
+                      })}
+                    </div>
+                  </InfiniteScroll>
+                </div>
+              </MealPlanDialog>
+            )}
           </div>
         </PageContainer>
       </div>

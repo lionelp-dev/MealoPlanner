@@ -6,6 +6,7 @@ import { workspaceCreationStore } from '@/app/features/workspaces/stores/workspa
 import { workspaceInvitationModalStore } from '@/app/features/workspaces/stores/workspace-invitation-modal-store';
 import { cn } from '@/app/lib/';
 import { capitalize, pluralize } from '@/app/utils/';
+import { switchMethod } from '@/routes/workspaces';
 import { WorkspaceData } from '@/types';
 import { router } from '@inertiajs/react';
 import * as Popover from '@radix-ui/react-popover';
@@ -25,15 +26,18 @@ import { useTranslation } from 'react-i18next';
 type Props = {
   className?: ClassValue;
   workspace_data: WorkspaceData;
+  can: import('@/types/generated').WorkspacePagePermissionsData;
 };
 
-export function NavWorkspaceSwitcher({ workspace_data, className }: Props) {
+export function NavWorkspaceSwitcher({
+  workspace_data,
+  className,
+  can,
+}: Props) {
   const { t, i18n } = useTranslation();
   const [isWorkspaceSwitcherPopoverOpen, setWorkspaceSwitcherPopoverOpen] =
     useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  if (!workspace_data) return null;
 
   const { current_workspace, workspaces } = workspace_data;
 
@@ -44,7 +48,7 @@ export function NavWorkspaceSwitcher({ workspace_data, className }: Props) {
     if (isLoading || workspaceId === current_workspace?.id) return;
 
     router.post(
-      `/workspaces/${workspaceId}/switch`,
+      switchMethod.url(workspaceId),
       {},
       {
         onBefore: () => setIsLoading(true),
@@ -233,14 +237,16 @@ export function NavWorkspaceSwitcher({ workspace_data, className }: Props) {
               >
                 {t('workspace.actions', 'Actions')}
               </Typography>
-              <button
-                className="btn h-fit w-fit gap-2 border-none font-normal text-muted-foreground btn-ghost hover:bg-transparent hover:text-secondary hover:underline"
-                onClick={() => openWorkspaceCreationModal()}
-              >
-                <Plus className="h-4 w-4 shrink-0 pt-[2px]" />
-                {t('workspace.createNew', 'Créer un espace')}
-              </button>
-              {!current_workspace.is_default && (
+              {can.create_workspace && (
+                <button
+                  className="btn h-fit w-fit gap-2 border-none font-normal text-muted-foreground btn-ghost hover:bg-transparent hover:text-secondary hover:underline"
+                  onClick={() => openWorkspaceCreationModal()}
+                >
+                  <Plus className="h-4 w-4 shrink-0 pt-[2px]" />
+                  {t('workspace.createNew', 'Créer un espace')}
+                </button>
+              )}
+              {!current_workspace.is_personal && (
                 <button
                   className="btn h-fit w-fit gap-2 border-none font-normal text-muted-foreground btn-ghost hover:bg-transparent hover:text-secondary hover:underline"
                   onClick={() =>
@@ -248,7 +254,7 @@ export function NavWorkspaceSwitcher({ workspace_data, className }: Props) {
                   }
                 >
                   <Settings className="h-4 w-4 shrink-0 pt-[2px]" />
-                  {t('workspace.manageInvitations', 'Gérer les invitations')}
+                  {t('workspace.members.title', 'Membres')}
                 </button>
               )}
             </div>
@@ -256,7 +262,7 @@ export function NavWorkspaceSwitcher({ workspace_data, className }: Props) {
         </Popover.Portal>
       </Popover.Root>
       <WorkspaceInvitationModal workspace_data={workspace_data} />
-      <WorkspaceCreationModal />
+      {can.create_workspace && <WorkspaceCreationModal />}
       <WorkspaceEditModal workspace_data={workspace_data} />
     </>
   );

@@ -18,8 +18,8 @@ Planifier des repas à plusieurs exige de savoir à quel groupe appartiennent le
 | --- | --- |
 | Workspace par défaut | Le workspace par défaut est créé automatiquement à l'inscription |
 | Protection du workspace par défaut | Le workspace par défaut ne peut pas être modifié, supprimé, converti ou utilisé pour inviter des membres. |
-| Workspace supplémentaire | Un utilisateur peut créer d'autres workspaces personnels ou partagés.<br>Ils peuvent accueillir des membres avec des permissions différentes.<br>Un workspace non défini comme workspace par défaut peut changer de type |
-| Workspace personnel | Convertir un workspace personnel en workspace partagé est autorisé. |
+| Workspace supplémentaire | Un utilisateur peut créer d'autres workspaces personnels ou partagés.<br>Seuls les espaces partagés peuvent accueillir d'autres membres.<br>Un workspace non défini comme workspace par défaut peut changer de type |
+| Workspace personnel | Le propriétaire doit convertir un espace personnel supplémentaire en espace partagé avant toute invitation. |
 | Workspace partagé | Convertir un workspace partagé en workspace personnel retire tous les membres autres que le propriétaire et supprime les invitations en attente |
 | Isolation | Les plannings, listes de courses et permissions sont isolés par workspace. |
 
@@ -77,6 +77,10 @@ Un repas planifié relie :
 - un moment de repas ;
 - une date ;
 - un nombre de portions.
+
+Un propriétaire ou un éditeur peut planifier directement ses recettes. Pour copier une journée, le serveur relit les repas de l’espace et conserve les recettes, les créneaux et les portions. Il attribue les copies au membre qui colle la journée. La recette reste immuable. Seul le propriétaire du repas et de sa recette peut modifier les portions, y compris par fusion.
+
+Quand un membre quitte un espace ou en est retiré, ses repas et les utilisations de ses recettes dans cet espace sont supprimés. Ses recettes personnelles et ses autres espaces sont préservés. Un lecteur peut consulter le planning, les recettes planifiées, les membres et les courses.
 
 Les repas planifiés servent de base à la génération des listes de courses.
 

@@ -26,26 +26,28 @@ class DemoInviteController extends Controller
         ]);
     }
 
-    public function store(DemoInviteStoreRequestData $data): RedirectResponse
+    public function store(DemoInviteStoreRequestData $demoInviteStoreRequestData): RedirectResponse
     {
         DemoInvite::query()->create([
             'token' => (string) Str::uuid(),
-            'label' => $data->label,
-            'max_uses' => $data->max_uses,
-            'expires_at' => $data->expires_at,
-            'is_active' => $data->is_active,
+            'label' => $demoInviteStoreRequestData->label,
+            'max_uses' => $demoInviteStoreRequestData->max_uses,
+            'expires_at' => $demoInviteStoreRequestData->expires_at,
+            'is_active' => $demoInviteStoreRequestData->is_active,
         ]);
 
         return back()->with('success', 'Demo link created.');
     }
 
-    public function update(DemoInvite $demoInvite, DemoInviteUpdateRequestData $data): RedirectResponse
-    {
+    public function update(
+        DemoInvite $demoInvite,
+        DemoInviteUpdateRequestData $demoInviteUpdateRequestData,
+    ): RedirectResponse {
         $demoInvite->update([
-            'label' => $data->label,
-            'max_uses' => $data->max_uses,
-            'expires_at' => $data->expires_at,
-            'is_active' => $data->is_active,
+            'label' => $demoInviteUpdateRequestData->label,
+            'max_uses' => $demoInviteUpdateRequestData->max_uses,
+            'expires_at' => $demoInviteUpdateRequestData->expires_at,
+            'is_active' => $demoInviteUpdateRequestData->is_active,
         ]);
 
         return back()->with('success', 'Demo link updated.');

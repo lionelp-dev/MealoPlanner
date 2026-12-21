@@ -3,11 +3,11 @@ import type { MealTime } from '../../data/requests/recipe/entities/meal_time.sch
 import { INGREDIENT_CATEGORIES } from '../../data/recipe_catalog.ts'
 import { recipeCriteriaPrompt, RECIPE_CRITERIA_RULES } from './recipe_criteria.prompt.ts'
 
-export function recipePrompt(request: RecipeNameResult) {
+export function recipePrompt(recipeNameResult: RecipeNameResult) {
   return [
-    `Nom imposé : ${JSON.stringify(request.name)}`,
-    `Moment de repas obligatoire : ${request.requiredMealTimeSlug}`,
-    recipeCriteriaPrompt(request),
+    `Nom imposé : ${JSON.stringify(recipeNameResult.name)}`,
+    `Moment de repas obligatoire : ${recipeNameResult.requiredMealTimeSlug}`,
+    recipeCriteriaPrompt(recipeNameResult),
   ].join('\n')
 }
 

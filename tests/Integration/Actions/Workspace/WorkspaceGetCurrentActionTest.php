@@ -29,12 +29,11 @@ describe('WorkspaceGetCurrentAction', function () {
         actingAs($this->editorUser)->withSession(['current_workspace_id' => $this->sharedWorkspace->id]);
 
         app(WorkspaceMemberDeleteAction::class)->execute(
+            $this->editorUser,
             $this->sharedWorkspace,
-            WorkspaceMemberDeleteRequestData::from(
-                [
-                    'user_id' => $this->editorUser->id,
-                ]
-            )
+            WorkspaceMemberDeleteRequestData::from([
+                'user_id' => $this->editorUser->id,
+            ]),
         );
 
         $currentWorkspace = app(WorkspaceGetCurrentAction::class)($this->editorUser);
@@ -43,5 +42,4 @@ describe('WorkspaceGetCurrentAction', function () {
         expect($currentWorkspace->id)->toBe($editorDefaultWorkspace?->id);
         expect(session('current_workspace_id'))->toBe($editorDefaultWorkspace?->id);
     });
-
 });

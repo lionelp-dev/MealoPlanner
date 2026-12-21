@@ -10,17 +10,14 @@ class StarterRecipesSeeder extends Seeder
 {
     private const RECIPES_PER_MEAL_TIME = 10;
 
-    public function __construct(
-        private User $user,
-        private bool $imageGeneration = true,
-    ) {}
+    public function __construct(private User $user, private bool $imageGeneration = true) {}
 
     public function run(): void
     {
         app(StarterRecipesDispatchAction::class)->execute(
             $this->user,
             self::RECIPES_PER_MEAL_TIME,
-            $this->imageGeneration
+            $this->imageGeneration,
         );
     }
 }

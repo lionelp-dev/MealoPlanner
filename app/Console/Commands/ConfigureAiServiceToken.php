@@ -29,7 +29,11 @@ class ConfigureAiServiceToken extends Command
             }
         }
 
-        if ($hasToken && ! $this->option('force') && ! $this->confirm('Replace the existing AI service token in both environment files?')) {
+        if (
+            $hasToken &&
+            ! $this->option('force') &&
+            ! $this->confirm('Replace the existing AI service token in both environment files?')
+        ) {
             $this->info('No changes made.');
 
             return self::SUCCESS;
@@ -37,10 +41,17 @@ class ConfigureAiServiceToken extends Command
 
         $token = bin2hex(random_bytes(32));
         foreach ($files as $path) {
-            $updated = preg_replace('/^AI_SERVICE_TOKEN=[^\r\n]*/m', "AI_SERVICE_TOKEN={$token}", $contents[$path], -1, $replacements);
+            $updated = preg_replace(
+                '/^AI_SERVICE_TOKEN=[^\r\n]*/m',
+                "AI_SERVICE_TOKEN={$token}",
+                $contents[$path],
+                -1,
+                $replacements,
+            );
 
             if ($updated !== null && $replacements === 0) {
-                $updated = rtrim($updated, "\r\n").($updated === '' ? '' : PHP_EOL)."AI_SERVICE_TOKEN={$token}".PHP_EOL;
+                $updated =
+                    rtrim($updated, "\r\n").($updated === '' ? '' : PHP_EOL)."AI_SERVICE_TOKEN={$token}".PHP_EOL;
             }
 
             if ($updated === null || @file_put_contents($path, $updated, LOCK_EX) !== strlen($updated)) {

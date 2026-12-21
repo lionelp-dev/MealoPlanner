@@ -7,8 +7,5 @@ use Spatie\LaravelData\Data;
 
 class StarterRecipesRequestData extends Data
 {
-    public function __construct(
-        public MealTimeEnum $meal_time,
-        public int $count,
-    ) {}
+    public function __construct(public MealTimeEnum $meal_time, public int $count) {}
 }

@@ -34,9 +34,11 @@ class WorkspaceInvitationFactory extends Factory
      */
     public function editor(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => 'editor',
-        ]);
+        return $this->state(
+            fn (array $attributes) => [
+                'role' => 'editor',
+            ],
+        );
     }
 
     /**
@@ -44,9 +46,11 @@ class WorkspaceInvitationFactory extends Factory
      */
     public function viewer(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => 'viewer',
-        ]);
+        return $this->state(
+            fn (array $attributes) => [
+                'role' => 'viewer',
+            ],
+        );
     }
 
     /**
@@ -54,9 +58,11 @@ class WorkspaceInvitationFactory extends Factory
      */
     public function expired(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'expires_at' => now()->subHour(),
-        ]);
+        return $this->state(
+            fn (array $attributes) => [
+                'expires_at' => now()->subHour(),
+            ],
+        );
     }
 
     /**
@@ -64,8 +70,10 @@ class WorkspaceInvitationFactory extends Factory
      */
     public function expiresAt(\DateTime $date): static
     {
-        return $this->state(fn (array $attributes) => [
-            'expires_at' => $date,
-        ]);
+        return $this->state(
+            fn (array $attributes) => [
+                'expires_at' => $date,
+            ],
+        );
     }
 }

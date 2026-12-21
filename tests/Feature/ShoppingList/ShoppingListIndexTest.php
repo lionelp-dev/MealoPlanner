@@ -26,7 +26,7 @@ test('renders the screen', function () {
                 ->component('shopping-lists/index')
                 ->has('shopping_list_data')
                 ->has('weekStart')
-                ->has('workspace_data')
+                ->has('workspace_data'),
         );
 });
 
@@ -45,7 +45,7 @@ test('shows the current week by default', function () {
                     'planned_date' => $thisWeekDate,
                 ])->toArray(),
             ],
-        ])
+        ]),
     );
     app(PlannedMealStoreAction::class)->execute(
         $this->user,
@@ -57,7 +57,7 @@ test('shows the current week by default', function () {
                     'planned_date' => $nextWeekDate,
                 ])->toArray(),
             ],
-        ])
+        ]),
     );
 
     $thisWeekStart = Carbon::parse($thisWeekDate)->startOfWeek();
@@ -67,7 +67,9 @@ test('shows the current week by default', function () {
         ->assertStatus(200)
         ->assertInertia(function ($page) use ($thisWeekStart) {
             expect($page->toArray()['props']['weekStart'])->toBe($thisWeekStart->format('Y-m-d'));
-            expect($page->toArray()['props']['shopping_list_data']['workspace_id'])->toBe($this->user->defaultWorkspace()->id);
+            expect($page->toArray()['props']['shopping_list_data']['workspace_id'])->toBe(
+                $this->user->defaultWorkspace()->id,
+            );
 
             return true;
         });
@@ -87,7 +89,7 @@ test('filters by week', function () {
                     'planned_date' => $nextWeekDate,
                 ])->toArray(),
             ],
-        ])
+        ]),
     );
 
     $nextWeekStart = Carbon::parse($nextWeekDate)->startOfWeek();
@@ -97,7 +99,9 @@ test('filters by week', function () {
         ->assertStatus(200)
         ->assertInertia(function ($page) use ($nextWeekStart) {
             expect($page->toArray()['props']['weekStart'])->toBe($nextWeekStart->format('Y-m-d'));
-            expect($page->toArray()['props']['shopping_list_data']['workspace_id'])->toBe($this->user->defaultWorkspace()->id);
+            expect($page->toArray()['props']['shopping_list_data']['workspace_id'])->toBe(
+                $this->user->defaultWorkspace()->id,
+            );
 
             return true;
         });

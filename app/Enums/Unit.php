@@ -103,13 +103,7 @@ enum Unit: string
 
     public function isWeight(): bool
     {
-        return in_array($this, [
-            self::Milligram,
-            self::Gram,
-            self::Kilogram,
-            self::Ounce,
-            self::Pound,
-        ]);
+        return in_array($this, [self::Milligram, self::Gram, self::Kilogram, self::Ounce, self::Pound]);
     }
 
     public function isQuantity(): bool

@@ -3,6 +3,7 @@
 namespace App\Actions\PlannedMeal;
 
 use App\Data\Requests\PlannedMeal\PlannedMealStoreRequestData;
+use App\Exceptions\PlannedMeal\PlannedMealStoreAuthorizationException;
 use App\Models\PlannedMeal;
 use App\Models\Recipe;
 use App\Models\User;
@@ -16,20 +17,19 @@ class PlannedMealStoreAction
     /**
      * @return PlannedMeal[]
      */
-    public function execute(
-        User $user,
-        Workspace $workspace,
-        PlannedMealStoreRequestData $plannedMealStoreRequestData
-    ) {
-        foreach ($plannedMealStoreRequestData->planned_meals as $plannedMealData) {
-            $recipe = Recipe::findOrFail($plannedMealData->recipe_id);
-            Gate::forUser($user)->authorize('store', [PlannedMeal::class, $workspace, $recipe]);
-        }
-
+    public function execute(User $user, Workspace $workspace, PlannedMealStoreRequestData $plannedMealStoreRequestData)
+    {
         return DB::transaction(function () use ($user, $workspace, $plannedMealStoreRequestData) {
+            $ids = array_column($plannedMealStoreRequestData->planned_meals, 'recipe_id');
+            $recipes = Recipe::query()->whereKey($ids)->lockForUpdate()->get()->keyBy('id');
+            $workspace->readPermissions($user, function () use ($ids, $recipes, $workspace, $user): void {
+                foreach ($ids as $id) {
+                    $recipe = $recipes->get($id) ?? throw new PlannedMealStoreAuthorizationException;
+                    Gate::forUser($user)->authorize('store', [PlannedMeal::class, $workspace, $recipe]);
+                }
+            });
             $plannedMeals = [];
             foreach ($plannedMealStoreRequestData->planned_meals as $plannedMealData) {
-
                 $parsedDate = Carbon::parse($plannedMealData->planned_date)->format('Y-m-d');
 
                 $plannedMeal = PlannedMeal::query()
@@ -38,6 +38,7 @@ class PlannedMealStoreAction
                     ->where('recipe_id', $plannedMealData->recipe_id)
                     ->where('meal_time_id', $plannedMealData->meal_time_id)
                     ->whereDate('planned_date', $parsedDate)
+                    ->lockForUpdate()
                     ->first();
 
                 if ($plannedMeal) {

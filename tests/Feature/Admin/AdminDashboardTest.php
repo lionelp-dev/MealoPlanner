@@ -28,9 +28,7 @@ it('allows admins to access dashboard', function () {
     $response = actingAs($admin)->get('/admin');
 
     $response->assertSuccessful();
-    $response->assertInertia(fn ($page) => $page
-        ->component('admin/dashboard')
-        ->has('stats'));
+    $response->assertInertia(fn ($page) => $page->component('admin/dashboard')->has('stats'));
 });
 
 it('allows admins whose role is assigned within a workspace context', function () {
@@ -58,7 +56,5 @@ it('prevents non-admins from accessing dashboard', function () {
 it('shows the landing page to non-admins', function () {
     $user = User::factory()->create();
 
-    actingAs($user)->get('/')
-        ->assertSuccessful()
-        ->assertInertia(fn ($page) => $page->component('landing/index'));
+    actingAs($user)->get('/')->assertSuccessful()->assertInertia(fn ($page) => $page->component('landing/index'));
 });

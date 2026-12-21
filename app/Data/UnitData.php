@@ -9,7 +9,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class UnitData extends Data
 {
-    public function __construct(
-        public Unit $value,
-    ) {}
+    public function __construct(public Unit $value) {}
 }

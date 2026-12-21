@@ -10,12 +10,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class RecipeSearchRequestData extends Data
 {
     public function __construct(
-        #[Optional]
-        public ?string $search = null,
-        #[Optional]
-        public ?string $ingredients_search = null,
-        #[Optional]
-        public ?string $tags_search = null,
+        #[Optional] public ?string $search = null,
+        #[Optional] public ?string $ingredients_search = null,
+        #[Optional] public ?string $tags_search = null,
     ) {}
 
     /**

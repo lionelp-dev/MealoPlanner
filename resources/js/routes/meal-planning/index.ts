@@ -8,7 +8,7 @@ import {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::index
- * @see app/Http/Controllers/PlannedMealController.php:47
+ * @see app/Http/Controllers/PlannedMealController.php:48
  * @route '/meal-planning'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -23,7 +23,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::index
- * @see app/Http/Controllers/PlannedMealController.php:47
+ * @see app/Http/Controllers/PlannedMealController.php:48
  * @route '/meal-planning'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -32,7 +32,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::index
- * @see app/Http/Controllers/PlannedMealController.php:47
+ * @see app/Http/Controllers/PlannedMealController.php:48
  * @route '/meal-planning'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -42,7 +42,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::index
- * @see app/Http/Controllers/PlannedMealController.php:47
+ * @see app/Http/Controllers/PlannedMealController.php:48
  * @route '/meal-planning'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -52,7 +52,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::index
- * @see app/Http/Controllers/PlannedMealController.php:47
+ * @see app/Http/Controllers/PlannedMealController.php:48
  * @route '/meal-planning'
  */
 const indexForm = (
@@ -64,7 +64,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::index
- * @see app/Http/Controllers/PlannedMealController.php:47
+ * @see app/Http/Controllers/PlannedMealController.php:48
  * @route '/meal-planning'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -74,7 +74,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::index
- * @see app/Http/Controllers/PlannedMealController.php:47
+ * @see app/Http/Controllers/PlannedMealController.php:48
  * @route '/meal-planning'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -90,95 +90,8 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm;
 
 /**
- * @see \App\Http\Controllers\PlannedMealController::create
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/create'
- */
-export const create = (
-  options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
-  url: create.url(options),
-  method: 'get',
-});
-
-create.definition = {
-  methods: ['get', 'head'],
-  url: '/meal-planning/create',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::create
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/create'
- */
-create.url = (options?: RouteQueryOptions) => {
-  return create.definition.url + queryParams(options);
-};
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::create
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/create'
- */
-create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-  url: create.url(options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::create
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/create'
- */
-create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-  url: create.url(options),
-  method: 'head',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::create
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/create'
- */
-const createForm = (
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: create.url(options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::create
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/create'
- */
-createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-  action: create.url(options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::create
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/create'
- */
-createForm.head = (
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: create.url({
-    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-      _method: 'HEAD',
-      ...(options?.query ?? options?.mergeQuery ?? {}),
-    },
-  }),
-  method: 'get',
-});
-
-create.form = createForm;
-
-/**
  * @see \App\Http\Controllers\PlannedMealController::store
- * @see app/Http/Controllers/PlannedMealController.php:102
+ * @see app/Http/Controllers/PlannedMealController.php:105
  * @route '/meal-planning'
  */
 export const store = (
@@ -195,7 +108,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::store
- * @see app/Http/Controllers/PlannedMealController.php:102
+ * @see app/Http/Controllers/PlannedMealController.php:105
  * @route '/meal-planning'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -204,7 +117,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::store
- * @see app/Http/Controllers/PlannedMealController.php:102
+ * @see app/Http/Controllers/PlannedMealController.php:105
  * @route '/meal-planning'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -214,7 +127,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::store
- * @see app/Http/Controllers/PlannedMealController.php:102
+ * @see app/Http/Controllers/PlannedMealController.php:105
  * @route '/meal-planning'
  */
 const storeForm = (
@@ -226,7 +139,7 @@ const storeForm = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::store
- * @see app/Http/Controllers/PlannedMealController.php:102
+ * @see app/Http/Controllers/PlannedMealController.php:105
  * @route '/meal-planning'
  */
 storeForm.post = (
@@ -239,308 +152,8 @@ storeForm.post = (
 store.form = storeForm;
 
 /**
- * @see \App\Http\Controllers\PlannedMealController::show
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}'
- */
-export const show = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
-  url: show.url(args, options),
-  method: 'get',
-});
-
-show.definition = {
-  methods: ['get', 'head'],
-  url: '/meal-planning/{planned_meal}',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::show
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}'
- */
-show.url = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-) => {
-  if (typeof args === 'string' || typeof args === 'number') {
-    args = { planned_meal: args };
-  }
-
-  if (Array.isArray(args)) {
-    args = {
-      planned_meal: args[0],
-    };
-  }
-
-  args = applyUrlDefaults(args);
-
-  const parsedArgs = {
-    planned_meal: args.planned_meal,
-  };
-
-  return (
-    show.definition.url
-      .replace('{planned_meal}', parsedArgs.planned_meal.toString())
-      .replace(/\/+$/, '') + queryParams(options)
-  );
-};
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::show
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}'
- */
-show.get = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
-  url: show.url(args, options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::show
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}'
- */
-show.head = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteDefinition<'head'> => ({
-  url: show.url(args, options),
-  method: 'head',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::show
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}'
- */
-const showForm = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: show.url(args, options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::show
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}'
- */
-showForm.get = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: show.url(args, options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::show
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}'
- */
-showForm.head = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: show.url(args, {
-    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-      _method: 'HEAD',
-      ...(options?.query ?? options?.mergeQuery ?? {}),
-    },
-  }),
-  method: 'get',
-});
-
-show.form = showForm;
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::edit
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}/edit'
- */
-export const edit = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
-  url: edit.url(args, options),
-  method: 'get',
-});
-
-edit.definition = {
-  methods: ['get', 'head'],
-  url: '/meal-planning/{planned_meal}/edit',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::edit
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}/edit'
- */
-edit.url = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-) => {
-  if (typeof args === 'string' || typeof args === 'number') {
-    args = { planned_meal: args };
-  }
-
-  if (Array.isArray(args)) {
-    args = {
-      planned_meal: args[0],
-    };
-  }
-
-  args = applyUrlDefaults(args);
-
-  const parsedArgs = {
-    planned_meal: args.planned_meal,
-  };
-
-  return (
-    edit.definition.url
-      .replace('{planned_meal}', parsedArgs.planned_meal.toString())
-      .replace(/\/+$/, '') + queryParams(options)
-  );
-};
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::edit
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}/edit'
- */
-edit.get = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
-  url: edit.url(args, options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::edit
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}/edit'
- */
-edit.head = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteDefinition<'head'> => ({
-  url: edit.url(args, options),
-  method: 'head',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::edit
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}/edit'
- */
-const editForm = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: edit.url(args, options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::edit
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}/edit'
- */
-editForm.get = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: edit.url(args, options),
-  method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\PlannedMealController::edit
- * @see app/Http/Controllers/PlannedMealController.php:0
- * @route '/meal-planning/{planned_meal}/edit'
- */
-editForm.head = (
-  args:
-    | { planned_meal: string | number }
-    | [planned_meal: string | number]
-    | string
-    | number,
-  options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
-  action: edit.url(args, {
-    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-      _method: 'HEAD',
-      ...(options?.query ?? options?.mergeQuery ?? {}),
-    },
-  }),
-  method: 'get',
-});
-
-edit.form = editForm;
-
-/**
  * @see \App\Http\Controllers\PlannedMealController::update
- * @see app/Http/Controllers/PlannedMealController.php:118
+ * @see app/Http/Controllers/PlannedMealController.php:131
  * @route '/meal-planning/{planned_meal}'
  */
 export const update = (
@@ -562,7 +175,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::update
- * @see app/Http/Controllers/PlannedMealController.php:118
+ * @see app/Http/Controllers/PlannedMealController.php:131
  * @route '/meal-planning/{planned_meal}'
  */
 update.url = (
@@ -598,7 +211,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::update
- * @see app/Http/Controllers/PlannedMealController.php:118
+ * @see app/Http/Controllers/PlannedMealController.php:131
  * @route '/meal-planning/{planned_meal}'
  */
 update.put = (
@@ -615,7 +228,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::update
- * @see app/Http/Controllers/PlannedMealController.php:118
+ * @see app/Http/Controllers/PlannedMealController.php:131
  * @route '/meal-planning/{planned_meal}'
  */
 update.patch = (
@@ -632,7 +245,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::update
- * @see app/Http/Controllers/PlannedMealController.php:118
+ * @see app/Http/Controllers/PlannedMealController.php:131
  * @route '/meal-planning/{planned_meal}'
  */
 const updateForm = (
@@ -654,7 +267,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::update
- * @see app/Http/Controllers/PlannedMealController.php:118
+ * @see app/Http/Controllers/PlannedMealController.php:131
  * @route '/meal-planning/{planned_meal}'
  */
 updateForm.put = (
@@ -676,7 +289,7 @@ updateForm.put = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::update
- * @see app/Http/Controllers/PlannedMealController.php:118
+ * @see app/Http/Controllers/PlannedMealController.php:131
  * @route '/meal-planning/{planned_meal}'
  */
 updateForm.patch = (
@@ -699,8 +312,66 @@ updateForm.patch = (
 update.form = updateForm;
 
 /**
+ * @see \App\Http\Controllers\PlannedMealController::copy
+ * @see app/Http/Controllers/PlannedMealController.php:120
+ * @route '/meal-planning/copy'
+ */
+export const copy = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+  url: copy.url(options),
+  method: 'post',
+});
+
+copy.definition = {
+  methods: ['post'],
+  url: '/meal-planning/copy',
+} satisfies RouteDefinition<['post']>;
+
+/**
+ * @see \App\Http\Controllers\PlannedMealController::copy
+ * @see app/Http/Controllers/PlannedMealController.php:120
+ * @route '/meal-planning/copy'
+ */
+copy.url = (options?: RouteQueryOptions) => {
+  return copy.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\PlannedMealController::copy
+ * @see app/Http/Controllers/PlannedMealController.php:120
+ * @route '/meal-planning/copy'
+ */
+copy.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+  url: copy.url(options),
+  method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\PlannedMealController::copy
+ * @see app/Http/Controllers/PlannedMealController.php:120
+ * @route '/meal-planning/copy'
+ */
+const copyForm = (
+  options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+  action: copy.url(options),
+  method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\PlannedMealController::copy
+ * @see app/Http/Controllers/PlannedMealController.php:120
+ * @route '/meal-planning/copy'
+ */
+copyForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+  action: copy.url(options),
+  method: 'post',
+});
+
+copy.form = copyForm;
+
+/**
  * @see \App\Http\Controllers\PlannedMealController::destroy
- * @see app/Http/Controllers/PlannedMealController.php:138
+ * @see app/Http/Controllers/PlannedMealController.php:149
  * @route '/meal-planning'
  */
 export const destroy = (
@@ -717,7 +388,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::destroy
- * @see app/Http/Controllers/PlannedMealController.php:138
+ * @see app/Http/Controllers/PlannedMealController.php:149
  * @route '/meal-planning'
  */
 destroy.url = (options?: RouteQueryOptions) => {
@@ -726,7 +397,7 @@ destroy.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::destroy
- * @see app/Http/Controllers/PlannedMealController.php:138
+ * @see app/Http/Controllers/PlannedMealController.php:149
  * @route '/meal-planning'
  */
 destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -736,7 +407,7 @@ destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::destroy
- * @see app/Http/Controllers/PlannedMealController.php:138
+ * @see app/Http/Controllers/PlannedMealController.php:149
  * @route '/meal-planning'
  */
 const destroyForm = (
@@ -753,7 +424,7 @@ const destroyForm = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::destroy
- * @see app/Http/Controllers/PlannedMealController.php:138
+ * @see app/Http/Controllers/PlannedMealController.php:149
  * @route '/meal-planning'
  */
 destroyForm.delete = (
@@ -772,7 +443,7 @@ destroy.form = destroyForm;
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::generate
- * @see app/Http/Controllers/PlannedMealController.php:158
+ * @see app/Http/Controllers/PlannedMealController.php:168
  * @route '/meal-planning/generate'
  */
 export const generate = (
@@ -789,7 +460,7 @@ generate.definition = {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::generate
- * @see app/Http/Controllers/PlannedMealController.php:158
+ * @see app/Http/Controllers/PlannedMealController.php:168
  * @route '/meal-planning/generate'
  */
 generate.url = (options?: RouteQueryOptions) => {
@@ -798,7 +469,7 @@ generate.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::generate
- * @see app/Http/Controllers/PlannedMealController.php:158
+ * @see app/Http/Controllers/PlannedMealController.php:168
  * @route '/meal-planning/generate'
  */
 generate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -808,7 +479,7 @@ generate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::generate
- * @see app/Http/Controllers/PlannedMealController.php:158
+ * @see app/Http/Controllers/PlannedMealController.php:168
  * @route '/meal-planning/generate'
  */
 const generateForm = (
@@ -820,7 +491,7 @@ const generateForm = (
 
 /**
  * @see \App\Http\Controllers\PlannedMealController::generate
- * @see app/Http/Controllers/PlannedMealController.php:158
+ * @see app/Http/Controllers/PlannedMealController.php:168
  * @route '/meal-planning/generate'
  */
 generateForm.post = (
@@ -834,11 +505,9 @@ generate.form = generateForm;
 
 const mealPlanning = {
   index: Object.assign(index, index),
-  create: Object.assign(create, create),
   store: Object.assign(store, store),
-  show: Object.assign(show, show),
-  edit: Object.assign(edit, edit),
   update: Object.assign(update, update),
+  copy: Object.assign(copy, copy),
   destroy: Object.assign(destroy, destroy),
   generate: Object.assign(generate, generate),
 };

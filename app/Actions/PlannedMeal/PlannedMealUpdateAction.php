@@ -4,8 +4,8 @@ namespace App\Actions\PlannedMeal;
 
 use App\Data\Requests\PlannedMeal\PlannedMealUpdateRequestData;
 use App\Models\PlannedMeal;
-use App\Models\Recipe;
 use App\Models\User;
+use App\Models\Workspace;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -14,13 +14,19 @@ class PlannedMealUpdateAction
 {
     public function execute(
         User $user,
+        Workspace $workspace,
         PlannedMeal $plannedMeal,
-        PlannedMealUpdateRequestData $plannedMealUpdateRequestData
+        PlannedMealUpdateRequestData $plannedMealUpdateRequestData,
     ): PlannedMeal {
-        Gate::forUser($user)->authorize('update', $plannedMeal);
-
-        return DB::transaction(function () use ($plannedMeal, $plannedMealUpdateRequestData): PlannedMeal {
-            Recipe::findOrFail($plannedMealUpdateRequestData->recipe_id);
+        return DB::transaction(function () use (
+            $user,
+            $workspace,
+            $plannedMeal,
+            $plannedMealUpdateRequestData,
+        ): PlannedMeal {
+            $plannedMeal = PlannedMeal::query()->lockForUpdate()->findOrFail($plannedMeal->id);
+            Gate::forUser($user)->authorize('update', [$plannedMeal, $workspace, $plannedMealUpdateRequestData]);
+            $portions = $plannedMealUpdateRequestData->serving_size ?? $plannedMeal->serving_size;
 
             $parsedDate = Carbon::parse($plannedMealUpdateRequestData->planned_date)->format('Y-m-d');
 
@@ -28,13 +34,15 @@ class PlannedMealUpdateAction
                 ->whereKeyNot($plannedMeal->id)
                 ->where('user_id', $plannedMeal->user_id)
                 ->where('workspace_id', $plannedMeal->workspace_id)
-                ->where('recipe_id', $plannedMealUpdateRequestData->recipe_id)
+                ->where('recipe_id', $plannedMeal->recipe_id)
                 ->where('meal_time_id', $plannedMealUpdateRequestData->meal_time_id)
                 ->whereDate('planned_date', $parsedDate)
+                ->lockForUpdate()
                 ->first();
 
             if ($duplicatePlannedMeal) {
-                $duplicatePlannedMeal->serving_size += $plannedMealUpdateRequestData->serving_size;
+                Gate::forUser($user)->authorize('updateServingSize', $duplicatePlannedMeal);
+                $duplicatePlannedMeal->serving_size += $portions;
                 $duplicatePlannedMeal->save();
 
                 $plannedMeal->delete();
@@ -43,10 +51,9 @@ class PlannedMealUpdateAction
             }
 
             $plannedMeal->update([
-                'recipe_id' => $plannedMealUpdateRequestData->recipe_id,
                 'meal_time_id' => $plannedMealUpdateRequestData->meal_time_id,
                 'planned_date' => $parsedDate,
-                'serving_size' => $plannedMealUpdateRequestData->serving_size,
+                'serving_size' => $portions,
             ]);
 
             return $plannedMeal->refresh();

@@ -1,7 +1,8 @@
+import { useShoppingListsContextValue } from '../inertia.adapter';
 import { Typography } from '@/app/components/Typography';
-import { useWorkspacePermissions } from '@/app/hooks/use-workspace-permissions';
 import { cn } from '@/app/lib/';
 import { capitalize } from '@/app/utils/';
+import shoppingLists from '@/routes/shopping-lists';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,22 +31,24 @@ export default function ShoppingListIngredientRow({
 }: ShoppingListIngredientRowProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { i18n, t } = useTranslation();
-  const { canEditShoppingList } = useWorkspacePermissions();
+  const { active_workspace_id, can } = useShoppingListsContextValue();
   const formattedQuantity = new Intl.NumberFormat(
     i18n.resolvedLanguage ?? i18n.language,
     { maximumFractionDigits: 2 },
   ).format(quantity);
 
   const toggleChecked = async () => {
-    if (!canEditShoppingList || isLoading || externalIsLoading) return;
+    if (!can.update_shopping_list || isLoading || externalIsLoading) return;
 
     router.put(
-      `/shopping-lists`,
+      shoppingLists.update.url(),
       {
         shopping_list_planned_meal_ingredients: onTogglePayload(),
       },
       {
+        headers: { 'X-Workspace-Id': String(active_workspace_id) },
         preserveScroll: true,
+        only: ['shopping_list_data', 'active_workspace_id', 'flash', 'can'],
         onFinish: () => setIsLoading(false),
         onError: () => setIsLoading(false),
       },
@@ -61,7 +64,7 @@ export default function ShoppingListIngredientRow({
       tone={checked ? 'muted' : 'default'}
       className={cn(
         'flex min-h-10 items-center gap-3 rounded-sm px-0.5 py-2 transition-colors select-none hover:bg-secondary/5',
-        canEditShoppingList && 'cursor-pointer',
+        can.update_shopping_list && 'cursor-pointer',
         (isLoading || externalIsLoading) && 'opacity-50',
       )}
     >
@@ -69,10 +72,10 @@ export default function ShoppingListIngredientRow({
         type="checkbox"
         checked={checked}
         onChange={toggleChecked}
-        disabled={!canEditShoppingList || isLoading || externalIsLoading}
+        disabled={!can.update_shopping_list || isLoading || externalIsLoading}
         className={cn(
           'checkbox size-5 shrink-0 rounded-full border-base-300 checkbox-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:opacity-60',
-          canEditShoppingList && 'hover:checkbox-secondary',
+          can.update_shopping_list && 'hover:checkbox-secondary',
           checked && 'checkbox-secondary',
         )}
       />

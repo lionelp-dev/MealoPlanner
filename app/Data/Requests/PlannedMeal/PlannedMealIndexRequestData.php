@@ -9,10 +9,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class PlannedMealIndexRequestData extends Data
 {
-    public function __construct(
-        #[Optional]
-        public ?string $week = null,
-    ) {}
+    public function __construct(#[Optional] public ?string $week = null) {}
 
     /**
      * @return array<string, array<string>>

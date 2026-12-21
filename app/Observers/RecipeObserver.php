@@ -8,9 +8,7 @@ use App\Models\Recipe;
 
 class RecipeObserver
 {
-    public function __construct(
-        private RecipeImageDeleteAction $recipeImageDeleteAction
-    ) {}
+    public function __construct(private RecipeImageDeleteAction $recipeImageDeleteAction) {}
 
     /**
      * Handle the Recipe "deleting" event.
@@ -25,7 +23,7 @@ class RecipeObserver
         // Delete all planned meals for this recipe
         // This will trigger PlannedMealObserver::deleted() for each planned meal
         // which will sync the shopping lists
-        $recipe->plannedMeals()->each(function (PlannedMeal $plannedMeal) {
+        $recipe->plannedMeals()->eachById(function (PlannedMeal $plannedMeal) {
             $plannedMeal->delete();
         });
     }

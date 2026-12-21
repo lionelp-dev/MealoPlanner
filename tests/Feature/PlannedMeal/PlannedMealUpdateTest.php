@@ -20,38 +20,32 @@ describe('PlannedMealUpdate', function () {
     describe('success messages', function () {
         test('when update data is valid', function () {
             /** @var \Tests\TestCase $this */
-            $planned_meals = (app(PlannedMealStoreAction::class))->execute(
+            $planned_meals = app(PlannedMealStoreAction::class)->execute(
                 $this->user,
                 $this->user->defaultWorkspace(),
-                $this->userPlannedMealStoreRequestData
+                $this->userPlannedMealStoreRequestData,
             );
 
             $this->actingAs($this->user)
                 ->put(
-                    route(
-                        'meal-planning.update',
-                        $planned_meals[0]
-                    ),
-                    $this->userPlannedMealUpdateRequestData->transform()
+                    route('meal-planning.update', $planned_meals[0]),
+                    $this->userPlannedMealUpdateRequestData->transform(),
                 )
                 ->assertSessionHas('success', PlannedMealUpdatedMessage::message());
         });
 
         test('when meal is duplicate', function () {
             /** @var \Tests\TestCase $this */
-            $planned_meals = (app(PlannedMealStoreAction::class))->execute(
+            $planned_meals = app(PlannedMealStoreAction::class)->execute(
                 $this->user,
                 $this->user->defaultWorkspace(),
-                $this->userDuplicatePlannedMealStoreRequestData
+                $this->userDuplicatePlannedMealStoreRequestData,
             );
 
             $this->actingAs($this->user)
                 ->put(
-                    route(
-                        'meal-planning.update',
-                        $planned_meals[0]
-                    ),
-                    $this->userPlannedMealUpdateRequestData->transform()
+                    route('meal-planning.update', $planned_meals[0]),
+                    $this->userPlannedMealUpdateRequestData->transform(),
                 )
                 ->assertSessionHas('success', PlannedMealUpdatedMessage::message());
         });
@@ -60,20 +54,16 @@ describe('PlannedMealUpdate', function () {
     describe('validation errors', function () {
         test('when data is invalid', function () {
             /** @var \Tests\TestCase $this */
-            $planned_meals = (app(PlannedMealStoreAction::class))->execute(
+            $planned_meals = app(PlannedMealStoreAction::class)->execute(
                 $this->user,
                 $this->user->defaultWorkspace(),
-                $this->userPlannedMealStoreRequestData
+                $this->userPlannedMealStoreRequestData,
             );
 
             $response = $this->actingAs($this->user)
                 ->put(
-                    route(
-                        'meal-planning.update',
-                        $planned_meals[0]
-                    ),
-                    $this->userInvalidPlannedMealStoreRequestData
-                        ->transform(),
+                    route('meal-planning.update', $planned_meals[0]),
+                    $this->userInvalidPlannedMealStoreRequestData->transform(),
                 )
                 ->assertSessionHasErrors();
         });
@@ -82,21 +72,17 @@ describe('PlannedMealUpdate', function () {
     describe('forbidden messages', function () {
         test('when user is unauthorized', function () {
             /** @var \Tests\TestCase $this */
-            $planned_meals = (app(PlannedMealStoreAction::class))->execute(
+            $planned_meals = app(PlannedMealStoreAction::class)->execute(
                 $this->user,
                 $this->sharedWorkspace,
-                $this->userPlannedMealStoreRequestData
+                $this->userPlannedMealStoreRequestData,
             );
 
             $response = $this->actingAs($this->viewerUser)
                 ->withSession(['current_workspace_id' => $this->sharedWorkspace->id])
                 ->put(
-                    route(
-                        'meal-planning.update',
-                        $planned_meals[0]
-                    ),
-                    $this->viewerPlannedMealUpdateRequestData
-                        ->transform(),
+                    route('meal-planning.update', $planned_meals[0]),
+                    $this->viewerPlannedMealUpdateRequestData->transform(),
                 )
                 ->assertSessionHas('error', PlannedMealUpdateAuthorizationException::message());
         });

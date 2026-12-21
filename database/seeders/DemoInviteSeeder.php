@@ -27,7 +27,7 @@ class DemoInviteSeeder extends Seeder
                 'max_uses' => config('demo.max_uses', 50),
                 'expires_at' => is_string($expiresAt) && $expiresAt !== '' ? $expiresAt : null,
                 'is_active' => true,
-            ]
+            ],
         );
     }
 }

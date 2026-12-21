@@ -18,8 +18,9 @@ beforeEach(function () {
 describe('AcceptWorkspaceInvitation', function () {
     test('cannot accept expired invitation', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->otherInviteeUser)
-            ->post(route('workspace-invitations.accept', $this->sharedWorkspaceExpiredInvitation->token));
+        $response = $this->actingAs($this->otherInviteeUser)->post(
+            route('workspace-invitations.accept', $this->sharedWorkspaceExpiredInvitation->token),
+        );
 
         expect($this->sharedWorkspace->fresh()?->hasUser($this->otherInviteeUser))->toBeFalse();
 
@@ -29,8 +30,9 @@ describe('AcceptWorkspaceInvitation', function () {
 
     test('cannot accept invitation for different email', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->otherUser)
-            ->post(route('workspace-invitations.accept', $this->sharedWorkspaceInvitation->token));
+        $response = $this->actingAs($this->otherUser)->post(
+            route('workspace-invitations.accept', $this->sharedWorkspaceInvitation->token),
+        );
 
         expect($this->sharedWorkspace->fresh()?->hasUser($this->otherUser))->toBeFalse();
 
@@ -40,8 +42,7 @@ describe('AcceptWorkspaceInvitation', function () {
 
     test('cannot accept non-existent invitation', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->inviteeUser)
-            ->post(route('workspace-invitations.accept', 'invalid-token'));
+        $response = $this->actingAs($this->inviteeUser)->post(route('workspace-invitations.accept', 'invalid-token'));
 
         $response->assertStatus(302);
         $response->assertSessionHas('error', WorkspaceInvitationNotFoundException::message());
@@ -49,8 +50,9 @@ describe('AcceptWorkspaceInvitation', function () {
 
     test('invited user can accept invitation', function () {
         /** @var \Tests\TestCase $this */
-        $response = $this->actingAs($this->inviteeUser)
-            ->post(route('workspace-invitations.accept', $this->sharedWorkspaceInvitation->token));
+        $response = $this->actingAs($this->inviteeUser)->post(
+            route('workspace-invitations.accept', $this->sharedWorkspaceInvitation->token),
+        );
 
         expect($this->sharedWorkspace->fresh()?->hasUser($this->inviteeUser))->toBeTrue();
         expect($this->sharedWorkspace->fresh()?->getUserRole($this->inviteeUser))->toBe('editor');

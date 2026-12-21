@@ -28,8 +28,7 @@ class RecipeStoreRequestData extends Data
         public array $steps,
         /** @var TagRequestData[] */
         public array $tags,
-        #[LiteralTypeScriptType('File|null')]
-        public ?UploadedFile $image = null
+        #[LiteralTypeScriptType('File|null')] public ?UploadedFile $image = null,
     ) {}
 
     /**

@@ -12,16 +12,16 @@ class VerifyEmailController extends Controller
     /**
      * Mark the authenticated user's email address as verified.
      */
-    public function __invoke(EmailVerificationRequest $request): RedirectResponse
+    public function __invoke(EmailVerificationRequest $emailVerificationRequest): RedirectResponse
     {
-        $user = $request->user();
+        $user = $emailVerificationRequest->user();
         abort_unless($user instanceof User, 403);
 
         if ($user->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
         }
 
-        $request->fulfill();
+        $emailVerificationRequest->fulfill();
 
         return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
     }

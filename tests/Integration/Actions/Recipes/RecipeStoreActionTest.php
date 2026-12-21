@@ -21,11 +21,15 @@ describe('RecipeStoreAction', function () {
         assertDatabaseHas('recipes', [
             'id' => $this->recipe->id,
             'user_id' => $this->user->id,
-            ...$this->recipeStoreRequestData->except('meal_times', 'ingredients', 'tags', 'steps', 'image')->transform(),
+            ...$this->recipeStoreRequestData
+                ->except('meal_times', 'ingredients', 'tags', 'steps', 'image')
+                ->transform(),
         ]);
 
         expect($this->recipe->ingredients)->toHaveCount(count($this->recipeStoreRequestData->ingredients));
-        expect($this->recipe->tags)->toHaveCount(collect($this->recipeStoreRequestData->tags)->pluck('name')->unique()->count());
+        expect($this->recipe->tags)->toHaveCount(
+            collect($this->recipeStoreRequestData->tags)->pluck('name')->unique()->count(),
+        );
         expect($this->recipe->steps)->toHaveCount(count($this->recipeStoreRequestData->steps));
         expect($this->recipe->mealTimes)->toHaveCount(count($this->recipeStoreRequestData->meal_times));
     });
@@ -42,8 +46,7 @@ describe('RecipeStoreAction', function () {
             ]),
         );
 
-        expect($recipe->image_path)->not->toBeNull()
-            ->and($recipe->image_path)->toContain('_generated_');
+        expect($recipe->image_path)->not->toBeNull()->and($recipe->image_path)->toContain('_generated_');
 
         Storage::disk('recipe_images')->assertExists($recipe->image_path ?? '');
     });
@@ -52,19 +55,15 @@ describe('RecipeStoreAction', function () {
         /** @var \Tests\TestCase $this */
         $this->setUpRecipeImageContext();
 
-        $recipeData = RecipeAIGeneratedStoreRequestData::from([
+        $recipeAIGeneratedStoreRequestData = RecipeAIGeneratedStoreRequestData::from([
             ...$this->recipeStoreRequestData->except('image')->transform(),
             'image' => $this->recipeImage,
             'image_data_url' => 'data:image/png;base64,'.base64_encode('generated image contents'),
         ]);
 
-        $recipe = app(RecipeStoreAction::class)->execute(
-            $this->user,
-            $recipeData,
-        );
+        $recipe = app(RecipeStoreAction::class)->execute($this->user, $recipeAIGeneratedStoreRequestData);
 
-        expect($recipe->image_path)->not->toBeNull()
-            ->and($recipe->image_path)->not->toContain('_generated_');
+        expect($recipe->image_path)->not->toBeNull()->and($recipe->image_path)->not->toContain('_generated_');
 
         Storage::disk('recipe_images')->assertExists($recipe->image_path ?? '');
     });

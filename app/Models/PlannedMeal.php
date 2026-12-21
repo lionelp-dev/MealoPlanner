@@ -31,14 +31,7 @@ class PlannedMeal extends Model
      */
     protected $touches = ['workspace'];
 
-    protected $fillable = [
-        'user_id',
-        'workspace_id',
-        'recipe_id',
-        'meal_time_id',
-        'planned_date',
-        'serving_size',
-    ];
+    protected $fillable = ['user_id', 'workspace_id', 'recipe_id', 'meal_time_id', 'planned_date', 'serving_size'];
 
     /**
      * Get the attributes that should be cast.
