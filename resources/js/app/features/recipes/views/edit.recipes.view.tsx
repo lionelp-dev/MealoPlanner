@@ -7,7 +7,6 @@ import { viewRecipe } from '../repositories/recipes.repository';
 import { useGenerateRecipeImage } from '../repositories/use-generate-recipe-image';
 import { useUpdateRecipe } from '../repositories/use-update-recipe';
 import { Typography } from '@/app/components/Typography';
-import { LanguageSwitcher } from '@/app/components/language-switcher';
 import { PageContainer } from '@/app/components/page-container';
 import { recipeUpdateRequestSchema } from '@/app/data/requests/recipe/schemas/recipe-update.request.schema';
 import { RecipeUpdateRequest } from '@/app/data/requests/recipe/types';
@@ -16,7 +15,14 @@ import AppLayout from '@/app/layouts/app-layout';
 import { base64ToFile } from '@/app/utils';
 import { Head } from '@inertiajs/react';
 import { useStore } from '@tanstack/react-form';
-import { ChefHatIcon, Wand2 } from 'lucide-react';
+import {
+  ChefHatIcon,
+  ClipboardList,
+  Image,
+  Info,
+  Salad,
+  Sparkles,
+} from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -55,8 +61,11 @@ export function EditRecipesView() {
     },
   });
 
-  const { generateRecipeImage, processing: imageGenerating } =
-    useGenerateRecipeImage();
+  const {
+    generateRecipeImage,
+    processing: imageGenerating,
+    errors: imageErrors,
+  } = useGenerateRecipeImage();
 
   const { name, ingredients } = useStore(form.store, (state) => state.values);
 
@@ -70,7 +79,7 @@ export function EditRecipesView() {
         'image',
         base64ToFile(generated_image_data_url, 'image'),
       );
-  }, [generated_image_data_url]);
+  }, [form, generated_image_data_url]);
 
   return (
     <AppLayout
@@ -95,26 +104,28 @@ export function EditRecipesView() {
                   >
                     {isSubmitting
                       ? '...'
-                      : t('common.buttons.update', 'Update')}
+                      : t('recipes.form.saveButton', 'Enregistrer la recette')}
                   </Typography>
                   <ChefHatIcon className="h-4 max-md:hidden" />
                 </button>
               )}
             </form.Subscribe>
             <button
-              type="reset"
+              type="button"
               className="btn max-sm:hidden"
-              onClick={() => recipe && viewRecipe(recipe.id)}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (recipe) viewRecipe(recipe.id);
+              }}
             >
               {t('common.buttons.cancel', 'Cancel')}
             </button>
           </div>
-
-          <LanguageSwitcher />
         </div>
       }
     >
-      <Head title={t('recipes.edit.pageTitle', 'Edit recipe')}></Head>
+      {recipe && <Head title={t('recipes.edit.pageTitle', 'Edit recipe')} />}
       <PageContainer size="default">
         <Typography as="h1" variant="heading" tone="secondary" className="mb-6">
           {t('recipes.edit.title', 'Edit recipe')}
@@ -127,9 +138,10 @@ export function EditRecipesView() {
           className="flex w-full min-w-0 flex-col gap-6"
         >
           <div className="grid w-full min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)] lg:gap-6">
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
               <RecipeFormCard
                 title="Informations générales"
+                icon={ClipboardList}
                 className="order-1 lg:order-none"
               >
                 <form.AppField
@@ -169,7 +181,8 @@ export function EditRecipesView() {
               </RecipeFormCard>
 
               <RecipeFormCard
-                title={`${t('recipes.form.ingredientsTitle', 'Ingredients')} *`}
+                title={`${t('recipes.form.ingredientsTitle', 'Ingredients')}`}
+                icon={Salad}
                 className="order-4 lg:order-none"
               >
                 <RecipeFormIngredientsSection
@@ -181,6 +194,7 @@ export function EditRecipesView() {
 
               <RecipeFormCard
                 title={t('recipes.form.stepsTitle', 'Steps')}
+                icon={ChefHatIcon}
                 className="order-5 lg:order-none"
               >
                 <RecipeFormStepsSection
@@ -191,42 +205,51 @@ export function EditRecipesView() {
               </RecipeFormCard>
             </div>
 
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
               <RecipeFormCard
                 title={t('recipes.form.photoTitle', 'Photo')}
+                icon={Image}
                 className="order-2 lg:order-none"
               >
                 {/* Composant ImageUpload existant */}
                 <form.AppField
                   name="image"
-                  children={(field) => (
-                    <field.ImageUploadField
-                      previewUrl={
-                        generated_image_data_url
-                          ? null
-                          : (recipe?.image_url ?? null)
-                      }
-                      value={field.state.value}
-                      onChange={(file) => {
-                        field.handleChange(file);
-                        if (file) {
-                          form.setFieldValue('remove_image', false);
+                  validators={{
+                    onChange: recipeUpdateRequestSchema.shape.image,
+                  }}
+                  children={(field) => {
+                    return (
+                      <field.ImageUploadField
+                        value={field.state.value}
+                        previewUrl={recipe?.image_url}
+                        onChange={(file) => {
+                          field.handleChange(file);
+                          if (file) form.setFieldValue('remove_image', false);
+                        }}
+                        onRemove={() =>
+                          form.setFieldValue('remove_image', true)
                         }
-                      }}
-                      onRemove={() => form.setFieldValue('remove_image', true)}
-                    />
-                  )}
+                      />
+                    );
+                  }}
                 />
-                <div className="divider">{t('common.or', 'Ou')}</div>
+                {imageErrors &&
+                  imageErrors.map((error) => (
+                    <div key={error} className="alert-sm alert alert-error">
+                      <Typography as="span" variant="caption">
+                        {error}
+                      </Typography>
+                    </div>
+                  ))}
                 <button
                   type="button"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     handleGenerateImage();
                   }}
-                  disabled={imageGenerating || !form.state.values.name}
-                  className="btn max-w-full min-w-0 gap-2 whitespace-normal btn-sm btn-secondary sm:w-fit"
+                  disabled={imageGenerating || !name}
+                  className="btn w-full max-w-full min-w-0 gap-2 border-secondary/20 whitespace-normal btn-soft btn-secondary"
                 >
                   {imageGenerating ? (
                     <>
@@ -245,7 +268,7 @@ export function EditRecipesView() {
                     </>
                   ) : (
                     <>
-                      <Wand2 className="h-4 w-4" />
+                      <Sparkles className="h-4 w-4" />
                       <Typography
                         as="span"
                         variant="body-sm"
@@ -264,6 +287,7 @@ export function EditRecipesView() {
 
               <RecipeFormCard
                 title={t('recipes.form.detailsTitle', 'Détails')}
+                icon={Info}
                 className="order-3 lg:order-none"
               >
                 <form.AppField
@@ -292,6 +316,9 @@ export function EditRecipesView() {
                 <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-3">
                   <form.AppField
                     name="serving_size"
+                    validators={{
+                      onChange: recipeUpdateRequestSchema.shape.serving_size,
+                    }}
                     children={(field) => (
                       <field.NumberField
                         value={field.state.value}
@@ -299,7 +326,7 @@ export function EditRecipesView() {
                           'recipes.form.servingSizeLabel',
                           'Nombre de portions',
                         )}
-                        placeholder="4"
+                        placeholder="1"
                         min="1"
                         max="50"
                       />
@@ -308,6 +335,10 @@ export function EditRecipesView() {
 
                   <form.AppField
                     name="preparation_time"
+                    validators={{
+                      onChange:
+                        recipeUpdateRequestSchema.shape.preparation_time,
+                    }}
                     children={(field) => (
                       <field.NumberField
                         value={field.state.value}
@@ -323,6 +354,9 @@ export function EditRecipesView() {
 
                   <form.AppField
                     name="cooking_time"
+                    validators={{
+                      onChange: recipeUpdateRequestSchema.shape.cooking_time,
+                    }}
                     children={(field) => (
                       <field.NumberField
                         value={field.state.value}
@@ -344,9 +378,13 @@ export function EditRecipesView() {
 
           <div className="flex min-w-0 flex-wrap justify-end gap-2 sm:gap-4">
             <button
-              type="reset"
+              type="button"
               className="btn max-w-full min-w-0"
-              onClick={() => recipe && viewRecipe(recipe.id)}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (recipe) viewRecipe(recipe.id);
+              }}
             >
               {t('common.buttons.cancel', 'Cancel')}
             </button>
@@ -358,7 +396,7 @@ export function EditRecipesView() {
                   tone="inherit"
                   className="min-w-0 truncate"
                 >
-                  {t('common.buttons.update', 'Update')}
+                  {t('recipes.form.saveButton', 'Enregistrer la recette')}
                 </Typography>
                 <ChefHatIcon className="h-4" />
               </form.SubmitButton>

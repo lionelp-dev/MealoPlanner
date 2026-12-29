@@ -59,7 +59,7 @@ export function RecipeAIPrefillSection({ onPrefillSuccess }: Props) {
         className="flex min-h-14 w-full max-w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-secondary/35 bg-base-100 px-4 py-3 transition-colors hover:bg-secondary/5 sm:min-h-16 sm:gap-4 sm:px-5"
         onClick={() => setIsOpen((open) => !open)}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <Wand2 className="h-5 w-5 shrink-0 text-secondary" />
           <Typography
             as="h2"

@@ -1,10 +1,10 @@
-import FieldInfo from './form-field-info';
-import { Typography } from '@/app/components/Typography';
+import FormFieldLayout from './form-field-layout';
 import { useFieldContext } from '@/app/hooks/form-context';
 import { cn } from '@/app/lib/';
+import type { ReactNode } from 'react';
 
 interface TextAreaFieldProps {
-  label?: string;
+  label?: ReactNode;
   placeholder?: string;
   rows?: number;
   className?: string;
@@ -18,17 +18,7 @@ export default function TextAreaField({
 }: TextAreaFieldProps) {
   const field = useFieldContext<string>();
   return (
-    <div className={cn('flex min-w-0 flex-1 flex-col', className)}>
-      {label && (
-        <Typography
-          as="label"
-          variant="label"
-          htmlFor={field.name}
-          className="min-w-0"
-        >
-          {label}
-        </Typography>
-      )}
+    <FormFieldLayout label={label} htmlFor={field.name}>
       <textarea
         id={field.name}
         name={field.name}
@@ -48,7 +38,6 @@ export default function TextAreaField({
         )}
         placeholder={placeholder}
       />
-      <FieldInfo />
-    </div>
+    </FormFieldLayout>
   );
 }

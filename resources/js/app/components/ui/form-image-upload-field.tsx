@@ -1,5 +1,5 @@
 import { Typography } from '@/app/components/Typography';
-import { TrashIcon } from 'lucide-react';
+import { ImagePlus, TrashIcon } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -116,7 +116,7 @@ export function ImageUploadField({
   return (
     <div className={`z-2 flex w-full min-w-0 flex-col gap-4 ${className}`}>
       <div
-        className={`relative flex h-[11lh] w-full min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-1 border-dashed text-center transition-colors ${isDragOver ? 'border-primary bg-primary/5' : 'border-base-300'} ${error ? 'border-error' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : 'hover:border-primary hover:bg-primary/5'} `}
+        className={`relative flex h-48 w-full min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed bg-base-200/20 text-center transition-colors ${isDragOver ? 'border-primary bg-primary/5' : 'border-base-300'} ${error ? 'border-error' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : 'hover:border-primary hover:bg-primary/5'} `}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -162,34 +162,29 @@ export function ImageUploadField({
             )}
           </div>
         ) : (
-          <div className="min-w-0 px-3 py-8">
-            <svg
-              className="mx-auto h-12 w-12 text-base-content/40"
-              stroke="currentColor"
-              fill="none"
-              viewBox="0 0 48 48"
-            >
-              <path
-                d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <div className="mt-4 min-w-0">
-              <Typography as="p" variant="body" className="min-w-0 break-words">
+          <div className="min-w-0 px-3 py-6">
+            <ImagePlus
+              className="mx-auto h-11 w-11 text-secondary/70"
+              strokeWidth={1.5}
+            />
+            <div className="mt-3 min-w-0">
+              <Typography
+                as="p"
+                variant="body-sm"
+                className="min-w-0 break-words"
+              >
                 <Typography
                   as="span"
                   variant="body-sm"
-                  tone="primary"
+                  tone="secondary"
                   weight="medium"
                 >
                   {t(
                     'recipes.form.imageUpload.clickToUpload',
-                    'Click to upload',
+                    'Choisir une photo',
                   )}
                 </Typography>{' '}
-                {t('recipes.form.imageUpload.orDragDrop', 'or drag and drop')}
+                {t('recipes.form.imageUpload.orDragDrop', 'ou la déposer ici')}
               </Typography>
               <Typography
                 as="p"
@@ -199,7 +194,7 @@ export function ImageUploadField({
               >
                 {t(
                   'recipes.form.imageUpload.formats',
-                  'PNG, JPG, WebP up to 5MB',
+                  'PNG, JPG ou WebP · 5 Mo max.',
                 )}
               </Typography>
             </div>

@@ -101,9 +101,10 @@ export const RecipeFormStepsSection = withFieldGroup({
                                 as="span"
                                 variant="body-sm"
                                 weight="semibold"
-                                tone="inverse"
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary"
+                                tone="secondary"
+                                className="badge shrink-0 badge-soft whitespace-nowrap badge-secondary"
                               >
+                                {t('recipes.steps.stepLabel', 'Étape')}{' '}
                                 {index + 1}
                               </Typography>
                               <div className={stepActionsClassName}>
@@ -167,9 +168,10 @@ export const RecipeFormStepsSection = withFieldGroup({
                         as="span"
                         variant="body-sm"
                         weight="semibold"
-                        tone="inverse"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary"
+                        tone="secondary"
+                        className="badge shrink-0 badge-soft whitespace-nowrap badge-secondary"
                       >
+                        {t('recipes.steps.stepLabel', 'Étape')}{' '}
                         {(steps_field.state.value?.length ?? 0) + 1}
                       </Typography>
                       <div className={stepActionsClassName}>

@@ -245,10 +245,16 @@
             "tagsTitle": "Tags",
             "mealTimesTitle": "Meal times",
             "mealTimesPlaceholder": "Select meal times...",
+            "imageUpload": {
+                "clickToUpload": "Choose a photo",
+                "orDragDrop": "or drop it here",
+                "formats": "PNG, JPG or WebP · 5 MB max.",
+                "selectedFile": "Selected file"
+            },
             "saveButton": "Save recipe",
             "cancelButton": "Cancel",
             "imageGeneration": {
-                "button": "Generate with AI",
+                "button": "Generate a photo with AI",
                 "generating": "Generating...",
                 "error": "Failed to generate image. Please try again."
             }

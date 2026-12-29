@@ -121,36 +121,40 @@ export function MealPlanningIndexView() {
             className="flex w-full max-w-full min-w-0 gap-6"
             style={detailPanelStyle}
           >
-            <div
-              className={`grid min-w-0 flex-1 grid-cols-1 gap-x-6.5 gap-y-5.75 lg:grid-cols-2 ${
-                isRecipeDetailMounted ? '2xl:grid-cols-3' : '2xl:grid-cols-4'
-              }`}
-            >
-              {weekPlannedMeals.map((dayPlannedMeals, index) => {
-                const { date } = dayPlannedMeals;
-                const dayId = date.toISODate();
-                const isLastDay = index === weekPlannedMeals.length - 1;
+            <div className="@container/days min-w-0 flex-1">
+              <div
+                className={`grid grid-cols-1 gap-x-6.5 gap-y-5.75 lg:grid-cols-2 lg:@min-[1012px]/days:grid-cols-3 ${
+                  isRecipeDetailMounted
+                    ? ''
+                    : 'lg:@min-[1358px]/days:grid-cols-4'
+                }`}
+              >
+                {weekPlannedMeals.map((dayPlannedMeals, index) => {
+                  const { date } = dayPlannedMeals;
+                  const dayId = date.toISODate();
+                  const isLastDay = index === weekPlannedMeals.length - 1;
 
-                return (
-                  <div
-                    key={dayId}
-                    id={dayId ? `planning-day-marker-${dayId}` : undefined}
-                    className="flex w-full min-w-0 flex-col gap-3 rounded-xl bg-white px-2.5 py-3 pb-3.25"
-                    style={{
-                      ...(isLastDay && lastDayMinHeight
-                        ? { minHeight: lastDayMinHeight }
-                        : {}),
-                      scrollMarginTop: stickyHeight || undefined,
-                    }}
-                  >
-                    <MealPlanDayHeader dayPlannedMeals={dayPlannedMeals} />
-                    <MealPlanSlots
-                      dayPlannedMeals={dayPlannedMeals}
-                      onSelectRecipe={setSelectedRecipe}
-                    />
-                  </div>
-                );
-              })}
+                  return (
+                    <div
+                      key={dayId}
+                      id={dayId ? `planning-day-marker-${dayId}` : undefined}
+                      className="flex w-full min-w-0 flex-col gap-3 rounded-xl bg-white px-2.5 py-3 pb-3.25"
+                      style={{
+                        ...(isLastDay && lastDayMinHeight
+                          ? { minHeight: lastDayMinHeight }
+                          : {}),
+                        scrollMarginTop: stickyHeight || undefined,
+                      }}
+                    >
+                      <MealPlanDayHeader dayPlannedMeals={dayPlannedMeals} />
+                      <MealPlanSlots
+                        dayPlannedMeals={dayPlannedMeals}
+                        onSelectRecipe={setSelectedRecipe}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <RecipeDetailPanelContainer

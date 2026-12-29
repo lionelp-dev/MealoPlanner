@@ -1,7 +1,7 @@
-import { Typography } from '@/app/components/Typography';
-import FieldInfo from '@/app/components/ui/form-field-info';
+import FormFieldLayout from '@/app/components/ui/form-field-layout';
 import { useFieldContext } from '@/app/hooks/form-context';
 import { cn } from '@/app/lib/';
+import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import Select from 'react-select';
 
@@ -13,7 +13,7 @@ interface SelectOption {
 
 interface MultiSelectFieldProps {
   options: SelectOption[];
-  label?: string;
+  label?: ReactNode;
   placeholder?: string;
 }
 
@@ -34,15 +34,11 @@ export function MultiSelectField({
   }, [field.state.value, options]);
 
   return (
-    <div className="flex flex-col gap-4">
-      {label && (
-        <Typography as="label" variant="label">
-          {label}
-        </Typography>
-      )}
+    <FormFieldLayout label={label} htmlFor={field.name}>
       <Select
         isMulti
         name={field.name}
+        inputId={field.name}
         value={selectedValues}
         options={options}
         placeholder={placeholder}
@@ -63,7 +59,6 @@ export function MultiSelectField({
           field.handleChange(transformed);
         }}
       />
-      <FieldInfo />
-    </div>
+    </FormFieldLayout>
   );
 }

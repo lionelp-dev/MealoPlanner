@@ -1,5 +1,6 @@
 import { ShoppingListByIngredientCategories } from '../components/shopping-list-by-ingredient-categories';
 import ShoppingListByRecipes from '../components/shopping-list-by-recipes';
+import { ShoppingListCardGroup } from '../components/shopping-list-card';
 import ShoppingListProgress from '../components/shopping-list-progress';
 import { useShoppingList } from '../hooks/use-shopping-list';
 import { useShoppingListsContextValue } from '../inertia.adapter';
@@ -67,11 +68,13 @@ export default function ShoppingListsView() {
                 key={`${weekStart}-${workspace_data.current_workspace.id}-${viewMode}`}
                 className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3"
               >
-                {viewMode === 'ingredients' ? (
-                  <ShoppingListByIngredientCategories />
-                ) : (
-                  <ShoppingListByRecipes />
-                )}
+                <ShoppingListCardGroup>
+                  {viewMode === 'ingredients' ? (
+                    <ShoppingListByIngredientCategories />
+                  ) : (
+                    <ShoppingListByRecipes />
+                  )}
+                </ShoppingListCardGroup>
               </div>
             </div>
           )}

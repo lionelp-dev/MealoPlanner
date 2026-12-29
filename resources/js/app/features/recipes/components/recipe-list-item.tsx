@@ -1,3 +1,5 @@
+import { useRecipesContextValue } from '../inertia.adapter';
+import { editRecipe } from '../repositories/recipes.repository';
 import { Typography } from '@/app/components/Typography';
 import {
   DropdownMenu,
@@ -6,7 +8,13 @@ import {
   DropdownMenuTrigger,
 } from '@/app/components/ui/dropdown-menu';
 import { RecipeResource } from '@/app/data/resources/recipe/types';
-import { Check, EllipsisVertical, ImageOff, Trash2Icon } from 'lucide-react';
+import {
+  Check,
+  EllipsisVertical,
+  ImageOff,
+  Pencil,
+  Trash2Icon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
@@ -30,6 +38,7 @@ export function RecipeListItem({
   onToggleSelection,
   onStartMultiSelect,
 }: Props) {
+  const { auth } = useRecipesContextValue();
   const { t } = useTranslation();
 
   return (
@@ -50,7 +59,7 @@ export function RecipeListItem({
           <img
             src={recipe.image_url}
             alt=""
-            className="h-25 w-30 shrink-0 rounded-lg object-cover"
+            className="h-22 w-30 shrink-0 rounded-lg object-cover"
             loading="lazy"
           />
         ) : (
@@ -112,6 +121,12 @@ export function RecipeListItem({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            {recipe.user_id === auth.user.id && (
+              <DropdownMenuItem onSelect={() => editRecipe(recipe.id)}>
+                <Pencil size={14} aria-hidden="true" />
+                {t('common.buttons.edit', 'Edit')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               variant="destructive"
               onClick={onStartMultiSelect}

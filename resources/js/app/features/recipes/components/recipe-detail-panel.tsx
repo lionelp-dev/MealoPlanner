@@ -25,7 +25,7 @@ export default function RecipeDetailPanel({
   const totalTime = recipe.preparation_time + recipe.cooking_time;
 
   return (
-    <div className="relative flex-1 lg:col-start-2 lg:row-start-1 lg:flex-none">
+    <div className="relative px-9 pb-9">
       {onClose && showDesktopCloseButton && (
         <button
           type="button"
@@ -36,8 +36,8 @@ export default function RecipeDetailPanel({
           <X size={22} strokeWidth={2.25} aria-hidden="true" />
         </button>
       )}
-      <div className="flex w-full flex-col">
-        <div className="relative sticky top-0 z-20 -mx-4 mb-2 px-5 pt-4 pb-2 sm:-mx-6 sm:px-7 lg:hidden">
+      <div className="flex w-full flex-col pt-9">
+        <div className="sticky top-0 z-20 -mx-4 mb-2 bg-base-100 px-5 pt-4 pb-2 sm:-mx-6 sm:px-7 lg:hidden">
           {onClose && (
             <button
               type="button"
@@ -49,14 +49,6 @@ export default function RecipeDetailPanel({
             </button>
           )}
         </div>
-        <Typography
-          as="p"
-          variant="overline"
-          tone="muted"
-          className="mb-2 hidden lg:block"
-        >
-          Aperçu de la recette
-        </Typography>
         {recipe.image_url ? (
           <img
             src={recipe.image_url}
@@ -72,6 +64,7 @@ export default function RecipeDetailPanel({
               as="h2"
               variant="heading"
               id="recipe-detail-title"
+              className="min-w-0 wrap-anywhere"
               weight="bold"
             >
               {recipe.name}
@@ -96,7 +89,7 @@ export default function RecipeDetailPanel({
             {recipe.description || 'Aucune description disponible.'}
           </Typography>
           {(recipe.meal_times.length > 0 || recipe.tags.length > 0) && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               {recipe.meal_times.map((mealTime) => (
                 <Typography
                   as="span"

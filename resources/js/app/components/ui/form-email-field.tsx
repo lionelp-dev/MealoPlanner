@@ -1,10 +1,10 @@
-import FieldInfo from './form-field-info';
-import { Typography } from '@/app/components/Typography';
+import FormFieldLayout from './form-field-layout';
 import { useFieldContext } from '@/app/hooks/form-context';
 import { cn } from '@/app/lib/';
+import type { ReactNode } from 'react';
 
 interface EmailFieldProps {
-  label?: string;
+  label?: ReactNode;
   placeholder?: string;
   className?: string;
 }
@@ -17,12 +17,11 @@ export default function EmailField({
   const field = useFieldContext<string>();
 
   return (
-    <div className={cn('flex flex-1 flex-col gap-3', className)}>
-      {label && (
-        <Typography as="label" variant="label" htmlFor={field.name}>
-          {label}
-        </Typography>
-      )}
+    <FormFieldLayout
+      label={label}
+      htmlFor={field.name}
+      className={cn(className)}
+    >
       <input
         type="email"
         id={field.name}
@@ -33,7 +32,6 @@ export default function EmailField({
         className="input w-full"
         placeholder={placeholder}
       />
-      <FieldInfo />
-    </div>
+    </FormFieldLayout>
   );
 }

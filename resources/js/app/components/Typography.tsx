@@ -6,7 +6,7 @@ export const typographyVariants = cva('font-sans text-foreground', {
   variants: {
     variant: {
       display: 'text-5xl font-semibold tracking-tight leading-none',
-      heading: 'text-3xl font-semibold tracking-tighter leading-tight',
+      heading: 'text-2xl font-semibold -tracking-[0.1rem] leading-tight',
       title: 'text-xl font-semibold tracking-tighter leading-tight',
       'body-xs': 'text-xs leading-4',
       'body-sm': 'text-sm -tracking-[0.02rem] leading-5',
@@ -14,7 +14,7 @@ export const typographyVariants = cva('font-sans text-foreground', {
       'body-lg': 'text-lg leading-7 tracking-tight',
       'body-xl': 'text-xl leading-7 tracking-tighter',
       'body-2xl': 'text-2xl leading-8 tracking-tighter',
-      label: 'text-sm font-medium leading-5',
+      label: 'text-sm font-medium tracking-tighter leading-5',
       caption: 'text-xs leading-4',
       overline: 'text-xs font-semibold leading-4 tracking-thighter uppercase',
       code: 'font-mono text-xs leading-4',

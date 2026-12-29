@@ -65,7 +65,7 @@ export function IndexRecipesView() {
             onResume={recipeDiscoverySession.resumeSession}
           />
         )}
-        <div className="relative grid h-full flex-1 overflow-hidden lg:grid-cols-[minmax(25rem,3fr)_minmax(45rem,6fr)_1.75fr]">
+        <div className="relative grid h-full min-h-0 flex-1 overflow-hidden lg:grid-cols-[minmax(25rem,3fr)_minmax(45rem,6fr)_1.75fr]">
           <RecipesBookPanel
             recipes={recipeItems}
             totalRecipes={
@@ -79,7 +79,7 @@ export function IndexRecipesView() {
             isGeneratingStarterRecipes={isGeneratingStarterRecipes}
             onSelectRecipe={recipeDiscoverySession.selectRecipe}
           />
-          <div className="overflow-y-scroll bg-base-100 lg:border-r lg:border-base-300/60">
+          <div className="min-h-0 bg-base-100 lg:border-r lg:border-base-300/60">
             {recipeDiscoverySession.isSessionOpen && (
               <RecipeDiscoveryPanel
                 visible={recipeDiscoverySession.isDiscovering}

@@ -24,7 +24,7 @@ export function RecipeDiscoveryPanel({
     <div
       className={
         visible
-          ? 'absolute inset-0 z-20 flex min-h-0 flex-col bg-base-100 shadow-2xl lg:contents'
+          ? 'absolute inset-0 z-20 flex min-h-0 flex-col bg-base-100 p-9 lg:contents'
           : 'hidden'
       }
     >

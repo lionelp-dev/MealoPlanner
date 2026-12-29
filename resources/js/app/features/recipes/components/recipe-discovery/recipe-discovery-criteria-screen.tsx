@@ -10,7 +10,7 @@ export function RecipeDiscoveryCriteriaScreen({
   isLoading,
 }: RecipeDiscoveryCriteriaProps) {
   return (
-    <section className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto px-3 py-5 sm:gap-6 sm:p-8">
+    <section className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto px-3 py-5 sm:gap-6 sm:p-14">
       <RecipeDiscoveryModeHeader />
       {isLoading ? (
         <RecipeDiscoveryLoadingState />

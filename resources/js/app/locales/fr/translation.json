@@ -245,10 +245,16 @@
             "tagsTitle": "Tags",
             "mealTimesTitle": "Moments du repas",
             "mealTimesPlaceholder": "Sélectionnez les moments du repas...",
+            "imageUpload": {
+                "clickToUpload": "Choisir une photo",
+                "orDragDrop": "ou la déposer ici",
+                "formats": "PNG, JPG ou WebP · 5 Mo max.",
+                "selectedFile": "Fichier sélectionné"
+            },
             "saveButton": "Enregistrer la recette",
             "cancelButton": "Annuler",
             "imageGeneration": {
-                "button": "Générer avec IA",
+                "button": "Générer une photo avec l’IA",
                 "generating": "Génération...",
                 "error": "Échec de la génération. Veuillez réessayer."
             }

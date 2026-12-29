@@ -10,12 +10,14 @@ type Props = {
 export function RecipeDetailsPanel({ recipe, onCloseRecipe }: Props) {
   if (recipe) {
     return (
-      <div className="absolute inset-0 z-20 min-h-0 p-12 shadow-2xl lg:static">
-        <RecipeDetailPanel
-          recipe={recipe}
-          onClose={onCloseRecipe}
-          showDesktopCloseButton={false}
-        />
+      <div className="absolute inset-0 z-20 min-h-0 overflow-y-auto overscroll-y-contain bg-base-100 lg:static lg:h-full">
+        <div className="lg:p-12">
+          <RecipeDetailPanel
+            recipe={recipe}
+            onClose={onCloseRecipe}
+            showDesktopCloseButton={false}
+          />
+        </div>
       </div>
     );
   }

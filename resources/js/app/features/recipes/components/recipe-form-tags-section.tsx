@@ -1,7 +1,7 @@
 import { useRecipesContextValue } from '../inertia.adapter';
 import { useSearchTags } from '../repositories/use-search-tags';
 import { Typography } from '@/app/components/Typography';
-import FieldInfo from '@/app/components/ui/form-field-info';
+import FormFieldLayout from '@/app/components/ui/form-field-layout';
 import { tagRequestSchema } from '@/app/data/requests/recipe/schemas/entities/tag.request.schema';
 import { recipeSearchRequestSchema } from '@/app/data/requests/recipe/schemas/recipe-search.request.schema';
 import { recipeStoreRequestSchema } from '@/app/data/requests/recipe/schemas/recipe-store.request.schema';
@@ -65,11 +65,10 @@ export const RecipeFormTagsSection = withFieldGroup({
           onBlur: recipeStoreRequestSchema.shape.tags,
         }}
         children={(tags_field) => (
-          <div className="flex w-full min-w-0 flex-col gap-4">
-            <Typography as="span" variant="body-sm">
-              {t('recipes.form.tagsTitle', 'Tags')}
-            </Typography>
-
+          <FormFieldLayout
+            label={t('recipes.form.tagsTitle', 'Tags')}
+            className="w-full"
+          >
             <div className="flex min-w-0 flex-col gap-6">
               <Popover.Root open={isPopoverOpen} onOpenChange={setPopoverOpen}>
                 <Popover.Anchor className="flex min-w-0 flex-1">
@@ -77,9 +76,7 @@ export const RecipeFormTagsSection = withFieldGroup({
                     name="name"
                     children={(field) => (
                       <Popover.Trigger className="min-w-0 flex-1">
-                        <Typography
-                          as="label"
-                          variant="label"
+                        <div
                           className={cn(
                             `${tags_field.state.value && tags_field.state.value.length > 0 && 'input pt-2 pr-4 pb-4 pl-3'}`,
                             'flex h-fit w-full max-w-full min-w-0 flex-col items-start gap-4 text-left [&>div:first-of-type]:w-full [&>div:first-of-type]:min-w-0',
@@ -138,7 +135,7 @@ export const RecipeFormTagsSection = withFieldGroup({
                                 </div>
                               </div>
                             )}
-                        </Typography>
+                        </div>
                       </Popover.Trigger>
                     )}
                   />
@@ -192,8 +189,6 @@ export const RecipeFormTagsSection = withFieldGroup({
                 </Popover.Portal>
               </Popover.Root>
 
-              <FieldInfo />
-
               <form.Subscribe>
                 {(state) => (
                   <button
@@ -220,7 +215,7 @@ export const RecipeFormTagsSection = withFieldGroup({
                 )}
               </form.Subscribe>
             </div>
-          </div>
+          </FormFieldLayout>
         )}
       />
     );

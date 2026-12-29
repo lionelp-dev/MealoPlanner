@@ -74,8 +74,8 @@ export function RecipesBookPanel({
         <div className="flex flex-col gap-2 border-b border-base-300/65 p-3.75 lg:px-6">
           <div className="flex flex-wrap items-center gap-2">
             <Typography
-              as="h2"
-              variant="body-2xl"
+              as="h1"
+              variant="heading"
               tone="secondary"
               className="flex items-center gap-2"
             >

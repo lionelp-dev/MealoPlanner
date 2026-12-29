@@ -71,13 +71,8 @@ export function WorkspaceIndexView() {
 
       <PageContainer size="default">
         <div className="grid h-full gap-8">
-          <span className="flex flex-col">
-            <Typography
-              as="span"
-              variant="heading"
-              weight="bold"
-              tone="secondary"
-            >
+          <div className="flex flex-col">
+            <Typography as="h1" variant="heading" tone="secondary">
               {t('workspace.mySpaces', 'Mes espaces')}
             </Typography>
             <Typography as="span" variant="body-sm" tone="muted">
@@ -86,7 +81,7 @@ export function WorkspaceIndexView() {
                 'Gérez vos espaces personnels et collaboratifs',
               )}
             </Typography>
-          </span>
+          </div>
           <div className="grid auto-rows-fr grid-cols-[repeat(auto-fit,minmax(min(354px,100%),1fr))] gap-8">
             {workspaces.map((workspace) => {
               const member = {

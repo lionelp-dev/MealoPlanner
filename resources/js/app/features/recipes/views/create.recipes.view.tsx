@@ -17,8 +17,16 @@ import {
 import { useAppForm } from '@/app/hooks/form-hook';
 import AppLayout from '@/app/layouts/app-layout';
 import { base64ToFile } from '@/app/utils';
+import { Head } from '@inertiajs/react';
 import { useStore } from '@tanstack/react-form';
-import { ChefHatIcon, Wand2 } from 'lucide-react';
+import {
+  ChefHatIcon,
+  ClipboardList,
+  Image,
+  Info,
+  Salad,
+  Sparkles,
+} from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -41,6 +49,7 @@ function recipeFormValuesFromGeneratedRecipe(
 
 export function CreateRecipesView() {
   const { t } = useTranslation();
+  const pageTitle = t('recipes.create.title', 'Create a new recipe');
 
   const { meal_times, generated_recipe, generated_image_data_url } =
     useRecipesContextValue();
@@ -145,9 +154,10 @@ export function CreateRecipesView() {
         </div>
       }
     >
+      <Head title={pageTitle} />
       <PageContainer size="default">
         <Typography as="h1" variant="heading" tone="secondary" className="mb-6">
-          {t('recipes.create.title', 'Create a new recipe')}
+          {pageTitle}
         </Typography>
         <form
           onSubmit={(e) => {
@@ -161,9 +171,10 @@ export function CreateRecipesView() {
               <RecipeAIPrefillSection />
             </div>
 
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
               <RecipeFormCard
                 title="Informations générales"
+                icon={ClipboardList}
                 className="order-1 lg:order-none"
               >
                 <form.AppField
@@ -204,6 +215,7 @@ export function CreateRecipesView() {
 
               <RecipeFormCard
                 title={`${t('recipes.form.ingredientsTitle', 'Ingredients')}`}
+                icon={Salad}
                 className="order-4 lg:order-none"
               >
                 <RecipeFormIngredientsSection
@@ -215,6 +227,7 @@ export function CreateRecipesView() {
 
               <RecipeFormCard
                 title={t('recipes.form.stepsTitle', 'Steps')}
+                icon={ChefHatIcon}
                 className="order-5 lg:order-none"
               >
                 <RecipeFormStepsSection
@@ -225,9 +238,10 @@ export function CreateRecipesView() {
               </RecipeFormCard>
             </div>
 
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
               <RecipeFormCard
                 title={t('recipes.form.photoTitle', 'Photo')}
+                icon={Image}
                 className="order-2 lg:order-none"
               >
                 {/* Composant ImageUpload existant */}
@@ -245,8 +259,6 @@ export function CreateRecipesView() {
                     );
                   }}
                 />
-                <div className="divider">{t('common.or', 'Ou')}</div>
-                {/* Message d'erreur si échec */}
                 {imageErrors &&
                   imageErrors.map((error) => (
                     <div key={error} className="alert-sm alert alert-error">
@@ -263,7 +275,7 @@ export function CreateRecipesView() {
                     handleGenerateImage();
                   }}
                   disabled={imageGenerating}
-                  className="btn max-w-full min-w-0 gap-2 whitespace-normal btn-sm btn-secondary sm:w-fit"
+                  className="btn w-full max-w-full min-w-0 gap-2 border-secondary/20 whitespace-normal btn-soft btn-secondary"
                 >
                   {imageGenerating ? (
                     <>
@@ -282,7 +294,7 @@ export function CreateRecipesView() {
                     </>
                   ) : (
                     <>
-                      <Wand2 className="h-4 w-4" />
+                      <Sparkles className="h-4 w-4" />
                       <Typography
                         as="span"
                         variant="body-sm"
@@ -301,6 +313,7 @@ export function CreateRecipesView() {
 
               <RecipeFormCard
                 title={t('recipes.form.detailsTitle', 'Détails')}
+                icon={Info}
                 className="order-3 lg:order-none"
               >
                 <form.AppField

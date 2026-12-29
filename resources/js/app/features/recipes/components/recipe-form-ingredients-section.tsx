@@ -193,7 +193,7 @@ export const RecipeFormIngredientsSection = withFieldGroup({
                         </Typography>
                       </button>
                     </div>
-                    <div className="hidden sm:block sm:pt-10">
+                    <div className="hidden sm:block sm:pt-6">
                       <button
                         type="button"
                         onClick={() => ingredientsField.removeValue(index)}

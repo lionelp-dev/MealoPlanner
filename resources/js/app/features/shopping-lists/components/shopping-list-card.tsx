@@ -5,10 +5,33 @@ import {
 import { Typography } from '@/app/components/Typography';
 import { cn } from '@/app/lib/';
 import { ChevronDown } from 'lucide-react';
-import { Children, ReactNode, useId, useState } from 'react';
+import {
+  Children,
+  createContext,
+  ReactNode,
+  useContext,
+  useId,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 const DEFAULT_VISIBLE_COUNT = 5;
+
+const ExpansionContext = createContext<{
+  isExpanded: boolean;
+  toggle: () => void;
+} | null>(null);
+
+export function ShoppingListCardGroup({ children }: { children: ReactNode }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const toggle = () => setIsExpanded((expanded) => !expanded);
+
+  return (
+    <ExpansionContext.Provider value={{ isExpanded, toggle }}>
+      {children}
+    </ExpansionContext.Provider>
+  );
+}
 
 type ShoppingListCardProps = {
   children: ReactNode;
@@ -24,9 +47,12 @@ export default function ShoppingListCard({
   title,
 }: ShoppingListCardProps) {
   const { t } = useTranslation();
-  const [isExpanded, setIsExpanded] = useState(false);
   const contentId = useId();
   const titleId = useId();
+  const expansion = useContext(ExpansionContext);
+  if (!expansion)
+    throw new Error('ShoppingListCard requires ShoppingListCardGroup');
+  const { isExpanded, toggle } = expansion;
   const illustrationColumn = appearance.illustrationIndex % 6;
   const illustrationRow = Math.floor(appearance.illustrationIndex / 6);
 
@@ -88,7 +114,7 @@ export default function ShoppingListCard({
           type="button"
           aria-expanded={isExpanded}
           aria-controls={contentId}
-          onClick={() => setIsExpanded((expanded) => !expanded)}
+          onClick={toggle}
           className="mt-auto flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-secondary hover:bg-secondary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
         >
           {isExpanded

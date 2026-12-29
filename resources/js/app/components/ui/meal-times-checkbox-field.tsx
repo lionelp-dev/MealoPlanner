@@ -1,8 +1,8 @@
 import { Typography } from '@/app/components/Typography';
-import FieldInfo from '@/app/components/ui/form-field-info';
+import FormFieldLayout from '@/app/components/ui/form-field-layout';
 import { useFieldContext } from '@/app/hooks/form-context';
 import { cn } from '@/app/lib/';
-import { CheckIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 interface MealTimeOption {
   value: number;
@@ -12,7 +12,7 @@ interface MealTimeOption {
 
 interface MealTimesCheckboxFieldProps {
   options: MealTimeOption[];
-  label?: string;
+  label?: ReactNode;
 }
 
 export function MealTimesCheckboxField({
@@ -44,21 +44,15 @@ export function MealTimesCheckboxField({
   };
 
   return (
-    <div
-      className="flex w-full min-w-0 flex-col gap-4"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          field.handleBlur();
-        }
-      }}
-    >
-      {label && (
-        <Typography as="label" variant="label" className="min-w-0">
-          {label}
-        </Typography>
-      )}
-
-      <div className={cn('flex min-w-0 flex-wrap gap-2 rounded-lg p-0.5')}>
+    <FormFieldLayout label={label}>
+      <div
+        className="grid min-w-0 grid-cols-2 gap-2"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            field.handleBlur();
+          }
+        }}
+      >
         {options.map((option) => {
           const isSelected = selectedMealTimes.some(
             (mealTime) => mealTime.id === option.value,
@@ -71,7 +65,7 @@ export function MealTimesCheckboxField({
               aria-pressed={isSelected}
               onClick={() => toggleMealTime(option)}
               className={cn(
-                'btn min-h-0 min-w-0 flex-1 border-base-300 px-1.75 pl-6.25 btn-sm md:btn-md',
+                'btn min-h-11 min-w-0 border-base-300 px-2 btn-sm',
                 !field.state.meta.isValid && 'border-error',
                 isSelected
                   ? 'border-secondary bg-secondary text-secondary-content hover:border-secondary hover:bg-secondary'
@@ -82,20 +76,15 @@ export function MealTimesCheckboxField({
                 as="span"
                 variant="body-sm"
                 tone={isSelected ? 'inverse' : 'default'}
-                weight="semibold"
+                weight="regular"
                 className="min-w-0 truncate"
               >
                 {option.label}
               </Typography>
-              <CheckIcon
-                className={cn('h-4 w-4', !isSelected && 'opacity-0')}
-              />
             </button>
           );
         })}
       </div>
-
-      <FieldInfo />
-    </div>
+    </FormFieldLayout>
   );
 }

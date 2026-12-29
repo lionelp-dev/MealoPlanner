@@ -52,7 +52,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
   return (
     <div className="px-8 py-6">
       <div className="mb-8 space-y-0.5">
-        <Typography as="h2" variant="title">
+        <Typography as="h1" variant="heading" tone="secondary">
           {t('settings.title', 'Settings')}
         </Typography>
         <Typography variant="body-sm" tone="muted">

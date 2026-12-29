@@ -29,7 +29,7 @@ export default function RecipeDetailPanelContainer({
     >
       <div
         className={cn(
-          'h-full w-full overflow-hidden transition-[opacity,transform] duration-300 ease-in-out',
+          'h-full w-full overflow-y-auto overscroll-y-contain transition-[opacity,transform] duration-300 ease-in-out',
           isVisible
             ? 'translate-x-0 translate-y-0 opacity-100'
             : 'pointer-events-none translate-y-4 opacity-0 min-lg:translate-x-4 min-lg:translate-y-0',
