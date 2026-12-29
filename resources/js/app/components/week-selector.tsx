@@ -6,6 +6,21 @@ import { DateTime } from 'luxon';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+const frenchMonthLabels: Record<number, string> = {
+  1: 'janv',
+  6: 'jun',
+  7: 'jul',
+};
+
+function formatMonthYear(date: DateTime) {
+  const abbreviation = date.locale?.startsWith('fr')
+    ? frenchMonthLabels[date.month]
+    : undefined;
+  const month = abbreviation ?? date.toFormat('LLLL').slice(0, 3);
+
+  return `${month} ${date.toFormat('yyyy')}`;
+}
+
 type WeekSelectorProps = {
   currentWeek: DateTime;
   leadingContent?: ReactNode;
@@ -26,26 +41,10 @@ export default function WeekSelector({
   const { t, i18n } = useTranslation();
 
   const weekStart = currentWeek.startOf('week').setLocale(i18n.language);
-  const endOfWeek = currentWeek.endOf('week').setLocale(i18n.language);
-  const mobileLabel = weekStart.toLocaleString({
-    month: 'short',
-    year: 'numeric',
-  });
-  const desktopLabel =
-    weekStart.month === endOfWeek.month && weekStart.year === endOfWeek.year
-      ? `${weekStart.toFormat('d')} - ${endOfWeek.toFormat('d')} ${weekStart.toLocaleString(
-          {
-            month: 'long',
-            year: 'numeric',
-          },
-        )}`
-      : `${weekStart.toFormat('d')} ${weekStart.toLocaleString({
-          month: 'long',
-          year: 'numeric',
-        })} - ${endOfWeek.toFormat('d')} ${endOfWeek.toLocaleString({
-          month: 'long',
-          year: 'numeric',
-        })}`;
+  const weekEnd = weekStart.endOf('week');
+  const monthLabel = weekStart.hasSame(weekEnd, 'month')
+    ? weekStart.toFormat('LLLL yyyy')
+    : `${formatMonthYear(weekStart)} - ${formatMonthYear(weekEnd)}`;
 
   return (
     <div
@@ -63,7 +62,7 @@ export default function WeekSelector({
             variant="body-sm"
             className="truncate lg:hidden"
           >
-            {mobileLabel}
+            {monthLabel}
           </Typography>
           <Typography
             as="span"
@@ -71,7 +70,7 @@ export default function WeekSelector({
             tone="secondary"
             className="truncate max-lg:hidden"
           >
-            {desktopLabel}
+            {monthLabel}
           </Typography>
         </span>
 
