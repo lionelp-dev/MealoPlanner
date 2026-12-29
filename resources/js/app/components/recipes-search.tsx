@@ -18,24 +18,24 @@ export default function RecipesSearch({ className }: Props) {
     <Typography
       as="label"
       variant="label"
+      weight="regular"
+      tone="secondary"
       className={cn(
-        'input input-md flex w-full gap-3 rounded-xl border-secondary/40 input-secondary',
+        'input input-md flex w-full gap-3 rounded-lg border-none bg-base-200 input-secondary',
         className,
       )}
     >
       <Search
-        className={`text-secondary transition-transform duration-300`}
-        size={16}
+        className={`pb-0.5 text-secondary transition-transform duration-300`}
+        size={20}
       />
-      <Typography tone="secondary">
-        <input
-          data-search-input
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder={t('mealPlanning.searchRecipes', 'Search recipes...')}
-          className="pb-[2px]"
-        />
-      </Typography>
+      <input
+        data-search-input
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        placeholder={t('mealPlanning.searchRecipes', 'Search recipes...')}
+        className="placeholder:text-opacity-100 placeholder:text-secondary"
+      />
       <span
         className={cn(
           'loading loading-sm loading-spinner text-secondary opacity-0',

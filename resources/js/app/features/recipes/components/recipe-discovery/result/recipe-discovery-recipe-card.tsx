@@ -20,7 +20,7 @@ export function RecipeDiscoveryRecipeCard({
   const duration = recipe.preparation_time + recipe.cooking_time;
 
   return (
-    <div className="relative mx-auto mt-6 max-w-2xl pb-5 sm:mt-8">
+    <div className="relative max-w-3xl">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-5 top-3 bottom-0 rounded-3xl border border-base-300/70 bg-base-100/75 shadow-sm"
@@ -46,7 +46,7 @@ export function RecipeDiscoveryRecipeCard({
             as="p"
             variant="body-sm"
             tone="muted"
-            className="mt-3 line-clamp-3 min-h-[4.5rem] sm:mt-4"
+            className="line-clamp-3 min-h-[4.5rem] sm:mt-4"
           >
             {recipe.description}
           </Typography>

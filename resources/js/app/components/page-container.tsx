@@ -11,7 +11,7 @@ type Props = {
 } & PropsWithChildren;
 
 const contentSizeClasses: Record<PageContainerSize, ClassValue> = {
-  default: 'mx-auto max-w-[1600px]',
+  default: ' max-w-[1480px]',
   wide: 'mx-auto max-w-[1800px]',
   narrow: 'mx-auto max-w-4xl',
   full: '',

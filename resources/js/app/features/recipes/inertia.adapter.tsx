@@ -15,7 +15,9 @@ type PageProps = SharedData &
   Partial<{
     recipe: RecipeResource;
     selected_recipe: RecipeResource | null;
-    recipes: PaginatedCollection<RecipeResource>;
+    recipes:
+      | PaginatedCollection<RecipeResource>
+      | { data: RecipeResource[]; total: number };
     tags: TagResource[];
     meal_times: MealTimeResource[];
     ingredient_categories: IngredientCategoryResource[];

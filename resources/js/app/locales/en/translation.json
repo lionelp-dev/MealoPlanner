@@ -216,7 +216,11 @@
             "viewButton": "View my recipes",
             "filters": "Filters",
             "removeFilter": "Remove {{label}}",
-            "clearFilters": "Clear filters",
+            "allRecipesFilter": "All",
+            "results_zero": "No recipes found",
+            "results_one": "{{count}} recipe found",
+            "results_other": "{{count}} recipes found",
+            "clearFilters": "Clear all",
             "empty": "No recipes yet.",
             "recentlyAdded": "Added",
             "selectRecipe": "Select {{recipeName}}"

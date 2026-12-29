@@ -3,9 +3,6 @@ import { useRecipeDiscoveryCriteriaForm } from '../../hooks/use-recipe-discovery
 import { RecipeDiscoveryCriteriaScreen } from './recipe-discovery-criteria-screen';
 import { RecipeDiscoveryResultScreen } from './recipe-discovery-result-screen';
 
-const panelClassName =
-  'absolute inset-0 z-20 flex min-h-0 flex-col bg-base-100 shadow-2xl lg:contents';
-
 type Props = {
   visible: boolean;
   onRecipeSaved: (recipeId: string) => void;
@@ -24,7 +21,13 @@ export function RecipeDiscoveryPanel({
   });
 
   return (
-    <div className={visible ? panelClassName : 'hidden'}>
+    <div
+      className={
+        visible
+          ? 'absolute inset-0 z-20 flex min-h-0 flex-col bg-base-100 shadow-2xl lg:contents'
+          : 'hidden'
+      }
+    >
       {recipeDiscovery.recipe && recipeDiscovery.criteria ? (
         <RecipeDiscoveryResultScreen
           recipe={recipeDiscovery.recipe}

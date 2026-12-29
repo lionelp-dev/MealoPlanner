@@ -216,7 +216,11 @@
             "viewButton": "Voir mes recettes",
             "filters": "Filtres",
             "removeFilter": "Retirer {{label}}",
-            "clearFilters": "Effacer les filtres",
+            "allRecipesFilter": "Toutes",
+            "results_zero": "Aucune recette trouvée",
+            "results_one": "{{count}} recette trouvée",
+            "results_other": "{{count}} recettes trouvées",
+            "clearFilters": "Tout effacer",
             "empty": "Aucune recette pour le moment.",
             "recentlyAdded": "Ajoutée",
             "selectRecipe": "Sélectionner {{recipeName}}"

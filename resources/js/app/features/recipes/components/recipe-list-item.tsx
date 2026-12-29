@@ -34,8 +34,10 @@ export function RecipeListItem({
 
   return (
     <div
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition ${
-        isSelected ? 'bg-base-200/75' : 'hover:bg-base-200/45'
+      className={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition ${
+        isSelected
+          ? 'bg-base-secondary-100 inset-ring inset-ring-base-secondary-300'
+          : 'hover:bg-base-secondary-200/45'
       }`}
     >
       <button
@@ -48,55 +50,35 @@ export function RecipeListItem({
           <img
             src={recipe.image_url}
             alt=""
-            className="h-25 w-35 shrink-0 rounded-lg object-cover"
+            className="h-25 w-30 shrink-0 rounded-lg object-cover"
             loading="lazy"
           />
         ) : (
-          <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-base-200 text-base-content/35">
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-base-secondary-200 text-base-content/35">
             <ImageOff size={18} aria-hidden="true" />
           </span>
         )}
-        <span className="min-w-0 flex-1">
-          <Typography
-            as="span"
-            variant="body-sm"
-            tone="inherit"
-            className="flex items-center gap-2"
-          >
-            <Typography
-              as="span"
-              variant="body"
-              tone="inherit"
-              className="truncate"
-            >
-              {recipe.name}
-            </Typography>
+        <span className="flex min-w-0 flex-1 flex-col gap-2">
+          <Typography as="span" variant="body">
+            {recipe.name}
+          </Typography>
+          <span className="flex flex-wrap items-center gap-1">
             {isRecentlyAdded && (
               <Typography
                 as="span"
                 variant="body-sm"
-                weight="semibold"
-                tone="inherit"
                 className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/15 px-2 py-1"
               >
                 <Check size={12} aria-hidden="true" />
                 {t('recipes.index.recentlyAdded', 'Added')}
               </Typography>
             )}
-          </Typography>
-          <Typography
-            as="span"
-            variant="body-sm"
-            tone="inherit"
-            className="mt-1 flex flex-wrap gap-1.5"
-          >
             {recipe.meal_times.map((mealTime) => (
               <Typography
                 as="span"
-                variant="body-sm"
+                variant="body-xs"
                 key={mealTime.id}
-                tone="inherit"
-                className="badge"
+                className="inline-flex h-5.5 items-center rounded-md bg-base-secondary-100 px-2 text-secondary"
               >
                 {t(
                   `mealPlanning.dialog.filters.${mealTime.slug}`,
@@ -104,7 +86,7 @@ export function RecipeListItem({
                 )}
               </Typography>
             ))}
-          </Typography>
+          </span>
         </span>
       </button>
       {isMultiSelectMode ? (

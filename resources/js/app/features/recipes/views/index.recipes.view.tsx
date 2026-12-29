@@ -65,9 +65,12 @@ export function IndexRecipesView() {
             onResume={recipeDiscoverySession.resumeSession}
           />
         )}
-        <div className="relative grid min-h-0 flex-1 overflow-hidden lg:grid-cols-[1fr_2.5fr]">
+        <div className="relative grid h-full flex-1 overflow-hidden lg:grid-cols-[minmax(25rem,3fr)_minmax(45rem,6fr)_1.75fr]">
           <RecipesBookPanel
             recipes={recipeItems}
+            totalRecipes={
+              'total' in recipes ? recipes.total : recipes.meta.total
+            }
             tags={tags}
             mealTimes={mealTimes}
             selectedRecipeId={recipeDiscoverySession.selectedRecipe?.id ?? null}
@@ -76,19 +79,21 @@ export function IndexRecipesView() {
             isGeneratingStarterRecipes={isGeneratingStarterRecipes}
             onSelectRecipe={recipeDiscoverySession.selectRecipe}
           />
-          {recipeDiscoverySession.isSessionOpen && (
-            <RecipeDiscoveryPanel
-              visible={recipeDiscoverySession.isDiscovering}
-              onRecipeSaved={recipeDiscoverySession.markRecipeSaved}
-              onDirtyChange={recipeDiscoverySession.setHasUnsavedChanges}
-            />
-          )}
-          {!recipeDiscoverySession.isDiscovering && (
-            <RecipeDetailsPanel
-              recipe={recipeDiscoverySession.selectedRecipe}
-              onCloseRecipe={recipeDiscoverySession.closeRecipe}
-            />
-          )}
+          <div className="overflow-y-scroll bg-base-100 lg:border-r lg:border-base-300/60">
+            {recipeDiscoverySession.isSessionOpen && (
+              <RecipeDiscoveryPanel
+                visible={recipeDiscoverySession.isDiscovering}
+                onRecipeSaved={recipeDiscoverySession.markRecipeSaved}
+                onDirtyChange={recipeDiscoverySession.setHasUnsavedChanges}
+              />
+            )}
+            {!recipeDiscoverySession.isDiscovering && (
+              <RecipeDetailsPanel
+                recipe={recipeDiscoverySession.selectedRecipe}
+                onCloseRecipe={recipeDiscoverySession.closeRecipe}
+              />
+            )}
+          </div>
         </div>
       </PageContainer>
     </AppLayout>

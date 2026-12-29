@@ -1,51 +1,67 @@
-import { RemovableFilterBadge } from '@/app/components/ui/removable-filter-badge';
+import type { MealTimeResource } from '@/app/data/resources/recipe/types';
 import { useRecipesFiltersStore } from '@/app/stores/recipes-filters-store';
-import { capitalize } from '@/app/utils';
 import { useTranslation } from 'react-i18next';
 
-export function ActiveRecipeFilters() {
+export function ActiveRecipeFilters({
+  mealTimes,
+}: {
+  mealTimes: MealTimeResource[];
+}) {
   const { t } = useTranslation();
-  const activeFilters = useRecipesFiltersStore((state) => state.activeFilters);
-  const clearAllFilters = useRecipesFiltersStore(
-    (state) => state.clearAllFilters,
-  );
-  const removeFilter = useRecipesFiltersStore((state) => state.removeFilter);
-
-  if (activeFilters.length === 0) return null;
+  const {
+    activeFilters,
+    mealTimeFilter,
+    selectSingleFilter,
+    clearFilterType,
+    clearAllFilters,
+  } = useRecipesFiltersStore();
 
   return (
-    <div className="col-span-2 flex min-w-0 items-center justify-between gap-3">
-      <div className="flex max-h-[4.5rem] min-w-0 flex-wrap content-start items-center gap-2 overflow-hidden">
-        {activeFilters.map((filter) => (
-          <RemovableFilterBadge
-            key={`${filter.type}-${filter.value}`}
-            onRemove={() => removeFilter(filter)}
-            label={[
-              filter.type === 'preparation_time' &&
-                t('mealPlanning.dialog.filters.prep', 'Prep: '),
-              filter.type === 'cooking_time' &&
-                t('mealPlanning.dialog.filters.cook', 'Cook: '),
-              capitalize(
-                filter.type === 'meal_time'
-                  ? t(
-                      `mealPlanning.dialog.filters.${filter.label}`,
-                      filter.label,
-                    )
-                  : filter.label,
-              ),
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          />
-        ))}
-      </div>
-      <button
-        type="button"
-        onClick={clearAllFilters}
-        className="btn h-fit shrink-0 p-0 text-secondary btn-link"
+    <div className="shrink-0 border-b border-base-300/65 px-3.75 py-3.5 lg:px-6">
+      <div
+        role="group"
+        aria-label={t('recipes.index.filters', 'Filters')}
+        className="flex min-w-0 gap-1.5 overflow-x-auto"
       >
-        {t('recipes.index.clearFilters', 'Clear filters')}
-      </button>
+        {[null, ...mealTimes].map((mealTime) => {
+          const selected = mealTime
+            ? mealTimeFilter?.value === String(mealTime.id)
+            : activeFilters.length === 0;
+          return (
+            <button
+              key={mealTime?.id ?? 'all'}
+              type="button"
+              aria-pressed={selected}
+              title={
+                mealTime
+                  ? undefined
+                  : t('recipes.index.clearFilters', 'Clear all')
+              }
+              onClick={() => {
+                if (!mealTime) {
+                  clearAllFilters();
+                } else if (selected) {
+                  clearFilterType('meal_time');
+                } else {
+                  selectSingleFilter({
+                    type: 'meal_time',
+                    value: String(mealTime.id),
+                    label: mealTime.slug,
+                  });
+                }
+              }}
+              className="inline-flex h-8 shrink-0 grow cursor-pointer items-center justify-center gap-1 rounded-full border border-base-secondary-300 bg-base-100 px-1.5 text-xs whitespace-nowrap text-secondary transition-colors hover:bg-base-secondary-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary aria-pressed:bg-base-secondary-200 aria-pressed:hover:bg-base-secondary-300"
+            >
+              {mealTime
+                ? t(
+                    `mealPlanning.dialog.filters.${mealTime.slug}`,
+                    mealTime.name,
+                  )
+                : t('recipes.index.allRecipesFilter', 'All')}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

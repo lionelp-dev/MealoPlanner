@@ -162,7 +162,6 @@ export function MealPlanningIndexView() {
                 <RecipeDetailPanel
                   recipe={displayedRecipe}
                   onClose={closeRecipeDetail}
-                  compact
                 />
               )}
             </RecipeDetailPanelContainer>

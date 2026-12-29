@@ -29,6 +29,7 @@ type Props = {
   label?: string;
   compact?: boolean;
   showActiveCount?: boolean;
+  showReset?: boolean;
 };
 
 export function RecipesFiltersPopover({
@@ -41,11 +42,17 @@ export function RecipesFiltersPopover({
   label,
   compact = false,
   showActiveCount = true,
+  showReset = false,
 }: Props) {
   const { t } = useTranslation();
 
-  const { activeFilters, isFilterActive, selectSingleFilter, toggleTagFilter } =
-    useRecipesFiltersStore();
+  const {
+    activeFilters,
+    clearAllFilters,
+    isFilterActive,
+    selectSingleFilter,
+    toggleTagFilter,
+  } = useRecipesFiltersStore();
 
   const createMealTimesSection = (
     mealTimes: MealTimeResource[],
@@ -92,9 +99,11 @@ export function RecipesFiltersPopover({
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
       <Popover.Trigger asChild>
         <button
+          title={compact ? label : undefined}
           className={cn(
             'flex items-center gap-1.5 whitespace-nowrap text-secondary hover:text-secondary-content max-md:max-w-fit',
             'btn border border-secondary/40 px-4 btn-outline btn-soft btn-secondary max-md:px-3',
+            compact && 'px-2.5 max-md:px-2.5',
             className,
           )}
           onClick={() => {
@@ -107,12 +116,23 @@ export function RecipesFiltersPopover({
           ) : (
             <FilterIcon className="h-4 w-auto pt-[1.5px]" />
           )}
-          <Typography as="span" variant="body-sm" tone="inherit">
+          <Typography
+            as="span"
+            variant="body-sm"
+            tone="inherit"
+            className={compact ? 'sr-only' : undefined}
+          >
             {label ?? t('recipes.filters.advanced', 'Filtres avancés')}
           </Typography>
           {showActiveCount && (
             <SelectionCountBadge
-              count={activeFilters.length}
+              count={
+                compact
+                  ? activeFilters.filter(
+                      (filter) => filter.type !== 'meal_time',
+                    ).length
+                  : activeFilters.length
+              }
               className={compact ? undefined : 'min-lg:hidden'}
             />
           )}
@@ -121,7 +141,7 @@ export function RecipesFiltersPopover({
 
       <Popover.Portal>
         <Popover.Content
-          className="z-50 min-w-[225px] rounded-md border border-base-300 bg-base-100 p-2 shadow-lg"
+          className="z-50 max-h-[var(--radix-popover-content-available-height)] min-w-[225px] rounded-md border border-base-300 bg-base-100 p-2 shadow-lg"
           style={{
             overflowY: 'auto',
           }}
@@ -131,6 +151,18 @@ export function RecipesFiltersPopover({
           onWheel={(e: React.MouseEvent) => e.stopPropagation()}
         >
           <div className="flex flex-col gap-1.5">
+            {showReset && activeFilters.length > 0 && (
+              <button
+                type="button"
+                className="btn self-end text-secondary btn-ghost btn-sm"
+                onClick={() => {
+                  clearAllFilters();
+                  setIsOpen(false);
+                }}
+              >
+                {t('mealPlanning.dialog.filters.reset', 'Réinitialiser')}
+              </button>
+            )}
             {FILTERS_SECTIONS.map((section) => (
               <div
                 key={section.type}

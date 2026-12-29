@@ -14,6 +14,14 @@ export function RecipeDiscoveryRecipeActions({
     <div className="mt-5 grid grid-cols-2 gap-3">
       <button
         type="button"
+        onClick={onSkip}
+        disabled={isSaving}
+        className="btn gap-2 rounded-xl btn-outline btn-secondary"
+      >
+        <X size={18} /> {t('recipes.discovery.actions.skip')}
+      </button>
+      <button
+        type="button"
         onClick={onSave}
         disabled={isSaving}
         className="btn gap-2 rounded-xl btn-secondary"
@@ -43,14 +51,6 @@ export function RecipeDiscoveryRecipeActions({
             ? t('recipes.discovery.actions.saving')
             : t('recipes.discovery.actions.saveLong')}
         </Typography>
-      </button>
-      <button
-        type="button"
-        onClick={onSkip}
-        disabled={isSaving}
-        className="btn gap-2 rounded-xl btn-outline btn-secondary"
-      >
-        <X size={18} /> {t('recipes.discovery.actions.skip')}
       </button>
     </div>
   );

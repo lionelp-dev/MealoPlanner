@@ -20,7 +20,7 @@ export function RecipeDiscoveryCriteriaSummary({
   const dietLabel = option ? t(option.translationKey) : diet;
   return (
     <>
-      <div className="mt-5 flex items-center">
+      <div className="flex items-center">
         <button
           type="button"
           onClick={onRefine}
@@ -30,7 +30,7 @@ export function RecipeDiscoveryCriteriaSummary({
           <Settings2 size={16} /> {t('recipes.discovery.actions.refine')}
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
+      <div className="flex flex-wrap gap-2">
         {dietLabel && <RecipeDiscoveryBadge>{dietLabel}</RecipeDiscoveryBadge>}
         {mealTimes.map((mealTime) => (
           <RecipeDiscoveryBadge key={mealTime.id}>

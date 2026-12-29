@@ -10,7 +10,7 @@ type Props = {
 export function RecipeDetailsPanel({ recipe, onCloseRecipe }: Props) {
   if (recipe) {
     return (
-      <div className="absolute inset-0 z-20 min-h-0 bg-base-100 shadow-2xl lg:contents">
+      <div className="absolute inset-0 z-20 min-h-0 p-12 shadow-2xl lg:static">
         <RecipeDetailPanel
           recipe={recipe}
           onClose={onCloseRecipe}
