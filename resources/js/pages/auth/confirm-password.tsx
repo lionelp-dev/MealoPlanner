@@ -41,7 +41,7 @@ export default function ConfirmPassword() {
 
             <div className="flex items-center">
               <button
-                className="btn w-full btn-primary"
+                className="btn w-full btn-secondary"
                 disabled={processing}
                 data-test="confirm-password-button"
               >

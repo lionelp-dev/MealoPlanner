@@ -26,7 +26,12 @@ export default function Language() {
       <SettingsLayout>
         <div className="space-y-6">
           <header>
-            <Typography as="h3" variant="title" weight="medium">
+            <Typography
+              as="h2"
+              variant="body-lg"
+              weight="semibold"
+              tone="secondary"
+            >
               {t('settings.language.sectionTitle', 'Language settings')}
             </Typography>
             <Typography variant="body-sm" tone="muted">

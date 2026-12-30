@@ -35,7 +35,12 @@ export function DemoAccountSettings() {
   return (
     <div className="flex flex-col gap-4">
       <header>
-        <Typography as="h3" variant="title" weight="medium">
+        <Typography
+          as="h2"
+          variant="body-lg"
+          weight="semibold"
+          tone="secondary"
+        >
           {t('settings.demoAccount.title', 'Demo account')}
         </Typography>
         <Typography variant="body-sm" tone="muted">

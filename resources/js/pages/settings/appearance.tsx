@@ -26,7 +26,12 @@ export default function Appearance() {
       <SettingsLayout>
         <div className="space-y-6">
           <header>
-            <Typography as="h3" variant="title" weight="medium">
+            <Typography
+              as="h2"
+              variant="body-lg"
+              weight="semibold"
+              tone="secondary"
+            >
               {t('settings.appearance.sectionTitle', 'Appearance settings')}
             </Typography>
             <Typography variant="body-sm" tone="muted">

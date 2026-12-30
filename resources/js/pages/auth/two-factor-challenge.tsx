@@ -107,7 +107,7 @@ export default function TwoFactorChallenge() {
 
               <button
                 type="submit"
-                className="btn w-full btn-primary"
+                className="btn w-full btn-secondary"
                 disabled={processing}
               >
                 {t('auth.twoFactor.confirmButton', 'Confirm')}

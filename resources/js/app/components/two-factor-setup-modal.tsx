@@ -88,7 +88,7 @@ function TwoFactorSetupStep({
           </div>
 
           <div className="flex w-full space-x-5">
-            <button className="btn w-full btn-primary" onClick={onNextStep}>
+            <button className="btn w-full btn-secondary" onClick={onNextStep}>
               {buttonText}
             </button>
           </div>
@@ -201,7 +201,7 @@ function TwoFactorVerificationStep({
               </button>
               <button
                 type="submit"
-                className="btn flex-1 btn-primary"
+                className="btn flex-1 btn-secondary"
                 disabled={processing || code.length < OTP_MAX_LENGTH}
               >
                 {t('common.buttons.confirm', 'Confirm')}

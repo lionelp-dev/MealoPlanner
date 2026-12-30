@@ -106,7 +106,7 @@ export default function Register() {
 
               <button
                 type="submit"
-                className="btn mt-2 w-full btn-primary"
+                className="btn mt-2 w-full btn-secondary"
                 tabIndex={5}
                 data-test="register-user-button"
               >

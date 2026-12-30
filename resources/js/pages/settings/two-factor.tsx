@@ -51,7 +51,12 @@ export default function TwoFactor({
       <SettingsLayout>
         <div className="space-y-6">
           <header>
-            <Typography as="h3" variant="title" weight="medium">
+            <Typography
+              as="h2"
+              variant="body-lg"
+              weight="semibold"
+              tone="secondary"
+            >
               {t(
                 'settings.twoFactor.sectionTitle',
                 'Two-Factor Authentication',
@@ -66,10 +71,10 @@ export default function TwoFactor({
           </header>
           {twoFactorEnabled ? (
             <div className="flex flex-col items-start justify-start space-y-4">
-              <Badge variant="default">
+              <Badge variant="secondary" className="text-secondary-content">
                 {t('settings.twoFactor.enabled', 'Enabled')}
               </Badge>
-              <Typography tone="muted">
+              <Typography variant="body-sm" tone="muted">
                 {t(
                   'settings.twoFactor.enabledDescription',
                   'With two-factor authentication enabled, you will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.',
@@ -102,7 +107,7 @@ export default function TwoFactor({
               <Badge variant="destructive">
                 {t('settings.twoFactor.disabled', 'Disabled')}
               </Badge>
-              <Typography tone="muted">
+              <Typography variant="body-sm" tone="muted">
                 {t(
                   'settings.twoFactor.disabledDescription',
                   'When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.',
@@ -112,7 +117,7 @@ export default function TwoFactor({
               <div>
                 {hasSetupData ? (
                   <button
-                    className="btn btn-primary"
+                    className="btn btn-secondary"
                     onClick={() => setShowSetupModal(true)}
                   >
                     <ShieldCheck />
@@ -125,7 +130,7 @@ export default function TwoFactor({
                   >
                     {({ processing }) => (
                       <button
-                        className="btn btn-primary"
+                        className="btn btn-secondary"
                         type="submit"
                         disabled={processing}
                       >

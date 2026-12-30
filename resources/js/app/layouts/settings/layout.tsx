@@ -77,7 +77,14 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 })}
               >
                 {item.icon && <item.icon className="h-4 w-4" />}
-                {item.title}
+                <Typography
+                  as="span"
+                  variant="body-sm"
+                  weight="regular"
+                  tone="inherit"
+                >
+                  {item.title}
+                </Typography>
               </Link>
             ))}
           </nav>

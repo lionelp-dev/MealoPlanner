@@ -23,7 +23,12 @@ export default function DeleteUser() {
   return (
     <div className="space-y-6">
       <header>
-        <Typography as="h3" variant="title" weight="medium">
+        <Typography
+          as="h2"
+          variant="body-lg"
+          weight="semibold"
+          tone="secondary"
+        >
           {t('deleteAccount.title', 'Delete account')}
         </Typography>
         <Typography variant="body-sm" tone="muted">
@@ -35,7 +40,7 @@ export default function DeleteUser() {
       </header>
       <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
         <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-          <Typography weight="medium">
+          <Typography variant="body-sm" weight="semibold">
             {t('deleteAccount.warning', 'Warning')}
           </Typography>
           <Typography variant="body-sm">

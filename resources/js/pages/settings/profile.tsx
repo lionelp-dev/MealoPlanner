@@ -29,7 +29,12 @@ export default function Profile({
       <SettingsLayout>
         <div className="space-y-6">
           <header>
-            <Typography as="h3" variant="title" weight="medium">
+            <Typography
+              as="h2"
+              variant="body-lg"
+              weight="semibold"
+              tone="secondary"
+            >
               {t('settings.profile.sectionTitle', 'Profile information')}
             </Typography>
             <Typography variant="body-sm" tone="muted">
@@ -128,7 +133,7 @@ export default function Profile({
 
                 <div className="flex items-center gap-4">
                   <button
-                    className="btn btn-primary"
+                    className="btn btn-secondary"
                     disabled={processing}
                     data-test="update-profile-button"
                   >

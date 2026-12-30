@@ -29,16 +29,11 @@ export default function AuthSimpleLayout({
               href={home()}
               className="flex flex-col items-center gap-2 font-medium"
             >
-              <div className="mb-1 flex items-center justify-center rounded-md">
-                <span className="flex h-fit w-fit origin-top flex-col overflow-hidden text-left font-logo text-[40px] leading-tight font-semibold text-secondary group-data-[state=collapsed]:scale-y-0 group-data-[state=collapsed]:opacity-0 [&_span]:-my-[6px]">
-                  <Typography as="span" variant="body-sm">
-                    Mealo
-                  </Typography>
-                  <Typography as="span" variant="body-sm" tone="inherit">
-                    Planner
-                  </Typography>
-                </span>
-              </div>
+              <img
+                src="/logo.svg"
+                alt="Mealo Planner"
+                className="mb-1 h-14 w-auto"
+              />
               <span className="sr-only">{title}</span>
             </Link>
 
