@@ -32,7 +32,7 @@ Avec `user_id`, il compare aussi les noms proposés à ceux des recettes enregis
 
 ### Limitation des requêtes
 
-Chaque instance autorise 3 requêtes de génération par minute et par identifiant utilisateur. Les requêtes sans `user_id` partagent un quota distinct de 3 requêtes par minute.
+Chaque instance autorise 5 requêtes de génération par minute et par identifiant utilisateur. Les requêtes sans `user_id` partagent un quota distinct de 5 requêtes par minute.
 
 ### Budget OpenRouter
 

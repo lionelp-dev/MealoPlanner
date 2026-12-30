@@ -15,9 +15,9 @@ class StarterRecipesGenerationAction
     /**
      * @return list<RecipeAIGeneratedStoreRequestData>
      */
-    public function execute(StarterRecipesRequestData $starterRecipesRequestData): array
+    public function execute(StarterRecipesRequestData $starterRecipesRequestData, int $userId): array
     {
-        $response = $this->starterRecipesClient->execute($starterRecipesRequestData);
+        $response = $this->starterRecipesClient->execute($starterRecipesRequestData, $userId);
         $recipes = Arr::array($response, 'recipes');
         if (! array_is_list($recipes) || count($recipes) !== $starterRecipesRequestData->count) {
             throw new UnexpectedValueException('Incomplete starter recipe batch.');

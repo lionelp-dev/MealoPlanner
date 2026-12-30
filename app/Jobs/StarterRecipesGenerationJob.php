@@ -24,6 +24,8 @@ class StarterRecipesGenerationJob implements ShouldQueue
 
     public const QUEUE = 'recipes-ai-generation';
 
+    public int $timeout = 300;
+
     public int $tries = 3;
 
     public function __construct(public int $userId, public StarterRecipesRequestData $starterRecipesRequestData) {}
@@ -42,7 +44,7 @@ class StarterRecipesGenerationJob implements ShouldQueue
             return;
         }
 
-        $recipes = $starterRecipesGenerationAction->execute($this->starterRecipesRequestData);
+        $recipes = $starterRecipesGenerationAction->execute($this->starterRecipesRequestData, $this->userId);
         /** @var list<string> $paths */
         $paths = [];
 
